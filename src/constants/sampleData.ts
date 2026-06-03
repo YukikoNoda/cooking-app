@@ -21,6 +21,9 @@ export const sampleRecipes: Recipe[] = [
     tags: ['丼', '和食', '簡単'],
     needs: ['鶏もも肉', '玉ねぎ', '卵'],
     burdenTags: ['味付け固定', '彼向けOK', 'ワンパン'],
+    prepNotes: ['玉ねぎはスライサーで薄切りにすると早い', '鶏肉はキッチンバサミで切ってもOK'],
+    seasoningTemplate: '醤油・みりん・酒 = 1:1:1',
+    tools: ['フライパン', 'スライサー', 'キッチンバサミ'],
   },
   {
     id: 'miso-soup',
@@ -37,6 +40,9 @@ export const sampleRecipes: Recipe[] = [
     tags: ['汁物', '和食', '時短'],
     needs: ['にんじん', '豆腐', '味噌'],
     burdenTags: ['10分以内', '洗い物少ない', '味付け固定'],
+    prepNotes: ['にんじんは薄切りにすると火が通りやすい', '豆腐は手で崩してもOK'],
+    seasoningTemplate: '味噌は最後に溶く',
+    tools: ['小鍋'],
   },
   {
     id: 'komatsuna-egg',
@@ -52,6 +58,9 @@ export const sampleRecipes: Recipe[] = [
     tags: ['炒め物', '時短', '1人分'],
     needs: ['小松菜', '卵'],
     burdenTags: ['10分以内', 'ワンパン', '切る食材少ない'],
+    prepNotes: ['小松菜はキッチンバサミで3cm幅に切れる', '卵は先に溶いておく'],
+    seasoningTemplate: '塩こしょう + しょうゆ少し',
+    tools: ['フライパン', 'キッチンバサミ'],
   },
 ];
 

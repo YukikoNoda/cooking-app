@@ -29,6 +29,9 @@ export type Recipe = {
   tags: string[];
   needs: string[];
   burdenTags: BurdenTag[];
+  prepNotes: string[];
+  seasoningTemplate?: string;
+  tools: string[];
 };
 
 export type FridgeItem = {

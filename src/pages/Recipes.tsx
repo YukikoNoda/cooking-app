@@ -11,7 +11,10 @@ type RecipeForm = {
   tags: string;
   burdenTags: string;
   needs: string;
+  prepNotes: string;
+  seasoningTemplate: string;
   steps: string;
+  tools: string;
 };
 
 const initialRecipeForm: RecipeForm = {
@@ -22,7 +25,10 @@ const initialRecipeForm: RecipeForm = {
   tags: '',
   burdenTags: '',
   needs: '',
+  prepNotes: '',
+  seasoningTemplate: '',
   steps: '',
+  tools: '',
 };
 
 const burdenTagOptions: BurdenTag[] = [
@@ -50,6 +56,48 @@ function splitStepText(text: string) {
     .split('\n')
     .map((value) => value.replace(/^\d+\.\s*/, '').trim())
     .filter(Boolean);
+}
+
+function RecipeSupportDetails({ recipe }: { recipe: Recipe }) {
+  const prepNotes = recipe.prepNotes ?? [];
+  const tools = recipe.tools ?? [];
+
+  if (prepNotes.length === 0 && tools.length === 0 && !recipe.seasoningTemplate) {
+    return null;
+  }
+
+  return (
+    <div className="supportGrid">
+      {recipe.seasoningTemplate && (
+        <section className="supportBlock">
+          <div className="sectionLabel">味付けテンプレ</div>
+          <p className="supportText">{recipe.seasoningTemplate}</p>
+        </section>
+      )}
+      {tools.length > 0 && (
+        <section className="supportBlock">
+          <div className="sectionLabel">道具</div>
+          <div className="chipRow">
+            {tools.map((tool) => (
+              <span className="chip" key={tool}>
+                {tool}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
+      {prepNotes.length > 0 && (
+        <section className="supportBlock">
+          <div className="sectionLabel">下準備メモ</div>
+          <ul className="miniList">
+            {prepNotes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
 }
 
 // 入力された負担タグを既知のタグだけに絞る。
@@ -88,6 +136,9 @@ function RecipesPage({ recipes, setRecipes }: RecipesPageProps) {
       tags: splitCommaText(form.tags),
       needs: splitCommaText(form.needs),
       burdenTags: splitBurdenTags(form.burdenTags),
+      prepNotes: splitStepText(form.prepNotes),
+      seasoningTemplate: form.seasoningTemplate,
+      tools: splitCommaText(form.tools),
     };
 
     setRecipes((current) => [...current, newRecipe]);
@@ -154,6 +205,7 @@ function RecipesPage({ recipes, setRecipes }: RecipesPageProps) {
               </span>
             ))}
           </div>
+          <RecipeSupportDetails recipe={selectedRecipe} />
           <div className="sectionLabel">手順</div>
           <ol className="stepList">
             {selectedRecipe.steps.map((step, index) => (
@@ -235,6 +287,28 @@ function RecipesPage({ recipes, setRecipes }: RecipesPageProps) {
               value={form.needs}
               onChange={(event) => updateForm({ needs: event.target.value })}
             />
+            <input
+              className="input"
+              placeholder="味付けテンプレ（例：醤油・みりん・酒 = 1:1:1）"
+              value={form.seasoningTemplate}
+              onChange={(event) => updateForm({ seasoningTemplate: event.target.value })}
+            />
+            <input
+              className="input"
+              placeholder="道具（カンマ区切り：フライパン, スライサー）"
+              value={form.tools}
+              onChange={(event) => updateForm({ tools: event.target.value })}
+            />
+            <label className="fieldStack">
+              <span className="inputLabel">下準備メモ</span>
+              <textarea
+                className="input textarea"
+                placeholder={'玉ねぎはスライサーで薄切り\n鶏肉はキッチンバサミで切ってOK'}
+                rows={3}
+                value={form.prepNotes}
+                onChange={(event) => updateForm({ prepNotes: event.target.value })}
+              />
+            </label>
             <label className="fieldStack">
               <span className="inputLabel">手順</span>
               <textarea

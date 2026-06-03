@@ -13,6 +13,48 @@ type SuggestedRecipe = Recipe & {
   urgentMatchCount: number;
 };
 
+function RecipeSupportDetails({ recipe }: { recipe: Recipe }) {
+  const prepNotes = recipe.prepNotes ?? [];
+  const tools = recipe.tools ?? [];
+
+  if (prepNotes.length === 0 && tools.length === 0 && !recipe.seasoningTemplate) {
+    return null;
+  }
+
+  return (
+    <div className="supportGrid">
+      {recipe.seasoningTemplate && (
+        <section className="supportBlock">
+          <div className="sectionLabel">味付けテンプレ</div>
+          <p className="supportText">{recipe.seasoningTemplate}</p>
+        </section>
+      )}
+      {tools.length > 0 && (
+        <section className="supportBlock">
+          <div className="sectionLabel">道具</div>
+          <div className="chipRow">
+            {tools.map((tool) => (
+              <span className="chip" key={tool}>
+                {tool}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
+      {prepNotes.length > 0 && (
+        <section className="supportBlock">
+          <div className="sectionLabel">下準備メモ</div>
+          <ul className="miniList">
+            {prepNotes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
 // 期限が近い食材を使えるレシピほど優先して提案する。
 function suggestRecipe(
   recipes: Recipe[],
@@ -207,6 +249,7 @@ function TodayMealPage({
               </span>
             ))}
           </div>
+          <RecipeSupportDetails recipe={suggestedRecipe} />
           <div className="sectionLabel">手順</div>
           <ol className="stepList">
             {suggestedRecipe.steps.map((step, index) => (
