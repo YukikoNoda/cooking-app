@@ -58,3 +58,10 @@ export type MealPlanItem = {
   audience: MealAudience;
   status: MealPlanStatus;
 };
+
+export type AppData = {
+  fridgeItems: FridgeItem[];
+  mealPlans: MealPlanItem[];
+  recipes: Recipe[];
+  shoppingItems: ShoppingItem[];
+};

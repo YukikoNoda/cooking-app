@@ -5,7 +5,9 @@ import {
   sampleRecipes,
   sampleShoppingItems,
 } from './constants/sampleData';
+import { storageKeys } from './constants/storageKeys';
 import { usePersistentState } from './hooks/usePersistentState';
+import DataPage from './pages/Data';
 import FridgePage from './pages/Fridge';
 import MealPlanPage from './pages/MealPlan';
 import RecipesPage from './pages/Recipes';
@@ -18,14 +20,8 @@ const navItems = [
   { path: '/fridge', icon: '❄', label: '冷蔵庫' },
   { path: '/recipes', icon: '◎', label: 'レシピ' },
   { path: '/shopping', icon: '□', label: '買い出し' },
+  { path: '/data', icon: '≡', label: 'データ' },
 ];
-
-const storageKeys = {
-  fridgeItems: 'my-cooking:fridge-items',
-  mealPlans: 'my-cooking:meal-plans',
-  recipes: 'my-cooking:recipes',
-  shoppingItems: 'my-cooking:shopping-items',
-} as const;
 
 // ============================================
 // App: モバイルアプリ風レイアウトと画面遷移
@@ -98,6 +94,23 @@ function App() {
               path="/shopping"
               element={
                 <ShoppingPage shoppingItems={shoppingItems} setShoppingItems={setShoppingItems} />
+              }
+            />
+            <Route
+              path="/data"
+              element={
+                <DataPage
+                  appData={{
+                    fridgeItems,
+                    mealPlans,
+                    recipes,
+                    shoppingItems,
+                  }}
+                  setFridgeItems={setFridgeItems}
+                  setMealPlans={setMealPlans}
+                  setRecipes={setRecipes}
+                  setShoppingItems={setShoppingItems}
+                />
               }
             />
           </Routes>

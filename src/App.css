@@ -690,6 +690,41 @@
   border-radius: 12px;
 }
 
+.dataPreview {
+  max-height: 220px;
+  font-family: var(--mono);
+  font-size: 11px;
+  white-space: pre;
+}
+
+.dataAction {
+  margin-top: 10px;
+}
+
+.dataTextarea {
+  min-height: 180px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.dangerButton {
+  width: 100%;
+  padding: 13px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: #dc2626;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+}
+
+.dangerButton:hover {
+  background: #fff5f5;
+}
+
 .copyStatus {
   margin-top: 8px;
   font-size: 12px;
@@ -703,6 +738,7 @@
 .tabItem:focus-visible,
 .iconButton:focus-visible,
 .sheetCloseButton:focus-visible,
+.dangerButton:focus-visible,
 .input:focus-visible {
   outline: 2px solid rgb(var(--accent-rgb) / 55%);
   outline-offset: 2px;
