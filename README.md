@@ -1,16 +1,38 @@
-# React + Vite
+# Cooking App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+料理レシピアプリです。まずはローカルで動く形を作り、必要になった段階で保存先やPWAなどを追加します。
 
-Currently, two official plugins are available:
+## 機能予定
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- 今日の料理決定: 人数・調理時間からレシピを提案する。
+- 冷蔵庫管理: 食材、数量、単位、賞味期限を管理する。
+- マイレシピ: 自分のレシピを登録・閲覧・編集する。
+- 買い出しリスト: 選んだレシピや不足食材から買い物リストを作る。
 
-## React Compiler
+## ローカル開発
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+## 検証
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm run check
+```
+
+個別に確認する場合:
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
+
+## 現在の構成
+
+- React 19 + Vite
+- TypeScript / TSX
+- react-router-dom v7
+- 通常CSS

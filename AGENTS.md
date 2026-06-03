@@ -23,14 +23,26 @@
 | レイヤー       | 技術                         |
 | -------------- | ---------------------------- |
 | フロントエンド | React 19 + Vite              |
-| 言語           | JavaScript / JSX             |
+| 言語           | TypeScript / TSX             |
 | スタイル       | 通常CSS                      |
+| ルーティング   | react-router-dom v7          |
+
+## アプリ方針
+
+このアプリは料理レシピアプリとして作る。
+
+主な機能予定:
+
+- 今日の料理決定: 人数・調理時間・冷蔵庫の食材からレシピを提案する。
+- 冷蔵庫管理: 食材、数量、単位、賞味期限を管理する。
+- マイレシピ: 自分のレシピを登録・閲覧・編集する。
+- 買い出しリスト: 選んだレシピや不足食材から買い物リストを作る。
+
+実装は、まずローカル保存で動く形を作り、必要になった段階でGAS / Spreadsheetなどの外部保存へ移行する。
 
 ## 導入予定・導入時の方針
 
-- TypeScriptを導入した場合は、`any` を避ける。型が不明なら `unknown` を検討し、曖昧な値やnullの可能性を型で扱う。
 - CSS Modulesを導入した場合は、ファイル名を `*.module.css`、クラス名をcamelCaseにする。
-- ルーティングを導入した場合は、ページ本体を `src/pages/` に置き、ページ単位の責務を分ける。
 - アイコンライブラリを導入した場合は、既存ライブラリのアイコンを優先し、独自SVGを安易に増やさない。
 - PWAを導入した場合は、設定・更新挙動・アイコン生成の運用手順をREADMEに書く。
 - GAS / Spreadsheetを導入した場合は、通信処理を `src/api/` に集約し、コンポーネントから直接通信しない。
@@ -48,10 +60,9 @@ src/
   utils/
 ```
 
-- 現在はViteの初期構成に近いため、必要になった時点で以下の構成へ段階的に移行する。
 - ページ本体は `src/pages/` に置く。
 - ページが大きくなったら、`src/pages/Home/` のようにページディレクトリ化する。
-  - TypeScript / CSS Modules導入後の基本構成は `index.tsx`, `*.module.css`, `types.ts`, `*Utils.ts`, `components/`。
+  - CSS Modules導入後の基本構成は `index.tsx`, `*.module.css`, `types.ts`, `*Utils.ts`, `components/`。
   - `index.tsx` は状態管理、API呼び出し、画面配置を中心にする。
   - 表示部品は `components/`、ページ内だけの型は `types.ts`、ページ内だけの計算処理は `*Utils.ts` に分ける。
 - 1ページ内でのみ使う部品は、そのページ配下の `components/` に置く。
@@ -129,9 +140,9 @@ CSSファイルやCSS Modulesファイルが長くなったら、関連するセ
 
 ## コーディング規約
 
-- 現在はJavaScript / JSX構成。TypeScript化するときは、既存ファイルを読んでから段階的に移行する。
-- TypeScript導入後は `any` を使わない。型が不明なら `unknown` を検討する。
-- TypeScript導入後は、ページ内専用Props型をそのページ配下の `types.ts` に定義する。
+- `any` は使わない。型が不明なら `unknown` を検討する。
+- ページ内専用Props型は、そのページ配下の `types.ts` に定義する。
+- 複数画面で使う料理・食材・買い出しリストなどの共有データ型は `src/types/domain.ts` に定義する。
 - ファイル名は、コンポーネントはPascalCase、それ以外はcamelCaseを基本にする。
 - CSS Modules導入後は、クラス名をcamelCaseにする。
 - stylelint導入後は、CSSをstylelintのルールとプロパティ順に合わせる。自動修正できる場合は `npm run lint:css:fix` を使う。
@@ -177,17 +188,15 @@ function today() {}
 変更後は原則以下を実行する。
 
 ```bash
-npm run lint
-npm run build
+npm run check
 ```
 
-将来scriptを追加した場合は、変更内容に応じて以下も実行する。
+個別に確認する場合は以下を実行する。
 
 ```bash
+npm run lint
 npm run typecheck
-npm run test:run
-npm run lint:css
-npm run check
+npm run build
 ```
 
 ## READMEとの分担

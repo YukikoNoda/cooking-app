@@ -2,24 +2,37 @@
   /* ============================================
     Color
    ============================================ */
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --text: #5f6361;
+  --text-muted: #7d8580;
+  --text-h: #202522;
+  --bg: #fbfaf6;
+  --surface: #fff;
+  --surface-strong: #f4f7ee;
+  --border: #dde2d7;
+  --accent: #2f7d5b;
+  --accent-strong: #256a4d;
+  --leaf-rgb: 72 148 91;
+  --tomato-rgb: 219 91 68;
+  --shadow-sm: 0 10px 30px rgb(30 42 34 / 8%);
 
+  /* ============================================
+    Typography
+   ============================================ */
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
+  --font-size-sm: 14px;
+  --font-weight-bold: 700;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
+  /* ============================================
+    Shape
+   ============================================ */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  font: 16px/1.55 var(--sans);
+  letter-spacing: 0;
   color-scheme: light dark;
   color: var(--text);
   background: var(--bg);
