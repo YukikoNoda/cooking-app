@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import BottomSheet from '../components/BottomSheet';
 import type { MealAudience, MealPlanItem, MealPlanStatus } from '../types/domain';
 import type { MealPlanPageProps } from '../types/pageProps';
+import { addMissingIngredientsForRecipes } from '../utils/shoppingUtils';
 
 type PlanForm = {
   audience: MealAudience;
@@ -49,13 +50,21 @@ function buildShareText(plans: MealPlanItem[], recipeMap: Map<string, string>) {
   return lines.join('\n').trim();
 }
 
-function MealPlanPage({ mealPlans, recipes, setMealPlans }: MealPlanPageProps) {
+function MealPlanPage({
+  fridgeItems,
+  mealPlans,
+  recipes,
+  setMealPlans,
+  setShoppingItems,
+  shoppingItems,
+}: MealPlanPageProps) {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [form, setForm] = useState<PlanForm>({
     ...initialPlanForm,
     recipeId: recipes[0]?.id ?? '',
   });
   const [copyStatus, setCopyStatus] = useState('');
+  const [shoppingStatus, setShoppingStatus] = useState('');
 
   const recipeMap = useMemo(
     () => new Map(recipes.map((recipe) => [recipe.id, recipe.title])),
@@ -111,6 +120,19 @@ function MealPlanPage({ mealPlans, recipes, setMealPlans }: MealPlanPageProps) {
     } catch {
       setCopyStatus('コピーできませんでした');
     }
+  }
+
+  function addPlansToShopping() {
+    const plannedRecipeIds = new Set(mealPlans.map((plan) => plan.recipeId));
+    const targetRecipes = recipes.filter((recipe) => plannedRecipeIds.has(recipe.id));
+    const result = addMissingIngredientsForRecipes(shoppingItems, targetRecipes, fridgeItems);
+
+    setShoppingItems(result.nextShoppingItems);
+    setShoppingStatus(
+      result.addedCount > 0
+        ? `不足食材を${result.addedCount}件追加しました`
+        : '追加できる不足食材はありません'
+    );
   }
 
   function renderPlanCard(plan: MealPlanItem) {
@@ -191,6 +213,13 @@ function MealPlanPage({ mealPlans, recipes, setMealPlans }: MealPlanPageProps) {
         </div>
         <pre className="sharePreview">{shareText}</pre>
         {copyStatus && <p className="copyStatus">{copyStatus}</p>}
+      </section>
+
+      <section className="section">
+        <button className="btnPrimary" type="button" onClick={addPlansToShopping}>
+          献立から買い出しリストを作る
+        </button>
+        {shoppingStatus && <p className="copyStatus">{shoppingStatus}</p>}
       </section>
 
       {isAddOpen && (

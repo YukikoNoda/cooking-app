@@ -4,6 +4,8 @@ import type { FridgeItem, MealPlanItem, Recipe, ShoppingItem } from './domain';
 export type TodayMealPageProps = {
   fridgeItems: FridgeItem[];
   recipes: Recipe[];
+  setShoppingItems: Dispatch<SetStateAction<ShoppingItem[]>>;
+  shoppingItems: ShoppingItem[];
 };
 
 export type FridgePageProps = {
@@ -22,7 +24,10 @@ export type ShoppingPageProps = {
 };
 
 export type MealPlanPageProps = {
+  fridgeItems: FridgeItem[];
   mealPlans: MealPlanItem[];
   recipes: Recipe[];
   setMealPlans: Dispatch<SetStateAction<MealPlanItem[]>>;
+  setShoppingItems: Dispatch<SetStateAction<ShoppingItem[]>>;
+  shoppingItems: ShoppingItem[];
 };

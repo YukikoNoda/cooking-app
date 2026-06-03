@@ -64,12 +64,26 @@ function App() {
           <Routes>
             <Route
               path="/"
-              element={<TodayMealPage fridgeItems={fridgeItems} recipes={recipes} />}
+              element={
+                <TodayMealPage
+                  fridgeItems={fridgeItems}
+                  recipes={recipes}
+                  setShoppingItems={setShoppingItems}
+                  shoppingItems={shoppingItems}
+                />
+              }
             />
             <Route
               path="/plan"
               element={
-                <MealPlanPage mealPlans={mealPlans} recipes={recipes} setMealPlans={setMealPlans} />
+                <MealPlanPage
+                  fridgeItems={fridgeItems}
+                  mealPlans={mealPlans}
+                  recipes={recipes}
+                  setMealPlans={setMealPlans}
+                  setShoppingItems={setShoppingItems}
+                  shoppingItems={shoppingItems}
+                />
               }
             />
             <Route

@@ -188,6 +188,26 @@
   background: var(--accent-strong);
 }
 
+.buttonStack {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.inlineAction {
+  min-height: 38px;
+  padding: 9px 10px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.inlineStatus {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--accent);
+}
+
 .btnGhost {
   padding: 5px 10px;
   font-family: var(--sans);

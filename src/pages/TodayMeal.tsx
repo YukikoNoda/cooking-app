@@ -3,6 +3,7 @@ import BottomSheet from '../components/BottomSheet';
 import type { BurdenTag, Recipe } from '../types/domain';
 import type { TodayMealPageProps } from '../types/pageProps';
 import { daysUntilExpiry } from '../utils/dateUtils';
+import { addMissingIngredientsToShopping } from '../utils/shoppingUtils';
 
 const peopleOptions = [1, 2];
 const timeOptions = [10, 20, 30, 45];
@@ -34,12 +35,18 @@ function suggestRecipe(
   return scoredRecipes[0] ?? null;
 }
 
-function TodayMealPage({ fridgeItems, recipes }: TodayMealPageProps) {
+function TodayMealPage({
+  fridgeItems,
+  recipes,
+  setShoppingItems,
+  shoppingItems,
+}: TodayMealPageProps) {
   const [people, setPeople] = useState(1);
   const [time, setTime] = useState(20);
   const [selectedBurdenTags, setSelectedBurdenTags] = useState<BurdenTag[]>([]);
   const [suggestedRecipe, setSuggestedRecipe] = useState<SuggestedRecipe | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [shoppingStatus, setShoppingStatus] = useState('');
 
   const urgentIngredientNames = useMemo(
     () =>
@@ -56,6 +63,18 @@ function TodayMealPage({ fridgeItems, recipes }: TodayMealPageProps) {
   function toggleBurdenTag(tag: BurdenTag) {
     setSelectedBurdenTags((current) =>
       current.includes(tag) ? current.filter((item) => item !== tag) : [...current, tag]
+    );
+  }
+
+  function addSuggestedToShopping() {
+    if (!suggestedRecipe) return;
+
+    const result = addMissingIngredientsToShopping(shoppingItems, suggestedRecipe, fridgeItems);
+    setShoppingItems(result.nextShoppingItems);
+    setShoppingStatus(
+      result.addedCount > 0
+        ? `不足食材を${result.addedCount}件追加しました`
+        : '追加できる不足食材はありません'
     );
   }
 
@@ -132,27 +151,40 @@ function TodayMealPage({ fridgeItems, recipes }: TodayMealPageProps) {
       {suggestedRecipe && (
         <section className="section">
           <div className="sectionLabel">おすすめ</div>
-          <button
-            className="card recipeSummaryCard emphasized"
-            type="button"
-            onClick={() => setIsDetailOpen(true)}
-          >
-            <span className="cardRow">
-              <span className="cardTitle">{suggestedRecipe.title}</span>
+          <article className="card recipeSummaryCard emphasized">
+            <div className="cardRow">
+              <div className="cardTitle">{suggestedRecipe.title}</div>
               <span className="monoText">{suggestedRecipe.cookingTimeMinutes}min</span>
-            </span>
-            <span className="cardDescription">{suggestedRecipe.description}</span>
+            </div>
+            <div className="cardDescription">{suggestedRecipe.description}</div>
             {suggestedRecipe.urgentMatchCount > 0 && (
               <span className="urgentBadge">期限近い食材を使えます</span>
             )}
-            <span className="chipRow">
+            <div className="chipRow">
               {[...suggestedRecipe.tags, ...suggestedRecipe.burdenTags].slice(0, 6).map((tag) => (
                 <span className="chip" key={tag}>
                   {tag}
                 </span>
               ))}
-            </span>
-          </button>
+            </div>
+            <div className="buttonStack">
+              <button
+                className="btnPrimary inlineAction"
+                type="button"
+                onClick={addSuggestedToShopping}
+              >
+                買い出しリストへ追加
+              </button>
+              <button
+                className="btnGhost inlineAction"
+                type="button"
+                onClick={() => setIsDetailOpen(true)}
+              >
+                詳細を見る
+              </button>
+              {shoppingStatus && <span className="inlineStatus">{shoppingStatus}</span>}
+            </div>
+          </article>
         </section>
       )}
 
