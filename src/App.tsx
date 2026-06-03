@@ -1,57 +1,75 @@
+import { useState } from 'react';
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
+import { sampleFridgeItems, sampleRecipes, sampleShoppingItems } from './constants/sampleData';
 import FridgePage from './pages/Fridge';
 import RecipesPage from './pages/Recipes';
 import ShoppingPage from './pages/Shopping';
 import TodayMealPage from './pages/TodayMeal';
 
 const navItems = [
-  { path: '/', label: '今日の料理' },
-  { path: '/fridge', label: '冷蔵庫' },
-  { path: '/recipes', label: 'マイレシピ' },
-  { path: '/shopping', label: '買い出し' },
+  { path: '/', icon: '✦', label: '今日' },
+  { path: '/fridge', icon: '❄', label: '冷蔵庫' },
+  { path: '/recipes', icon: '◎', label: 'レシピ' },
+  { path: '/shopping', icon: '□', label: '買い出し' },
 ];
 
 // ============================================
-// App: 画面遷移と共通レイアウト
+// App: モバイルアプリ風レイアウトと画面遷移
 //
 // 処理の流れ:
-//   1. BrowserRouterでアプリ全体のルーティングを有効にする
-//   2. 共通ナビゲーションを表示する
-//   3. URLに応じて各ページを切り替える
+//   1. 初期サンプルデータをアプリ状態として持つ
+//   2. BrowserRouterで各タブ相当のURLへ切り替える
+//   3. 下部ナビゲーションで主要画面へ移動する
 //
 // 注意:
-// まずはローカルで動く画面構成を優先し、データ保存や外部APIは後続の段階で追加する。
+// 参考UIに合わせて、まずは1画面完結のローカル状態で操作感を作る。
+// 保存先の永続化は localStorage / GAS などを導入する段階でAPI層へ逃がす。
 // ============================================
 function App() {
+  const [fridgeItems, setFridgeItems] = useState(sampleFridgeItems);
+  const [recipes, setRecipes] = useState(sampleRecipes);
+  const [shoppingItems, setShoppingItems] = useState(sampleShoppingItems);
+
   return (
     <BrowserRouter>
-      <div className="appShell">
-        <header className="appHeader">
-          <div className="brandBlock">
-            <p className="brandLabel">Cooking App</p>
-            <h1 className="brandTitle">今日のごはんを、迷わず決める。</h1>
-          </div>
-          <nav className="globalNav" aria-label="主要ナビゲーション">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.path}
-                className={({ isActive }) => (isActive ? 'globalNavLink active' : 'globalNavLink')}
-                to={item.path}
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-        </header>
-
-        <main className="appMain">
+      <div className="appFrame">
+        <div className="appContent">
           <Routes>
-            <Route path="/" element={<TodayMealPage />} />
-            <Route path="/fridge" element={<FridgePage />} />
-            <Route path="/recipes" element={<RecipesPage />} />
-            <Route path="/shopping" element={<ShoppingPage />} />
+            <Route
+              path="/"
+              element={<TodayMealPage fridgeItems={fridgeItems} recipes={recipes} />}
+            />
+            <Route
+              path="/fridge"
+              element={<FridgePage fridgeItems={fridgeItems} setFridgeItems={setFridgeItems} />}
+            />
+            <Route
+              path="/recipes"
+              element={<RecipesPage recipes={recipes} setRecipes={setRecipes} />}
+            />
+            <Route
+              path="/shopping"
+              element={
+                <ShoppingPage shoppingItems={shoppingItems} setShoppingItems={setShoppingItems} />
+              }
+            />
           </Routes>
-        </main>
+        </div>
+
+        <nav className="tabBar" aria-label="主要ナビゲーション">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.path}
+              className={({ isActive }) => (isActive ? 'tabItem active' : 'tabItem')}
+              to={item.path}
+            >
+              <span className="tabIcon" aria-hidden="true">
+                {item.icon}
+              </span>
+              <span className="tabLabel">{item.label}</span>
+            </NavLink>
+          ))}
+        </nav>
       </div>
     </BrowserRouter>
   );

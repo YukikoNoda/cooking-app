@@ -2,46 +2,30 @@
   /* ============================================
     Color
    ============================================ */
-  --text: #5f6361;
-  --text-muted: #7d8580;
-  --text-h: #202522;
-  --bg: #fbfaf6;
+  --text: #555;
+  --text-light: #888;
+  --text-muted: #999;
+  --text-subtle: #aaa;
+  --text-h: #1a1a1a;
+  --bg: #fafaf8;
   --surface: #fff;
-  --surface-strong: #f4f7ee;
-  --border: #dde2d7;
-  --accent: #2f7d5b;
-  --accent-strong: #256a4d;
-  --leaf-rgb: 72 148 91;
-  --tomato-rgb: 219 91 68;
-  --shadow-sm: 0 10px 30px rgb(30 42 34 / 8%);
+  --surface-muted: #fafaf8;
+  --border: #ebebeb;
+  --border-strong: #e0e0e0;
 
   /* ============================================
     Typography
    ============================================ */
-  --sans: system-ui, 'Segoe UI', roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', roboto, sans-serif;
-  --mono: ui-monospace, consolas, monospace;
-  --font-size-sm: 14px;
-  --font-weight-bold: 700;
+  --sans: 'Zen Kaku Gothic New', 'Noto Sans JP', system-ui, sans-serif;
+  --mono: 'DM Mono', ui-monospace, consolas, monospace;
 
-  /* ============================================
-    Shape
-   ============================================ */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-
-  font: 16px/1.55 var(--sans);
+  font: 16px/1.5 var(--sans);
   font-synthesis: none;
   color: var(--text);
   letter-spacing: 0;
-  color-scheme: light dark;
+  color-scheme: light;
   background: var(--bg);
   text-rendering: optimizelegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (width <= 1024px) {
-    font-size: 16px;
-  }
 }

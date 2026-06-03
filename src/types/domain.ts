@@ -9,11 +9,13 @@ export type RecipeIngredient = {
 export type Recipe = {
   id: string;
   title: string;
+  description: string;
   servings: number;
   cookingTimeMinutes: number;
   ingredients: RecipeIngredient[];
   steps: string[];
   tags: string[];
+  needs: string[];
 };
 
 export type FridgeItem = {
@@ -21,6 +23,7 @@ export type FridgeItem = {
   name: string;
   quantity: number;
   unit: string;
+  category: string;
   expiresAt?: string;
 };
 

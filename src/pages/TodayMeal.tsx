@@ -1,116 +1,162 @@
 import { useMemo, useState } from 'react';
-import { sampleRecipes } from '../constants/sampleData';
-import type { CookingTimeRange } from '../types/domain';
+import type { Recipe } from '../types/domain';
+import type { TodayMealPageProps } from '../types/pageProps';
+import { daysUntilExpiry } from '../utils/dateUtils';
 
-const servingOptions = [1, 2, 3];
-const timeOptions: CookingTimeRange[] = ['15分以内', '30分以内', '60分以内'];
+const peopleOptions = [1, 2];
+const timeOptions = [10, 20, 30, 45];
 
-const timeLimitByRange: Record<CookingTimeRange, number> = {
-  '15分以内': 15,
-  '30分以内': 30,
-  '60分以内': 60,
+type SuggestedRecipe = Recipe & {
+  urgentMatchCount: number;
 };
 
-// 選択した人数と時間に近いレシピを返す。
-function findSuggestedRecipe(servings: number, timeRange: CookingTimeRange) {
-  const timeLimit = timeLimitByRange[timeRange];
+// 期限が近い食材を使えるレシピほど優先して提案する。
+function suggestRecipe(recipes: Recipe[], urgentIngredientNames: string[], maxTime: number) {
+  const filteredRecipes = recipes.filter((recipe) => recipe.cookingTimeMinutes <= maxTime);
+  const scoredRecipes: SuggestedRecipe[] = filteredRecipes.map((recipe) => ({
+    ...recipe,
+    urgentMatchCount: recipe.needs.filter((name) => urgentIngredientNames.includes(name)).length,
+  }));
 
-  return (
-    sampleRecipes.find(
-      (recipe) => recipe.servings <= servings && recipe.cookingTimeMinutes <= timeLimit
-    ) ?? sampleRecipes[0]
-  );
+  scoredRecipes.sort((a, b) => b.urgentMatchCount - a.urgentMatchCount);
+
+  return scoredRecipes[0] ?? null;
 }
 
-function TodayMealPage() {
-  const [servings, setServings] = useState(2);
-  const [timeRange, setTimeRange] = useState<CookingTimeRange>('30分以内');
+function TodayMealPage({ fridgeItems, recipes }: TodayMealPageProps) {
+  const [people, setPeople] = useState(1);
+  const [time, setTime] = useState(20);
+  const [suggestedRecipe, setSuggestedRecipe] = useState<SuggestedRecipe | null>(null);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
 
-  const suggestedRecipe = useMemo(
-    () => findSuggestedRecipe(servings, timeRange),
-    [servings, timeRange]
+  const urgentIngredientNames = useMemo(
+    () =>
+      fridgeItems
+        .filter((item) => item.expiresAt && daysUntilExpiry(item.expiresAt) <= 2)
+        .map((item) => item.name),
+    [fridgeItems]
   );
 
+  function handleSuggest() {
+    setSuggestedRecipe(suggestRecipe(recipes, urgentIngredientNames, time));
+  }
+
   return (
-    <>
-      <section className="pageHeader">
-        <span className="pageEyebrow">今日の料理決定</span>
-        <h2 className="pageTitle">人数と時間から、今日作るものを選ぶ</h2>
-        <p className="pageLead">
-          まずはローカルのサンプルレシピから提案します。冷蔵庫データとの照合は次の段階で追加します。
-        </p>
+    <div>
+      <header className="screenHeader">
+        <div className="screenDate">2026.06.03 WED</div>
+        <h1 className="screenTitle">今日、何つくる？</h1>
+      </header>
+
+      {urgentIngredientNames.length > 0 && (
+        <section className="section">
+          <div className="noticeCard">
+            <div className="noticeLabel">もうすぐ期限切れ</div>
+            <p className="noticeText">{urgentIngredientNames.join('、')} を早めに使いましょう</p>
+          </div>
+        </section>
+      )}
+
+      <section className="section">
+        <div className="sectionLabel">人数</div>
+        <div className="pillSelect">
+          {peopleOptions.map((option) => (
+            <button
+              key={option}
+              className={option === people ? 'pill selected' : 'pill'}
+              type="button"
+              onClick={() => setPeople(option)}
+            >
+              {option}人分
+            </button>
+          ))}
+        </div>
       </section>
 
-      <div className="toolGrid">
-        <section className="panel" aria-labelledby="meal-condition-title">
-          <div className="panelHeader">
-            <h3 className="panelTitle" id="meal-condition-title">
-              条件
-            </h3>
-            <p className="panelDescription">食べる人数と調理時間を選びます。</p>
-          </div>
-          <div className="panelBody">
-            <div className="fieldGroup">
-              <span className="fieldLabel">人数</span>
-              <div className="segmentedControl" role="group" aria-label="人数">
-                {servingOptions.map((option) => (
-                  <button
-                    key={option}
-                    className={option === servings ? 'optionButton selected' : 'optionButton'}
-                    type="button"
-                    onClick={() => setServings(option)}
-                  >
-                    {option}人
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="fieldGroup">
-              <span className="fieldLabel">調理時間</span>
-              <div className="segmentedControl" role="group" aria-label="調理時間">
-                {timeOptions.map((option) => (
-                  <button
-                    key={option}
-                    className={option === timeRange ? 'optionButton selected' : 'optionButton'}
-                    type="button"
-                    onClick={() => setTimeRange(option)}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="panel" aria-labelledby="suggestion-title">
-          <div className="recipeResult">
-            <div className="resultHero">
-              <div className="resultTagList">
-                {suggestedRecipe.tags.map((tag) => (
-                  <span className="tag" key={tag}>
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div>
-              <h3 className="panelTitle" id="suggestion-title">
-                {suggestedRecipe.title}
-              </h3>
-              <div className="metaList" aria-label="レシピ情報">
-                <span className="metaItem">{suggestedRecipe.servings}人分</span>
-                <span className="metaItem">{suggestedRecipe.cookingTimeMinutes}分</span>
-              </div>
-            </div>
-            <button className="primaryButton" type="button">
-              このレシピで買い出しリストを作る
+      <section className="section">
+        <div className="sectionLabel">使える時間</div>
+        <div className="pillSelect">
+          {timeOptions.map((option) => (
+            <button
+              key={option}
+              className={option === time ? 'pill selected' : 'pill'}
+              type="button"
+              onClick={() => setTime(option)}
+            >
+              {option}分
             </button>
-          </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="section">
+        <button className="btnPrimary" type="button" onClick={handleSuggest}>
+          レシピを提案してもらう
+        </button>
+      </section>
+
+      {suggestedRecipe && (
+        <section className="section">
+          <div className="sectionLabel">おすすめ</div>
+          <button
+            className="card recipeSummaryCard emphasized"
+            type="button"
+            onClick={() => setIsDetailOpen(true)}
+          >
+            <span className="cardRow">
+              <span className="cardTitle">{suggestedRecipe.title}</span>
+              <span className="monoText">{suggestedRecipe.cookingTimeMinutes}min</span>
+            </span>
+            <span className="cardDescription">{suggestedRecipe.description}</span>
+            {suggestedRecipe.urgentMatchCount > 0 && (
+              <span className="urgentBadge">期限近い食材を使えます</span>
+            )}
+            <span className="chipRow">
+              {suggestedRecipe.tags.map((tag) => (
+                <span className="chip" key={tag}>
+                  {tag}
+                </span>
+              ))}
+            </span>
+          </button>
         </section>
-      </div>
-    </>
+      )}
+
+      {isDetailOpen && suggestedRecipe && (
+        <div className="modalOverlay" role="presentation" onClick={() => setIsDetailOpen(false)}>
+          <section
+            className="bottomSheet"
+            aria-label={`${suggestedRecipe.title}の詳細`}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="modalHandle" />
+            <div className="modalHeader">
+              <div>
+                <h2 className="modalTitle">{suggestedRecipe.title}</h2>
+                <p className="modalDescription">{suggestedRecipe.description}</p>
+              </div>
+              <span className="monoText">{suggestedRecipe.cookingTimeMinutes}min</span>
+            </div>
+            <div className="chipRow sheetChips">
+              {suggestedRecipe.tags.map((tag) => (
+                <span className="chip" key={tag}>
+                  {tag}
+                </span>
+              ))}
+            </div>
+            <div className="sectionLabel">手順</div>
+            <ol className="stepList">
+              {suggestedRecipe.steps.map((step, index) => (
+                <li className="stepItem" key={step}>
+                  <span className="stepNumber">{index + 1}</span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+      )}
+    </div>
   );
 }
 
