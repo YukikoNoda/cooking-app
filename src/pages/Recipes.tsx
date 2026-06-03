@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import BottomSheet from '../components/BottomSheet';
-import type { BurdenTag, Recipe } from '../types/domain';
+import type { BurdenTag, FridgeItem, Recipe } from '../types/domain';
 import type { RecipesPageProps } from '../types/pageProps';
+import {
+  addMissingIngredientsToShopping,
+  findMissingIngredients,
+  formatIngredientText,
+} from '../utils/shoppingUtils';
 
 type RecipeForm = {
   title: string;
@@ -100,6 +105,45 @@ function RecipeSupportDetails({ recipe }: { recipe: Recipe }) {
   );
 }
 
+function RecipeFridgeCheck({ fridgeItems, recipe }: { fridgeItems: FridgeItem[]; recipe: Recipe }) {
+  const missingIngredients = findMissingIngredients(recipe, fridgeItems);
+  const missingNames = new Set(missingIngredients.map((ingredient) => ingredient.name));
+  const availableIngredients = recipe.ingredients.filter(
+    (ingredient) => !missingNames.has(ingredient.name)
+  );
+
+  return (
+    <div className="availabilityGrid">
+      {availableIngredients.length > 0 && (
+        <section className="ingredientGroup">
+          <div className="sectionLabel">冷蔵庫にある</div>
+          <div className="chipRow">
+            {availableIngredients.map((ingredient) => (
+              <span className="chip availableChip" key={ingredient.name}>
+                {formatIngredientText(ingredient)}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
+      <section className="ingredientGroup">
+        <div className="sectionLabel">足りない</div>
+        {missingIngredients.length > 0 ? (
+          <div className="chipRow">
+            {missingIngredients.map((ingredient) => (
+              <span className="chip missingChip" key={ingredient.name}>
+                {formatIngredientText(ingredient)}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="supportText">冷蔵庫にある食材で作れそうです。</p>
+        )}
+      </section>
+    </div>
+  );
+}
+
 // 入力された負担タグを既知のタグだけに絞る。
 function splitBurdenTags(text: string) {
   return splitCommaText(text).filter((tag): tag is BurdenTag =>
@@ -107,10 +151,17 @@ function splitBurdenTags(text: string) {
   );
 }
 
-function RecipesPage({ recipes, setRecipes }: RecipesPageProps) {
+function RecipesPage({
+  fridgeItems,
+  recipes,
+  setRecipes,
+  setShoppingItems,
+  shoppingItems,
+}: RecipesPageProps) {
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [form, setForm] = useState(initialRecipeForm);
+  const [shoppingStatus, setShoppingStatus] = useState('');
 
   function updateForm(value: Partial<RecipeForm>) {
     setForm((current) => ({ ...current, ...value }));
@@ -146,6 +197,29 @@ function RecipesPage({ recipes, setRecipes }: RecipesPageProps) {
     setIsAddOpen(false);
   }
 
+  function openRecipe(recipe: Recipe) {
+    setShoppingStatus('');
+    setSelectedRecipe(recipe);
+  }
+
+  function addSelectedMissingToShopping() {
+    if (!selectedRecipe) return;
+
+    const result = addMissingIngredientsToShopping(shoppingItems, selectedRecipe, fridgeItems);
+    setShoppingItems(result.nextShoppingItems);
+
+    if (result.addedCount > 0) {
+      setShoppingStatus(`不足食材を${result.addedCount}件追加しました`);
+      return;
+    }
+
+    setShoppingStatus(
+      result.missingCount > 0
+        ? '不足食材はすでに買い出しリストにあります'
+        : '冷蔵庫にある食材で作れそうです'
+    );
+  }
+
   return (
     <div>
       <header className="screenHeader">
@@ -165,13 +239,16 @@ function RecipesPage({ recipes, setRecipes }: RecipesPageProps) {
             className="card recipeSummaryCard"
             key={recipe.id}
             type="button"
-            onClick={() => setSelectedRecipe(recipe)}
+            onClick={() => openRecipe(recipe)}
           >
             <span className="cardRow">
               <span className="cardTitle">{recipe.title}</span>
               <span className="monoText">{recipe.cookingTimeMinutes}min</span>
             </span>
             <span className="cardDescription">{recipe.description}</span>
+            <span className="cardMeta">
+              足りない食材 {findMissingIngredients(recipe, fridgeItems).length}件
+            </span>
             <span className="chipRow">
               {[...recipe.tags, ...recipe.burdenTags].slice(0, 5).map((tag) => (
                 <span className="chip" key={tag}>
@@ -206,6 +283,17 @@ function RecipesPage({ recipes, setRecipes }: RecipesPageProps) {
             ))}
           </div>
           <RecipeSupportDetails recipe={selectedRecipe} />
+          <div className="sheetSection">
+            <RecipeFridgeCheck fridgeItems={fridgeItems} recipe={selectedRecipe} />
+          </div>
+          <button
+            className="btnPrimary sheetAction"
+            type="button"
+            onClick={addSelectedMissingToShopping}
+          >
+            足りない食材を買い出しへ追加
+          </button>
+          {shoppingStatus && <p className="copyStatus">{shoppingStatus}</p>}
           <div className="sectionLabel">手順</div>
           <ol className="stepList">
             {selectedRecipe.steps.map((step, index) => (

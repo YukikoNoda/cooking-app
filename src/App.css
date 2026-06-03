@@ -562,6 +562,10 @@
   margin-top: 20px;
 }
 
+.sheetAction {
+  margin: 18px 0;
+}
+
 .supportGrid {
   display: grid;
   gap: 12px;
@@ -579,6 +583,28 @@
   font-size: 13px;
   line-height: 1.6;
   color: var(--text-h);
+}
+
+.availabilityGrid {
+  display: grid;
+  gap: 12px;
+}
+
+.ingredientGroup {
+  display: grid;
+  gap: 8px;
+}
+
+.availableChip {
+  color: #15803d;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.missingChip {
+  color: var(--accent-strong);
+  background: rgb(var(--accent-rgb) / 7%);
+  border-color: rgb(var(--accent-rgb) / 22%);
 }
 
 .miniList {

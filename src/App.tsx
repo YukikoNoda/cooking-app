@@ -88,7 +88,15 @@ function App() {
             />
             <Route
               path="/recipes"
-              element={<RecipesPage recipes={recipes} setRecipes={setRecipes} />}
+              element={
+                <RecipesPage
+                  fridgeItems={fridgeItems}
+                  recipes={recipes}
+                  setRecipes={setRecipes}
+                  setShoppingItems={setShoppingItems}
+                  shoppingItems={shoppingItems}
+                />
+              }
             />
             <Route
               path="/shopping"

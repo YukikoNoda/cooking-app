@@ -14,8 +14,11 @@ export type FridgePageProps = {
 };
 
 export type RecipesPageProps = {
+  fridgeItems: FridgeItem[];
   recipes: Recipe[];
   setRecipes: Dispatch<SetStateAction<Recipe[]>>;
+  setShoppingItems: Dispatch<SetStateAction<ShoppingItem[]>>;
+  shoppingItems: ShoppingItem[];
 };
 
 export type ShoppingPageProps = {
