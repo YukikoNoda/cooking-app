@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import BottomSheet from '../components/BottomSheet';
 import type { Recipe } from '../types/domain';
 import type { RecipesPageProps } from '../types/pageProps';
 
@@ -111,125 +112,117 @@ function RecipesPage({ recipes, setRecipes }: RecipesPageProps) {
       </section>
 
       {selectedRecipe && (
-        <div className="modalOverlay" role="presentation" onClick={() => setSelectedRecipe(null)}>
-          <section
-            className="bottomSheet"
-            aria-label={`${selectedRecipe.title}の詳細`}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="modalHandle" />
-            <div className="modalHeader">
-              <div>
-                <h2 className="modalTitle">{selectedRecipe.title}</h2>
-                <p className="modalDescription">{selectedRecipe.description}</p>
-              </div>
-              <div className="recipeStats">
-                <span className="monoText">{selectedRecipe.cookingTimeMinutes}min</span>
-                <span>{selectedRecipe.servings}人分</span>
+        <BottomSheet
+          ariaLabel={`${selectedRecipe.title}の詳細`}
+          onClose={() => setSelectedRecipe(null)}
+        >
+          <div className="modalHeader">
+            <div>
+              <h2 className="modalTitle">{selectedRecipe.title}</h2>
+              <p className="modalDescription">{selectedRecipe.description}</p>
+            </div>
+            <div className="recipeStats">
+              <span className="monoText">{selectedRecipe.cookingTimeMinutes}min</span>
+              <span>{selectedRecipe.servings}人分</span>
+            </div>
+          </div>
+          <div className="chipRow sheetChips">
+            {selectedRecipe.tags.map((tag) => (
+              <span className="chip" key={tag}>
+                {tag}
+              </span>
+            ))}
+          </div>
+          <div className="sectionLabel">手順</div>
+          <ol className="stepList">
+            {selectedRecipe.steps.map((step, index) => (
+              <li className="stepItem" key={step}>
+                <span className="stepNumber">{index + 1}</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+          {selectedRecipe.needs.length > 0 && (
+            <div className="sheetSection">
+              <div className="sectionLabel">使う食材</div>
+              <div className="chipRow">
+                {selectedRecipe.needs.map((name) => (
+                  <span className="chip" key={name}>
+                    {name}
+                  </span>
+                ))}
               </div>
             </div>
-            <div className="chipRow sheetChips">
-              {selectedRecipe.tags.map((tag) => (
-                <span className="chip" key={tag}>
-                  {tag}
-                </span>
-              ))}
-            </div>
-            <div className="sectionLabel">手順</div>
-            <ol className="stepList">
-              {selectedRecipe.steps.map((step, index) => (
-                <li className="stepItem" key={step}>
-                  <span className="stepNumber">{index + 1}</span>
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ol>
-            {selectedRecipe.needs.length > 0 && (
-              <div className="sheetSection">
-                <div className="sectionLabel">使う食材</div>
-                <div className="chipRow">
-                  {selectedRecipe.needs.map((name) => (
-                    <span className="chip" key={name}>
-                      {name}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </section>
-        </div>
+          )}
+        </BottomSheet>
       )}
 
       {isAddOpen && (
-        <div className="modalOverlay" role="presentation" onClick={() => setIsAddOpen(false)}>
-          <section
-            className="bottomSheet"
-            aria-label="レシピを登録"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="modalHandle" />
-            <h2 className="modalTitle sheetTitle">レシピを登録</h2>
-            <div className="formStack">
-              <input
-                className="input"
-                placeholder="料理名"
-                value={form.title}
-                onChange={(event) => updateForm({ title: event.target.value })}
-              />
-              <input
-                className="input"
-                placeholder="一言メモ（例：シンプルで満足感のある定番）"
-                value={form.description}
-                onChange={(event) => updateForm({ description: event.target.value })}
-              />
-              <div className="formRow">
-                <label className="fieldStack">
-                  <span className="inputLabel">調理時間（分）</span>
-                  <input
-                    className="input"
-                    type="number"
-                    value={form.cookingTimeMinutes}
-                    onChange={(event) => updateForm({ cookingTimeMinutes: event.target.value })}
-                  />
-                </label>
-                <label className="fieldStack">
-                  <span className="inputLabel">何人分</span>
-                  <input
-                    className="input"
-                    type="number"
-                    value={form.servings}
-                    onChange={(event) => updateForm({ servings: event.target.value })}
-                  />
-                </label>
-              </div>
-              <input
-                className="input"
-                placeholder="タグ（カンマ区切り：和食, 時短, 簡単）"
-                value={form.tags}
-                onChange={(event) => updateForm({ tags: event.target.value })}
-              />
-              <input
-                className="input"
-                placeholder="使う食材（カンマ区切り：鶏もも肉, 玉ねぎ）"
-                value={form.needs}
-                onChange={(event) => updateForm({ needs: event.target.value })}
-              />
+        <BottomSheet
+          ariaLabel="レシピを登録"
+          title="レシピを登録"
+          onClose={() => setIsAddOpen(false)}
+        >
+          <div className="formStack">
+            <input
+              className="input"
+              placeholder="料理名"
+              value={form.title}
+              onChange={(event) => updateForm({ title: event.target.value })}
+            />
+            <input
+              className="input"
+              placeholder="一言メモ（例：シンプルで満足感のある定番）"
+              value={form.description}
+              onChange={(event) => updateForm({ description: event.target.value })}
+            />
+            <div className="formRow">
               <label className="fieldStack">
-                <span className="inputLabel">手順</span>
-                <textarea
-                  className="input textarea"
-                  placeholder={'1. 玉ねぎを薄切りにする\n2. 油を熱して炒める\n3. 味付けして完成'}
-                  rows={5}
-                  value={form.steps}
-                  onChange={(event) => updateForm({ steps: event.target.value })}
+                <span className="inputLabel">調理時間（分）</span>
+                <input
+                  className="input"
+                  type="number"
+                  value={form.cookingTimeMinutes}
+                  onChange={(event) => updateForm({ cookingTimeMinutes: event.target.value })}
                 />
               </label>
-              <button className="btnPrimary" type="button" onClick={addRecipe}>
-                登録する
-              </button>
+              <label className="fieldStack">
+                <span className="inputLabel">何人分</span>
+                <input
+                  className="input"
+                  type="number"
+                  value={form.servings}
+                  onChange={(event) => updateForm({ servings: event.target.value })}
+                />
+              </label>
             </div>
-          </section>
-        </div>
+            <input
+              className="input"
+              placeholder="タグ（カンマ区切り：和食, 時短, 簡単）"
+              value={form.tags}
+              onChange={(event) => updateForm({ tags: event.target.value })}
+            />
+            <input
+              className="input"
+              placeholder="使う食材（カンマ区切り：鶏もも肉, 玉ねぎ）"
+              value={form.needs}
+              onChange={(event) => updateForm({ needs: event.target.value })}
+            />
+            <label className="fieldStack">
+              <span className="inputLabel">手順</span>
+              <textarea
+                className="input textarea"
+                placeholder={'1. 玉ねぎを薄切りにする\n2. 油を熱して炒める\n3. 味付けして完成'}
+                rows={5}
+                value={form.steps}
+                onChange={(event) => updateForm({ steps: event.target.value })}
+              />
+            </label>
+            <button className="btnPrimary" type="button" onClick={addRecipe}>
+              登録する
+            </button>
+          </div>
+        </BottomSheet>
       )}
     </div>
   );

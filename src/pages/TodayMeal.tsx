@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import BottomSheet from '../components/BottomSheet';
 import type { Recipe } from '../types/domain';
 import type { TodayMealPageProps } from '../types/pageProps';
 import { daysUntilExpiry } from '../utils/dateUtils';
@@ -123,38 +124,34 @@ function TodayMealPage({ fridgeItems, recipes }: TodayMealPageProps) {
       )}
 
       {isDetailOpen && suggestedRecipe && (
-        <div className="modalOverlay" role="presentation" onClick={() => setIsDetailOpen(false)}>
-          <section
-            className="bottomSheet"
-            aria-label={`${suggestedRecipe.title}の詳細`}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="modalHandle" />
-            <div className="modalHeader">
-              <div>
-                <h2 className="modalTitle">{suggestedRecipe.title}</h2>
-                <p className="modalDescription">{suggestedRecipe.description}</p>
-              </div>
-              <span className="monoText">{suggestedRecipe.cookingTimeMinutes}min</span>
+        <BottomSheet
+          ariaLabel={`${suggestedRecipe.title}の詳細`}
+          onClose={() => setIsDetailOpen(false)}
+        >
+          <div className="modalHeader">
+            <div>
+              <h2 className="modalTitle">{suggestedRecipe.title}</h2>
+              <p className="modalDescription">{suggestedRecipe.description}</p>
             </div>
-            <div className="chipRow sheetChips">
-              {suggestedRecipe.tags.map((tag) => (
-                <span className="chip" key={tag}>
-                  {tag}
-                </span>
-              ))}
-            </div>
-            <div className="sectionLabel">手順</div>
-            <ol className="stepList">
-              {suggestedRecipe.steps.map((step, index) => (
-                <li className="stepItem" key={step}>
-                  <span className="stepNumber">{index + 1}</span>
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        </div>
+            <span className="monoText">{suggestedRecipe.cookingTimeMinutes}min</span>
+          </div>
+          <div className="chipRow sheetChips">
+            {suggestedRecipe.tags.map((tag) => (
+              <span className="chip" key={tag}>
+                {tag}
+              </span>
+            ))}
+          </div>
+          <div className="sectionLabel">手順</div>
+          <ol className="stepList">
+            {suggestedRecipe.steps.map((step, index) => (
+              <li className="stepItem" key={step}>
+                <span className="stepNumber">{index + 1}</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </BottomSheet>
       )}
     </div>
   );

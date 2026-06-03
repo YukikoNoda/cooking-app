@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import BottomSheet from '../components/BottomSheet';
 import type { ShoppingItem } from '../types/domain';
 import type { ShoppingPageProps } from '../types/pageProps';
 
@@ -106,45 +107,41 @@ function ShoppingPage({ shoppingItems, setShoppingItems }: ShoppingPageProps) {
       )}
 
       {isAddOpen && (
-        <div className="modalOverlay" role="presentation" onClick={() => setIsAddOpen(false)}>
-          <section
-            className="bottomSheet"
-            aria-label="アイテムを追加"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="modalHandle" />
-            <h2 className="modalTitle sheetTitle">アイテムを追加</h2>
-            <div className="formStack">
+        <BottomSheet
+          ariaLabel="アイテムを追加"
+          title="アイテムを追加"
+          onClose={() => setIsAddOpen(false)}
+        >
+          <div className="formStack">
+            <input
+              className="input"
+              placeholder="アイテム名"
+              value={form.name}
+              onChange={(event) => updateForm({ name: event.target.value })}
+            />
+            <div className="formRow">
               <input
                 className="input"
-                placeholder="アイテム名"
-                value={form.name}
-                onChange={(event) => updateForm({ name: event.target.value })}
+                placeholder="量"
+                type="number"
+                value={form.quantity}
+                onChange={(event) => updateForm({ quantity: event.target.value })}
               />
-              <div className="formRow">
-                <input
-                  className="input"
-                  placeholder="量"
-                  type="number"
-                  value={form.quantity}
-                  onChange={(event) => updateForm({ quantity: event.target.value })}
-                />
-                <select
-                  className="input"
-                  value={form.unit}
-                  onChange={(event) => updateForm({ unit: event.target.value })}
-                >
-                  {units.map((unit) => (
-                    <option key={unit}>{unit}</option>
-                  ))}
-                </select>
-              </div>
-              <button className="btnPrimary" type="button" onClick={addItem}>
-                追加する
-              </button>
+              <select
+                className="input"
+                value={form.unit}
+                onChange={(event) => updateForm({ unit: event.target.value })}
+              >
+                {units.map((unit) => (
+                  <option key={unit}>{unit}</option>
+                ))}
+              </select>
             </div>
-          </section>
-        </div>
+            <button className="btnPrimary" type="button" onClick={addItem}>
+              追加する
+            </button>
+          </div>
+        </BottomSheet>
       )}
     </div>
   );

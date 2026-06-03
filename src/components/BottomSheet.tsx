@@ -1,0 +1,53 @@
+import type { ReactNode } from 'react';
+import { useBottomSheetDrag } from '../hooks/useBottomSheetDrag';
+
+type BottomSheetProps = {
+  ariaLabel: string;
+  children: ReactNode;
+  onClose: () => void;
+  title?: string;
+};
+
+// ============================================
+// BottomSheet: 共通の下部シート
+//
+// 処理の流れ:
+//   1. 背面オーバーレイクリックで閉じる
+//   2. ハンドルとヘッダーの下方向ドラッグで閉じる
+//   3. 本文は各画面から渡された内容を表示する
+//
+// 注意:
+// フォーム入力中の操作とドラッグが競合しないよう、ドラッグ判定はhook側で制御する。
+// ============================================
+function BottomSheet({ ariaLabel, children, onClose, title }: BottomSheetProps) {
+  const { handleProps, sheetStyle } = useBottomSheetDrag({ onClose });
+
+  return (
+    <div className="modalOverlay" role="presentation" onClick={onClose}>
+      <section
+        className="bottomSheet"
+        aria-label={ariaLabel}
+        style={sheetStyle}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="modalHandle" {...handleProps} />
+        {title && (
+          <header className="sheetHeader" {...handleProps}>
+            <h2 className="modalTitle sheetTitle">{title}</h2>
+            <button
+              className="sheetCloseButton"
+              type="button"
+              aria-label="閉じる"
+              onClick={onClose}
+            >
+              ×
+            </button>
+          </header>
+        )}
+        {children}
+      </section>
+    </div>
+  );
+}
+
+export default BottomSheet;

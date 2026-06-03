@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import BottomSheet from '../components/BottomSheet';
 import type { FridgeItem } from '../types/domain';
 import type { FridgePageProps } from '../types/pageProps';
 import { daysUntilExpiry, expiryLabel } from '../utils/dateUtils';
@@ -122,63 +123,55 @@ function FridgePage({ fridgeItems, setFridgeItems }: FridgePageProps) {
       </section>
 
       {isAddOpen && (
-        <div className="modalOverlay" role="presentation" onClick={() => setIsAddOpen(false)}>
-          <section
-            className="bottomSheet"
-            aria-label="食材を追加"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="modalHandle" />
-            <h2 className="modalTitle sheetTitle">食材を追加</h2>
-            <div className="formStack">
+        <BottomSheet ariaLabel="食材を追加" title="食材を追加" onClose={() => setIsAddOpen(false)}>
+          <div className="formStack">
+            <input
+              className="input"
+              placeholder="食材名（例：鶏もも肉）"
+              value={form.name}
+              onChange={(event) => updateForm({ name: event.target.value })}
+            />
+            <div className="formRow">
               <input
                 className="input"
-                placeholder="食材名（例：鶏もも肉）"
-                value={form.name}
-                onChange={(event) => updateForm({ name: event.target.value })}
+                placeholder="量"
+                type="number"
+                value={form.quantity}
+                onChange={(event) => updateForm({ quantity: event.target.value })}
               />
-              <div className="formRow">
-                <input
-                  className="input"
-                  placeholder="量"
-                  type="number"
-                  value={form.quantity}
-                  onChange={(event) => updateForm({ quantity: event.target.value })}
-                />
-                <select
-                  className="input"
-                  value={form.unit}
-                  onChange={(event) => updateForm({ unit: event.target.value })}
-                >
-                  {units.map((unit) => (
-                    <option key={unit}>{unit}</option>
-                  ))}
-                </select>
-              </div>
               <select
                 className="input"
-                value={form.category}
-                onChange={(event) => updateForm({ category: event.target.value })}
+                value={form.unit}
+                onChange={(event) => updateForm({ unit: event.target.value })}
               >
-                {categories.map((category) => (
-                  <option key={category}>{category}</option>
+                {units.map((unit) => (
+                  <option key={unit}>{unit}</option>
                 ))}
               </select>
-              <label className="fieldStack">
-                <span className="inputLabel">賞味期限</span>
-                <input
-                  className="input"
-                  type="date"
-                  value={form.expiresAt}
-                  onChange={(event) => updateForm({ expiresAt: event.target.value })}
-                />
-              </label>
-              <button className="btnPrimary" type="button" onClick={addItem}>
-                追加する
-              </button>
             </div>
-          </section>
-        </div>
+            <select
+              className="input"
+              value={form.category}
+              onChange={(event) => updateForm({ category: event.target.value })}
+            >
+              {categories.map((category) => (
+                <option key={category}>{category}</option>
+              ))}
+            </select>
+            <label className="fieldStack">
+              <span className="inputLabel">賞味期限</span>
+              <input
+                className="input"
+                type="date"
+                value={form.expiresAt}
+                onChange={(event) => updateForm({ expiresAt: event.target.value })}
+              />
+            </label>
+            <button className="btnPrimary" type="button" onClick={addItem}>
+              追加する
+            </button>
+          </div>
+        </BottomSheet>
       )}
     </div>
   );

@@ -385,14 +385,63 @@
   overflow-y: auto;
   background: var(--surface);
   border-radius: 20px 20px 0 0;
+  animation: sheet-slide-up 180ms ease-out;
+  will-change: transform;
+}
+
+@keyframes sheet-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
 }
 
 .modalHandle {
   width: 36px;
   height: 4px;
   margin: 0 auto 20px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
   background: #e0e0e0;
   border-radius: 2px;
+}
+
+.modalHandle:active {
+  cursor: grabbing;
+}
+
+.sheetHeader {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.sheetHeader:active {
+  cursor: grabbing;
+}
+
+.sheetCloseButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+  background: transparent;
+  border: none;
 }
 
 .modalHeader {
