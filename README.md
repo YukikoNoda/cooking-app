@@ -45,9 +45,23 @@ npm run lint:css:fix
 - TypeScript / TSX
 - react-router-dom v7
 - vite-plugin-pwa
+- localStorage
 - 通常CSS
 - Prettier
 - stylelint
+
+## データ保存
+
+現在はブラウザの `localStorage` に保存します。
+
+保存対象:
+
+- 冷蔵庫の食材
+- マイレシピ
+- 献立メモ
+- 買い出しリスト
+
+ブラウザや端末を変えるとデータは共有されません。将来的にGAS / Spreadsheetへ移行する予定です。
 
 ## PWA
 

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
 import {
   sampleFridgeItems,
@@ -6,6 +5,7 @@ import {
   sampleRecipes,
   sampleShoppingItems,
 } from './constants/sampleData';
+import { usePersistentState } from './hooks/usePersistentState';
 import FridgePage from './pages/Fridge';
 import MealPlanPage from './pages/MealPlan';
 import RecipesPage from './pages/Recipes';
@@ -20,23 +20,42 @@ const navItems = [
   { path: '/shopping', icon: '□', label: '買い出し' },
 ];
 
+const storageKeys = {
+  fridgeItems: 'my-cooking:fridge-items',
+  mealPlans: 'my-cooking:meal-plans',
+  recipes: 'my-cooking:recipes',
+  shoppingItems: 'my-cooking:shopping-items',
+} as const;
+
 // ============================================
 // App: モバイルアプリ風レイアウトと画面遷移
 //
 // 処理の流れ:
-//   1. 初期サンプルデータをアプリ状態として持つ
+//   1. localStorageから保存済みデータを復元する
 //   2. BrowserRouterで各タブ相当のURLへ切り替える
-//   3. 下部ナビゲーションで主要画面へ移動する
+//   3. 各画面の編集結果をlocalStorageへ保存する
 //
 // 注意:
 // 参考UIに合わせて、まずは1画面完結のローカル状態で操作感を作る。
-// 保存先の永続化は localStorage / GAS などを導入する段階でAPI層へ逃がす。
+// GASへ移行するときは、usePersistentStateの利用箇所をAPI層へ置き換える。
 // ============================================
 function App() {
-  const [fridgeItems, setFridgeItems] = useState(sampleFridgeItems);
-  const [recipes, setRecipes] = useState(sampleRecipes);
-  const [shoppingItems, setShoppingItems] = useState(sampleShoppingItems);
-  const [mealPlans, setMealPlans] = useState(sampleMealPlans);
+  const [fridgeItems, setFridgeItems] = usePersistentState({
+    fallbackValue: sampleFridgeItems,
+    storageKey: storageKeys.fridgeItems,
+  });
+  const [recipes, setRecipes] = usePersistentState({
+    fallbackValue: sampleRecipes,
+    storageKey: storageKeys.recipes,
+  });
+  const [shoppingItems, setShoppingItems] = usePersistentState({
+    fallbackValue: sampleShoppingItems,
+    storageKey: storageKeys.shoppingItems,
+  });
+  const [mealPlans, setMealPlans] = usePersistentState({
+    fallbackValue: sampleMealPlans,
+    storageKey: storageKeys.mealPlans,
+  });
 
   return (
     <BrowserRouter>
