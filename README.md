@@ -44,6 +44,20 @@ npm run lint:css:fix
 - React 19 + Vite
 - TypeScript / TSX
 - react-router-dom v7
+- vite-plugin-pwa
 - 通常CSS
 - Prettier
 - stylelint
+
+## PWA
+
+アプリ名は `myクッキング` です。PWAのmanifest、Service Worker、ホーム画面用アイコンは `vite-plugin-pwa` で生成します。
+
+主な設定:
+
+- 更新方式: `autoUpdate`
+- テーマカラー: `#c45e2a`
+- 背景色: `#fafaf8`
+- 表示形式: `standalone`
+- 向き: `portrait`
+- アイコン: `public/icon-192.png`, `public/icon-512.png`

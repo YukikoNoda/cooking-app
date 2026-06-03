@@ -26,6 +26,7 @@
 | 言語           | TypeScript / TSX    |
 | スタイル       | 通常CSS             |
 | ルーティング   | react-router-dom v7 |
+| PWA            | vite-plugin-pwa     |
 | 整形           | Prettier            |
 | CSS検証        | stylelint           |
 
@@ -46,7 +47,6 @@
 
 - CSS Modulesを導入した場合は、ファイル名を `*.module.css`、クラス名をcamelCaseにする。
 - アイコンライブラリを導入した場合は、既存ライブラリのアイコンを優先し、独自SVGを安易に増やさない。
-- PWAを導入した場合は、設定・更新挙動・アイコン生成の運用手順をREADMEに書く。
 - GAS / Spreadsheetを導入した場合は、通信処理を `src/api/` に集約し、コンポーネントから直接通信しない。
 
 ## 重要なディレクトリ方針
