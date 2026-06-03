@@ -12,6 +12,9 @@
   --surface-muted: #fafaf8;
   --border: #ebebeb;
   --border-strong: #e0e0e0;
+  --accent: #c45e2a;
+  --accent-strong: #a94f23;
+  --accent-rgb: 196 94 42;
 
   /* ============================================
     Typography

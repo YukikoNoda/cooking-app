@@ -38,6 +38,10 @@
   text-decoration: none;
 }
 
+.tabItem:hover {
+  color: var(--accent);
+}
+
 .tabItem:active {
   opacity: 0.65;
 }
@@ -53,7 +57,7 @@
 }
 
 .tabItem.active {
-  color: var(--text-h);
+  color: var(--accent);
 }
 
 .screenHeader {
@@ -142,10 +146,16 @@
   border-radius: 20px;
 }
 
+.pill:hover {
+  color: var(--accent);
+  background: rgb(var(--accent-rgb) / 5%);
+  border-color: rgb(var(--accent-rgb) / 24%);
+}
+
 .pill.selected {
   color: var(--surface);
-  background: var(--text-h);
-  border-color: var(--text-h);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .btnPrimary {
@@ -156,9 +166,13 @@
   font-weight: 500;
   color: var(--surface);
   cursor: pointer;
-  background: var(--text-h);
+  background: var(--accent);
   border: none;
   border-radius: 10px;
+}
+
+.btnPrimary:hover {
+  background: var(--accent-strong);
 }
 
 .btnGhost {
@@ -170,6 +184,11 @@
   background: transparent;
   border: 1px solid var(--border-strong);
   border-radius: 8px;
+}
+
+.btnGhost:hover {
+  color: var(--accent);
+  border-color: rgb(var(--accent-rgb) / 35%);
 }
 
 .btnPrimary:active,
@@ -204,7 +223,8 @@
 }
 
 .recipeSummaryCard.emphasized {
-  border-color: var(--text-h);
+  background: rgb(var(--accent-rgb) / 5%);
+  border-color: rgb(var(--accent-rgb) / 55%);
 }
 
 .cardTitle {
@@ -245,8 +265,8 @@
   padding: 3px 8px;
   font-size: 11px;
   color: var(--text);
-  background: #f4f4f2;
-  border: 1px solid #e8e8e8;
+  background: rgb(var(--accent-rgb) / 6%);
+  border: 1px solid rgb(var(--accent-rgb) / 12%);
   border-radius: 20px;
 }
 
@@ -355,8 +375,8 @@
 }
 
 .shoppingCard.checked .customCheckbox {
-  background: var(--text-h);
-  border-color: var(--text-h);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .shoppingName {
@@ -438,7 +458,7 @@
   height: 32px;
   font-size: 20px;
   line-height: 1;
-  color: var(--text-muted);
+  color: var(--accent);
   cursor: pointer;
   background: transparent;
   border: none;
@@ -518,7 +538,7 @@
   margin-top: 1px;
   font-size: 11px;
   color: var(--surface);
-  background: var(--text-h);
+  background: var(--accent);
   border-radius: 50%;
 }
 
@@ -557,12 +577,24 @@
 }
 
 .input:focus {
-  border-color: var(--text-h);
+  border-color: var(--accent);
 }
 
 .textarea {
   min-height: 112px;
   resize: vertical;
+}
+
+.card:focus-visible,
+.pill:focus-visible,
+.btnPrimary:focus-visible,
+.btnGhost:focus-visible,
+.tabItem:focus-visible,
+.iconButton:focus-visible,
+.sheetCloseButton:focus-visible,
+.input:focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb) / 55%);
+  outline-offset: 2px;
 }
 
 @media (width > 430px) {
