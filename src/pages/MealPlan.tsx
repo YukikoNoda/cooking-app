@@ -1,8 +1,18 @@
 import { useMemo, useState } from 'react';
 import BottomSheet from '../components/BottomSheet';
-import type { MealAudience, MealPlanItem, MealPlanStatus } from '../types/domain';
+import type {
+  FridgeItem,
+  MealAudience,
+  MealPlanItem,
+  MealPlanStatus,
+  Recipe,
+} from '../types/domain';
 import type { MealPlanPageProps } from '../types/pageProps';
-import { addMissingIngredientsForRecipes } from '../utils/shoppingUtils';
+import {
+  addMissingIngredientsForRecipes,
+  findMissingIngredients,
+  formatIngredientText,
+} from '../utils/shoppingUtils';
 
 type PlanForm = {
   audience: MealAudience;
@@ -23,28 +33,42 @@ const audienceOptions: MealAudience[] = ['自分', '彼と一緒', '未定'];
 const statusOptions: MealPlanStatus[] = ['候補', '予定'];
 
 // 共有するときに、相手が見ても分かる短い献立文を作る。
-function buildShareText(plans: MealPlanItem[], recipeMap: Map<string, string>) {
+function buildShareText(
+  plans: MealPlanItem[],
+  recipeMap: Map<string, Recipe>,
+  fridgeItems: FridgeItem[]
+) {
   const planned = plans.filter((plan) => plan.status === '予定');
   const candidates = plans.filter((plan) => plan.status === '候補');
   const lines = ['今日〜今週のごはん候補', ''];
 
+  function pushPlanLine(plan: MealPlanItem) {
+    const recipe = recipeMap.get(plan.recipeId);
+    if (!recipe) {
+      lines.push(`・${plan.label}: 未選択（${plan.audience}）`);
+      return;
+    }
+
+    const missingText = findMissingIngredients(recipe, fridgeItems)
+      .map(formatIngredientText)
+      .join('、');
+    const burdenText = recipe.burdenTags.slice(0, 3).join(' / ');
+
+    lines.push(`・${plan.label}: ${recipe.title}（${plan.audience}）`);
+    lines.push(`  目安: ${recipe.cookingTimeMinutes}分 / ${recipe.servings}人分`);
+    if (burdenText) lines.push(`  負担: ${burdenText}`);
+    lines.push(`  足りないもの: ${missingText || 'なし'}`);
+  }
+
   if (planned.length > 0) {
     lines.push('予定');
-    planned.forEach((plan) => {
-      lines.push(
-        `・${plan.label}: ${recipeMap.get(plan.recipeId) ?? '未選択'}（${plan.audience}）`
-      );
-    });
+    planned.forEach(pushPlanLine);
     lines.push('');
   }
 
   if (candidates.length > 0) {
     lines.push('候補');
-    candidates.forEach((plan) => {
-      lines.push(
-        `・${plan.label}: ${recipeMap.get(plan.recipeId) ?? '未選択'}（${plan.audience}）`
-      );
-    });
+    candidates.forEach(pushPlanLine);
   }
 
   return lines.join('\n').trim();
@@ -66,13 +90,10 @@ function MealPlanPage({
   const [copyStatus, setCopyStatus] = useState('');
   const [shoppingStatus, setShoppingStatus] = useState('');
 
-  const recipeMap = useMemo(
-    () => new Map(recipes.map((recipe) => [recipe.id, recipe.title])),
-    [recipes]
-  );
+  const recipeMap = useMemo(() => new Map(recipes.map((recipe) => [recipe.id, recipe])), [recipes]);
   const plannedMeals = mealPlans.filter((plan) => plan.status === '予定');
   const candidateMeals = mealPlans.filter((plan) => plan.status === '候補');
-  const shareText = buildShareText(mealPlans, recipeMap);
+  const shareText = buildShareText(mealPlans, recipeMap, fridgeItems);
 
   function updateForm(value: Partial<PlanForm>) {
     setForm((current) => ({ ...current, ...value }));

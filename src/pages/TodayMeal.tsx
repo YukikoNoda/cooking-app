@@ -3,7 +3,11 @@ import BottomSheet from '../components/BottomSheet';
 import type { BurdenTag, Recipe } from '../types/domain';
 import type { TodayMealPageProps } from '../types/pageProps';
 import { daysUntilExpiry } from '../utils/dateUtils';
-import { addMissingIngredientsToShopping } from '../utils/shoppingUtils';
+import {
+  addMissingIngredientsToShopping,
+  findMissingIngredients,
+  formatIngredientText,
+} from '../utils/shoppingUtils';
 
 const peopleOptions = [1, 2];
 const timeOptions = [10, 20, 30, 45];
@@ -77,6 +81,25 @@ function suggestRecipe(
   return scoredRecipes[0] ?? null;
 }
 
+// 今日のおすすめをそのままLINEなどに貼れる短い文へ整える。
+function buildTodayShareText(recipe: Recipe, fridgeItems: TodayMealPageProps['fridgeItems']) {
+  const missingText = findMissingIngredients(recipe, fridgeItems)
+    .map(formatIngredientText)
+    .join('、');
+  const burdenText = recipe.burdenTags.slice(0, 4).join(' / ');
+
+  return [
+    '今日のごはん候補',
+    '',
+    `・${recipe.title}`,
+    `目安: ${recipe.cookingTimeMinutes}分 / ${recipe.servings}人分`,
+    burdenText ? `負担: ${burdenText}` : '',
+    `足りないもの: ${missingText || 'なし'}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 function TodayMealPage({
   fridgeItems,
   recipes,
@@ -88,6 +111,7 @@ function TodayMealPage({
   const [selectedBurdenTags, setSelectedBurdenTags] = useState<BurdenTag[]>([]);
   const [suggestedRecipe, setSuggestedRecipe] = useState<SuggestedRecipe | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [copyStatus, setCopyStatus] = useState('');
   const [shoppingStatus, setShoppingStatus] = useState('');
 
   const urgentIngredientNames = useMemo(
@@ -118,6 +142,17 @@ function TodayMealPage({
         ? `不足食材を${result.addedCount}件追加しました`
         : '追加できる不足食材はありません'
     );
+  }
+
+  async function copySuggestedText() {
+    if (!suggestedRecipe) return;
+
+    try {
+      await navigator.clipboard.writeText(buildTodayShareText(suggestedRecipe, fridgeItems));
+      setCopyStatus('コピーしました');
+    } catch {
+      setCopyStatus('コピーできませんでした');
+    }
   }
 
   return (
@@ -224,7 +259,11 @@ function TodayMealPage({
               >
                 詳細を見る
               </button>
+              <button className="btnGhost inlineAction" type="button" onClick={copySuggestedText}>
+                共有文をコピー
+              </button>
               {shoppingStatus && <span className="inlineStatus">{shoppingStatus}</span>}
+              {copyStatus && <span className="inlineStatus">{copyStatus}</span>}
             </div>
           </article>
         </section>

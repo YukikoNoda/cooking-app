@@ -14,6 +14,20 @@ export function findMissingIngredients(recipe: Recipe, fridgeItems: FridgeItem[]
   );
 }
 
+// 食材名・量・単位を共有文で読みやすい形にする。
+export function formatIngredientText({
+  name,
+  quantity,
+  unit,
+}: {
+  name: string;
+  quantity?: number;
+  unit?: string;
+}) {
+  if (quantity === undefined || unit === undefined) return name;
+  return `${name} ${quantity}${unit}`;
+}
+
 // 不足食材を買い出しリストへ追加する。既に同名項目があれば重複させない。
 export function addMissingIngredientsToShopping(
   shoppingItems: ShoppingItem[],
