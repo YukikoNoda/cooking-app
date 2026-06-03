@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import BottomSheet from '../components/BottomSheet';
-import type { Recipe } from '../types/domain';
+import type { BurdenTag, Recipe } from '../types/domain';
 import type { RecipesPageProps } from '../types/pageProps';
 
 type RecipeForm = {
@@ -9,6 +9,7 @@ type RecipeForm = {
   cookingTimeMinutes: string;
   servings: string;
   tags: string;
+  burdenTags: string;
   needs: string;
   steps: string;
 };
@@ -19,9 +20,21 @@ const initialRecipeForm: RecipeForm = {
   cookingTimeMinutes: '20',
   servings: '2',
   tags: '',
+  burdenTags: '',
   needs: '',
   steps: '',
 };
+
+const burdenTagOptions: BurdenTag[] = [
+  '包丁なし',
+  '10分以内',
+  'ワンパン',
+  'レンジ',
+  '洗い物少ない',
+  '切る食材少ない',
+  '味付け固定',
+  '彼向けOK',
+];
 
 // カンマ区切りの入力を空文字なしの配列に変換する。
 function splitCommaText(text: string) {
@@ -37,6 +50,13 @@ function splitStepText(text: string) {
     .split('\n')
     .map((value) => value.replace(/^\d+\.\s*/, '').trim())
     .filter(Boolean);
+}
+
+// 入力された負担タグを既知のタグだけに絞る。
+function splitBurdenTags(text: string) {
+  return splitCommaText(text).filter((tag): tag is BurdenTag =>
+    burdenTagOptions.includes(tag as BurdenTag)
+  );
 }
 
 function RecipesPage({ recipes, setRecipes }: RecipesPageProps) {
@@ -67,6 +87,7 @@ function RecipesPage({ recipes, setRecipes }: RecipesPageProps) {
       steps: splitStepText(form.steps),
       tags: splitCommaText(form.tags),
       needs: splitCommaText(form.needs),
+      burdenTags: splitBurdenTags(form.burdenTags),
     };
 
     setRecipes((current) => [...current, newRecipe]);
@@ -101,7 +122,7 @@ function RecipesPage({ recipes, setRecipes }: RecipesPageProps) {
             </span>
             <span className="cardDescription">{recipe.description}</span>
             <span className="chipRow">
-              {recipe.tags.map((tag) => (
+              {[...recipe.tags, ...recipe.burdenTags].slice(0, 5).map((tag) => (
                 <span className="chip" key={tag}>
                   {tag}
                 </span>
@@ -127,7 +148,7 @@ function RecipesPage({ recipes, setRecipes }: RecipesPageProps) {
             </div>
           </div>
           <div className="chipRow sheetChips">
-            {selectedRecipe.tags.map((tag) => (
+            {[...selectedRecipe.tags, ...selectedRecipe.burdenTags].map((tag) => (
               <span className="chip" key={tag}>
                 {tag}
               </span>
@@ -201,6 +222,12 @@ function RecipesPage({ recipes, setRecipes }: RecipesPageProps) {
               placeholder="タグ（カンマ区切り：和食, 時短, 簡単）"
               value={form.tags}
               onChange={(event) => updateForm({ tags: event.target.value })}
+            />
+            <input
+              className="input"
+              placeholder="負担タグ（例：ワンパン, 味付け固定, 彼向けOK）"
+              value={form.burdenTags}
+              onChange={(event) => updateForm({ burdenTags: event.target.value })}
             />
             <input
               className="input"

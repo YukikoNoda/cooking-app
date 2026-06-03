@@ -1,13 +1,20 @@
 import { useState } from 'react';
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
-import { sampleFridgeItems, sampleRecipes, sampleShoppingItems } from './constants/sampleData';
+import {
+  sampleFridgeItems,
+  sampleMealPlans,
+  sampleRecipes,
+  sampleShoppingItems,
+} from './constants/sampleData';
 import FridgePage from './pages/Fridge';
+import MealPlanPage from './pages/MealPlan';
 import RecipesPage from './pages/Recipes';
 import ShoppingPage from './pages/Shopping';
 import TodayMealPage from './pages/TodayMeal';
 
 const navItems = [
   { path: '/', icon: '✦', label: '今日' },
+  { path: '/plan', icon: '◇', label: '献立' },
   { path: '/fridge', icon: '❄', label: '冷蔵庫' },
   { path: '/recipes', icon: '◎', label: 'レシピ' },
   { path: '/shopping', icon: '□', label: '買い出し' },
@@ -29,6 +36,7 @@ function App() {
   const [fridgeItems, setFridgeItems] = useState(sampleFridgeItems);
   const [recipes, setRecipes] = useState(sampleRecipes);
   const [shoppingItems, setShoppingItems] = useState(sampleShoppingItems);
+  const [mealPlans, setMealPlans] = useState(sampleMealPlans);
 
   return (
     <BrowserRouter>
@@ -38,6 +46,12 @@ function App() {
             <Route
               path="/"
               element={<TodayMealPage fridgeItems={fridgeItems} recipes={recipes} />}
+            />
+            <Route
+              path="/plan"
+              element={
+                <MealPlanPage mealPlans={mealPlans} recipes={recipes} setMealPlans={setMealPlans} />
+              }
             />
             <Route
               path="/fridge"

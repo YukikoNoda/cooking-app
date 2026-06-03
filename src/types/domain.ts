@@ -1,4 +1,16 @@
-export type CookingTimeRange = '15分以内' | '30分以内' | '60分以内';
+export type BurdenTag =
+  | '包丁なし'
+  | '10分以内'
+  | 'ワンパン'
+  | 'レンジ'
+  | '洗い物少ない'
+  | '切る食材少ない'
+  | '味付け固定'
+  | '彼向けOK';
+
+export type MealAudience = '自分' | '彼と一緒' | '未定';
+
+export type MealPlanStatus = '候補' | '予定';
 
 export type RecipeIngredient = {
   name: string;
@@ -16,6 +28,7 @@ export type Recipe = {
   steps: string[];
   tags: string[];
   needs: string[];
+  burdenTags: BurdenTag[];
 };
 
 export type FridgeItem = {
@@ -33,4 +46,12 @@ export type ShoppingItem = {
   quantity?: number;
   unit?: string;
   checked: boolean;
+};
+
+export type MealPlanItem = {
+  id: string;
+  recipeId: string;
+  label: string;
+  audience: MealAudience;
+  status: MealPlanStatus;
 };

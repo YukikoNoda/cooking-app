@@ -1,4 +1,4 @@
-import type { FridgeItem, Recipe, ShoppingItem } from '../types/domain';
+import type { FridgeItem, MealPlanItem, Recipe, ShoppingItem } from '../types/domain';
 
 export const sampleRecipes: Recipe[] = [
   {
@@ -20,6 +20,7 @@ export const sampleRecipes: Recipe[] = [
     ],
     tags: ['丼', '和食', '簡単'],
     needs: ['鶏もも肉', '玉ねぎ', '卵'],
+    burdenTags: ['味付け固定', '彼向けOK', 'ワンパン'],
   },
   {
     id: 'miso-soup',
@@ -35,6 +36,7 @@ export const sampleRecipes: Recipe[] = [
     steps: ['にんじんを薄切りにする', '豆腐を角切りにする', 'だし汁で煮て味噌を溶く'],
     tags: ['汁物', '和食', '時短'],
     needs: ['にんじん', '豆腐', '味噌'],
+    burdenTags: ['10分以内', '洗い物少ない', '味付け固定'],
   },
   {
     id: 'komatsuna-egg',
@@ -49,6 +51,7 @@ export const sampleRecipes: Recipe[] = [
     steps: ['小松菜を3cm幅に切る', '油を熱して卵を炒める', '小松菜を加えて塩こしょうで味付けする'],
     tags: ['炒め物', '時短', '1人分'],
     needs: ['小松菜', '卵'],
+    burdenTags: ['10分以内', 'ワンパン', '切る食材少ない'],
   },
 ];
 
@@ -107,4 +110,21 @@ export const sampleShoppingItems: ShoppingItem[] = [
   { id: 'miso', name: '味噌', quantity: 1, unit: '袋', checked: false },
   { id: 'soy-sauce', name: '醤油', quantity: 1, unit: '本', checked: false },
   { id: 'rice', name: 'ご飯（冷凍）', quantity: 3, unit: 'パック', checked: true },
+];
+
+export const sampleMealPlans: MealPlanItem[] = [
+  {
+    id: 'tonight',
+    recipeId: 'oyakodon',
+    label: '今日',
+    audience: '彼と一緒',
+    status: '予定',
+  },
+  {
+    id: 'tomorrow',
+    recipeId: 'miso-soup',
+    label: '明日',
+    audience: '自分',
+    status: '候補',
+  },
 ];
