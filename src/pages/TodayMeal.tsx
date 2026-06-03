@@ -1,36 +1,35 @@
-import { useMemo, useState } from 'react'
-import { sampleRecipes } from '../constants/sampleData'
-import type { CookingTimeRange } from '../types/domain'
+import { useMemo, useState } from 'react';
+import { sampleRecipes } from '../constants/sampleData';
+import type { CookingTimeRange } from '../types/domain';
 
-const servingOptions = [1, 2, 3]
-const timeOptions: CookingTimeRange[] = ['15分以内', '30分以内', '60分以内']
+const servingOptions = [1, 2, 3];
+const timeOptions: CookingTimeRange[] = ['15分以内', '30分以内', '60分以内'];
 
 const timeLimitByRange: Record<CookingTimeRange, number> = {
   '15分以内': 15,
   '30分以内': 30,
   '60分以内': 60,
-}
+};
 
 // 選択した人数と時間に近いレシピを返す。
 function findSuggestedRecipe(servings: number, timeRange: CookingTimeRange) {
-  const timeLimit = timeLimitByRange[timeRange]
+  const timeLimit = timeLimitByRange[timeRange];
 
   return (
     sampleRecipes.find(
-      (recipe) =>
-        recipe.servings <= servings && recipe.cookingTimeMinutes <= timeLimit,
+      (recipe) => recipe.servings <= servings && recipe.cookingTimeMinutes <= timeLimit
     ) ?? sampleRecipes[0]
-  )
+  );
 }
 
 function TodayMealPage() {
-  const [servings, setServings] = useState(2)
-  const [timeRange, setTimeRange] = useState<CookingTimeRange>('30分以内')
+  const [servings, setServings] = useState(2);
+  const [timeRange, setTimeRange] = useState<CookingTimeRange>('30分以内');
 
   const suggestedRecipe = useMemo(
     () => findSuggestedRecipe(servings, timeRange),
-    [servings, timeRange],
-  )
+    [servings, timeRange]
+  );
 
   return (
     <>
@@ -57,9 +56,7 @@ function TodayMealPage() {
                 {servingOptions.map((option) => (
                   <button
                     key={option}
-                    className={
-                      option === servings ? 'optionButton selected' : 'optionButton'
-                    }
+                    className={option === servings ? 'optionButton selected' : 'optionButton'}
                     type="button"
                     onClick={() => setServings(option)}
                   >
@@ -75,9 +72,7 @@ function TodayMealPage() {
                 {timeOptions.map((option) => (
                   <button
                     key={option}
-                    className={
-                      option === timeRange ? 'optionButton selected' : 'optionButton'
-                    }
+                    className={option === timeRange ? 'optionButton selected' : 'optionButton'}
                     type="button"
                     onClick={() => setTimeRange(option)}
                   >
@@ -106,9 +101,7 @@ function TodayMealPage() {
               </h3>
               <div className="metaList" aria-label="レシピ情報">
                 <span className="metaItem">{suggestedRecipe.servings}人分</span>
-                <span className="metaItem">
-                  {suggestedRecipe.cookingTimeMinutes}分
-                </span>
+                <span className="metaItem">{suggestedRecipe.cookingTimeMinutes}分</span>
               </div>
             </div>
             <button className="primaryButton" type="button">
@@ -118,7 +111,7 @@ function TodayMealPage() {
         </section>
       </div>
     </>
-  )
+  );
 }
 
-export default TodayMealPage
+export default TodayMealPage;

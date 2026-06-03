@@ -1,4 +1,4 @@
-import { sampleFridgeItems } from '../constants/sampleData'
+import { sampleFridgeItems } from '../constants/sampleData';
 
 function FridgePage() {
   return (
@@ -39,7 +39,7 @@ function FridgePage() {
         </div>
       </section>
     </>
-  )
+  );
 }
 
-export default FridgePage
+export default FridgePage;

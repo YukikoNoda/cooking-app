@@ -1,4 +1,4 @@
-import { sampleShoppingItems } from '../constants/sampleData'
+import { sampleShoppingItems } from '../constants/sampleData';
 
 function ShoppingPage() {
   return (
@@ -22,11 +22,7 @@ function ShoppingPage() {
           <div className="checkList">
             {sampleShoppingItems.map((item) => (
               <label className="checkItem" key={item.id}>
-                <input
-                  className="checkBox"
-                  type="checkbox"
-                  defaultChecked={item.checked}
-                />
+                <input className="checkBox" type="checkbox" defaultChecked={item.checked} />
                 <span className="dataName">{item.name}</span>
                 <span className="dataMeta">
                   {item.quantity}
@@ -38,7 +34,7 @@ function ShoppingPage() {
         </div>
       </section>
     </>
-  )
+  );
 }
 
-export default ShoppingPage
+export default ShoppingPage;

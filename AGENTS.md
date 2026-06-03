@@ -13,19 +13,21 @@
 - `src/styles/reset.css` には何も追加しない。
 - `AGENTS.md` だけを根拠にせず、変更前に必ず該当ファイルを読む。
 - 既存の設計・命名・CSS・API層の使い方に合わせる。
-- 変更後は原則 `npm run lint` と `npm run build` を実行する。
+- 変更後は原則 `npm run check` を実行する。
 - 技術スタック、ディレクトリ構成、データ構造、API方針を変えた場合は、`AGENTS.md` と `README.md` の更新要否を確認する。
 - 小さなUI調整や一時的な実験だけなら、ドキュメント更新は必須ではない。
 - ユーザーの未コミット変更を勝手に戻さない。
 
 ## 現在の技術スタック
 
-| レイヤー       | 技術                         |
-| -------------- | ---------------------------- |
-| フロントエンド | React 19 + Vite              |
-| 言語           | TypeScript / TSX             |
-| スタイル       | 通常CSS                      |
-| ルーティング   | react-router-dom v7          |
+| レイヤー       | 技術                |
+| -------------- | ------------------- |
+| フロントエンド | React 19 + Vite     |
+| 言語           | TypeScript / TSX    |
+| スタイル       | 通常CSS             |
+| ルーティング   | react-router-dom v7 |
+| 整形           | Prettier            |
+| CSS検証        | stylelint           |
 
 ## アプリ方針
 
@@ -145,7 +147,8 @@ CSSファイルやCSS Modulesファイルが長くなったら、関連するセ
 - 複数画面で使う料理・食材・買い出しリストなどの共有データ型は `src/types/domain.ts` に定義する。
 - ファイル名は、コンポーネントはPascalCase、それ以外はcamelCaseを基本にする。
 - CSS Modules導入後は、クラス名をcamelCaseにする。
-- stylelint導入後は、CSSをstylelintのルールとプロパティ順に合わせる。自動修正できる場合は `npm run lint:css:fix` を使う。
+- CSSはstylelintのルールとプロパティ順に合わせる。自動修正できる場合は `npm run lint:css:fix` を使う。
+- コード整形はPrettierに合わせる。まとめて整形する場合は `npm run format` を使う。
 - 大きなコンポーネントは、状態管理・データ取得・表示部品が混ざりすぎたら分割する。
 
 ## コメント規約
@@ -196,6 +199,8 @@ npm run check
 ```bash
 npm run lint
 npm run typecheck
+npm run lint:css
+npm run format:check
 npm run build
 ```
 

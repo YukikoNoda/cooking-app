@@ -1,15 +1,15 @@
-import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom'
-import FridgePage from './pages/Fridge'
-import RecipesPage from './pages/Recipes'
-import ShoppingPage from './pages/Shopping'
-import TodayMealPage from './pages/TodayMeal'
+import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
+import FridgePage from './pages/Fridge';
+import RecipesPage from './pages/Recipes';
+import ShoppingPage from './pages/Shopping';
+import TodayMealPage from './pages/TodayMeal';
 
 const navItems = [
   { path: '/', label: '今日の料理' },
   { path: '/fridge', label: '冷蔵庫' },
   { path: '/recipes', label: 'マイレシピ' },
   { path: '/shopping', label: '買い出し' },
-]
+];
 
 // ============================================
 // App: 画面遷移と共通レイアウト
@@ -35,9 +35,7 @@ function App() {
             {navItems.map((item) => (
               <NavLink
                 key={item.path}
-                className={({ isActive }) =>
-                  isActive ? 'globalNavLink active' : 'globalNavLink'
-                }
+                className={({ isActive }) => (isActive ? 'globalNavLink active' : 'globalNavLink')}
                 to={item.path}
               >
                 {item.label}
@@ -56,7 +54,7 @@ function App() {
         </main>
       </div>
     </BrowserRouter>
-  )
+  );
 }
 
-export default App
+export default App;

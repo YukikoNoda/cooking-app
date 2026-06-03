@@ -1,4 +1,4 @@
-import { sampleRecipes } from '../constants/sampleData'
+import { sampleRecipes } from '../constants/sampleData';
 
 function RecipesPage() {
   return (
@@ -33,7 +33,7 @@ function RecipesPage() {
         ))}
       </div>
     </>
-  )
+  );
 }
 
-export default RecipesPage
+export default RecipesPage;

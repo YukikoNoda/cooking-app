@@ -27,7 +27,16 @@ npm run check
 ```bash
 npm run lint
 npm run typecheck
+npm run lint:css
+npm run format:check
 npm run build
+```
+
+整形・CSS自動修正:
+
+```bash
+npm run format
+npm run lint:css:fix
 ```
 
 ## 現在の構成
@@ -36,3 +45,5 @@ npm run build
 - TypeScript / TSX
 - react-router-dom v7
 - 通常CSS
+- Prettier
+- stylelint

@@ -1,4 +1,4 @@
-import type { FridgeItem, Recipe, ShoppingItem } from '../types/domain'
+import type { FridgeItem, Recipe, ShoppingItem } from '../types/domain';
 
 export const sampleRecipes: Recipe[] = [
   {
@@ -40,16 +40,34 @@ export const sampleRecipes: Recipe[] = [
     steps: ['野菜を切る', '鍋で軽く炒める', '水とコンソメを入れて煮る'],
     tags: ['冷蔵庫整理', '野菜多め', '朝食'],
   },
-]
+];
 
 export const sampleFridgeItems: FridgeItem[] = [
   { id: 'egg', name: '卵', quantity: 6, unit: '個', expiresAt: '2026-06-08' },
-  { id: 'milk', name: '牛乳', quantity: 1, unit: '本', expiresAt: '2026-06-06' },
-  { id: 'carrot', name: 'にんじん', quantity: 2, unit: '本', expiresAt: '2026-06-12' },
-]
+  {
+    id: 'milk',
+    name: '牛乳',
+    quantity: 1,
+    unit: '本',
+    expiresAt: '2026-06-06',
+  },
+  {
+    id: 'carrot',
+    name: 'にんじん',
+    quantity: 2,
+    unit: '本',
+    expiresAt: '2026-06-12',
+  },
+];
 
 export const sampleShoppingItems: ShoppingItem[] = [
   { id: 'pasta', name: 'パスタ', quantity: 1, unit: '袋', checked: false },
-  { id: 'tomato-can', name: 'トマト缶', quantity: 2, unit: '缶', checked: false },
+  {
+    id: 'tomato-can',
+    name: 'トマト缶',
+    quantity: 2,
+    unit: '缶',
+    checked: false,
+  },
   { id: 'lemon', name: 'レモン', quantity: 1, unit: '個', checked: true },
-]
+];
