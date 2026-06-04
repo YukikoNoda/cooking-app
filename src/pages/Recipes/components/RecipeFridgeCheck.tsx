@@ -1,4 +1,5 @@
 import styles from '../../../App.module.css';
+import recipeStyles from '../Recipes.module.css';
 import type { FridgeItem, Recipe, RecipeIngredient, ShoppingItem } from '../../../types/domain';
 import {
   findMissingIngredients,
@@ -22,13 +23,17 @@ export default function RecipeFridgeCheck({
   const missingNames = new Set(missingIngredients.map((ingredient) => ingredient.name));
 
   return (
-    <div className={styles.ingredientTable}>
-      <div className={styles.ingredientTableHeader}>
-        <span className={styles.ingredientTableHeading}>材料</span>
-        <span className={`${styles.ingredientTableHeading} ${styles.ingredientTableCenter}`}>
+    <div className={recipeStyles.ingredientTable}>
+      <div className={recipeStyles.ingredientTableHeader}>
+        <span className={recipeStyles.ingredientTableHeading}>材料</span>
+        <span
+          className={`${recipeStyles.ingredientTableHeading} ${recipeStyles.ingredientTableCenter}`}
+        >
           冷蔵庫
         </span>
-        <span className={`${styles.ingredientTableHeading} ${styles.ingredientTableCenter}`}>
+        <span
+          className={`${recipeStyles.ingredientTableHeading} ${recipeStyles.ingredientTableCenter}`}
+        >
           買い出し
         </span>
       </div>
@@ -37,11 +42,13 @@ export default function RecipeFridgeCheck({
         const isAdded = hasShoppingItem(shoppingItems, ingredient.name);
 
         return (
-          <div className={styles.ingredientTableRow} key={ingredient.name}>
-            <span className={styles.ingredientTableName}>{formatIngredientText(ingredient)}</span>
+          <div className={recipeStyles.ingredientTableRow} key={ingredient.name}>
+            <span className={recipeStyles.ingredientTableName}>
+              {formatIngredientText(ingredient)}
+            </span>
             <span
-              className={`${styles.ingredientTableStatus} ${
-                isMissing ? styles.missingStatus : styles.availableStatus
+              className={`${recipeStyles.ingredientTableStatus} ${
+                isMissing ? recipeStyles.missingStatus : recipeStyles.availableStatus
               }`}
               aria-label={isMissing ? '冷蔵庫にない' : '冷蔵庫にある'}
             >
@@ -49,7 +56,7 @@ export default function RecipeFridgeCheck({
             </span>
             {isMissing ? (
               <button
-                className={styles.ingredientAddButton}
+                className={recipeStyles.ingredientAddButton}
                 type="button"
                 disabled={isAdded}
                 onClick={() => onAddIngredient(ingredient)}
@@ -57,13 +64,13 @@ export default function RecipeFridgeCheck({
                 {isAdded ? '追加済' : '追加'}
               </button>
             ) : (
-              <span className={styles.ingredientTableEmpty}>-</span>
+              <span className={recipeStyles.ingredientTableEmpty}>-</span>
             )}
           </div>
         );
       })}
       {missingIngredients.length === 0 && (
-        <p className={`${styles.supportText} ${styles.ingredientTableMessage}`}>
+        <p className={`${styles.supportText} ${recipeStyles.ingredientTableMessage}`}>
           冷蔵庫にある食材で作れそうです。
         </p>
       )}

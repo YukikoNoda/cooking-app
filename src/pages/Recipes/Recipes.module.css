@@ -227,3 +227,129 @@
   height: 30px;
   color: var(--text-light);
 }
+
+/* ============================================
+  食材テーブル（RecipeFridgeCheck）
+ ============================================ */
+
+/* 食材ごとに在庫状態を示すグリッドテーブル。border-radius を維持するため overflow: hidden を使う。 */
+.ingredientTable {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* ヘッダー行と本体行を同じカラム幅に揃える。食材名を伸縮させ、数量・状態は固定幅にする。 */
+.ingredientTableHeader,
+.ingredientTableRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 72px;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ヘッダー行は背景色と下ボーダーで本体と区別する。 */
+.ingredientTableHeader {
+  padding: 9px 10px;
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+/* UPPERCASE のラベルで列の意味を示す。 */
+.ingredientTableHeading {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-subtle);
+  text-align: left;
+  letter-spacing: 0.08em;
+}
+
+/* 数量・状態バッジを列内で中央寄せにする。 */
+.ingredientTableCenter {
+  text-align: center;
+}
+
+.ingredientTableRow {
+  min-height: 46px;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* 最終行の区切り線は不要なため消す。 */
+.ingredientTableRow:last-of-type {
+  border-bottom: none;
+}
+
+/* line-height: 1.4 で複数行の食材名が読みやすいようにする。 */
+.ingredientTableName {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-h);
+}
+
+/* 在庫状態バッジの共通スタイル。availableStatus / missingStatus で色が変わる。 */
+.ingredientTableStatus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 26px;
+  padding: 2px 7px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 7px;
+}
+
+/* 冷蔵庫に在庫あり。 */
+.availableStatus {
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+/* 冷蔵庫に在庫なし。アクセントカラーで不足を示す。 */
+.missingStatus {
+  color: var(--accent-strong);
+  background: rgb(var(--accent-rgb) / 7%);
+  border: 1px solid rgb(var(--accent-rgb) / 22%);
+}
+
+/* 不足食材を買い出しリストへ追加するインラインボタン。 */
+.ingredientAddButton {
+  width: 100%;
+  min-height: 28px;
+  padding: 5px 8px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--surface);
+  cursor: pointer;
+  background: var(--accent);
+  border: none;
+  border-radius: 7px;
+}
+
+/* すでに買い出しリストにある食材はボタンを無効化して色を落とす。 */
+.ingredientAddButton:disabled {
+  color: var(--text-subtle);
+  cursor: default;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+
+/* 食材が 0 件のときに中央寄せで表示するメッセージ。 */
+.ingredientTableEmpty {
+  display: block;
+  font-size: 12px;
+  color: var(--text-subtle);
+  text-align: center;
+}
+
+/* テーブル下部の追加メッセージ行。上に区切り線を引く。 */
+.ingredientTableMessage {
+  padding: 10px;
+  margin: 0;
+  border-top: 1px solid var(--border);
+}
