@@ -152,6 +152,18 @@ type RecipeIngredient = {
 
 ---
 
+## フロントエンド側の変換処理
+
+Spreadsheet由来の行データは、以下のファイルでアプリ内の `Recipe` 型へ変換します。
+
+| ファイル                                 | 役割                                                     |
+| ---------------------------------------- | -------------------------------------------------------- |
+| `src/types/spreadsheet.ts`               | recipesシートの1行を表す `RecipeSheetRow` 型を定義する。 |
+| `src/utils/recipeSheetUtils.ts`          | `RecipeSheetRow` を `Recipe` に変換する。                |
+| `src/constants/sampleRecipeSheetRows.ts` | GAS連携前に変換確認しやすいサンプル行を置く。            |
+
+---
+
 ## 注意事項
 
 - `id` は空欄にしない。GASで自動生成する場合も、アプリへ返す時点では必ず入れる。

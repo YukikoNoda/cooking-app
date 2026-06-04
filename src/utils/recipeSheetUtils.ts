@@ -1,0 +1,116 @@
+import type { BurdenTag, Recipe, RecipeIngredient } from '../types/domain';
+import type { RecipeSheetRow, SpreadsheetCellValue } from '../types/spreadsheet';
+
+const burdenTagOptions: BurdenTag[] = [
+  '包丁なし',
+  '10分以内',
+  'ワンパン',
+  'レンジ',
+  '洗い物少ない',
+  '切る食材少ない',
+  '味付け固定',
+  '彼向けOK',
+];
+
+// Spreadsheet由来のセル値を、表示・パースしやすい文字列へ寄せる。
+function toCellText(value: SpreadsheetCellValue) {
+  if (value === null || value === undefined) return '';
+  return String(value).trim();
+}
+
+// 数値セルや数値文字列をnumberへ変換し、空欄や不正値は既定値にする。
+function toNumberValue(value: SpreadsheetCellValue, fallbackValue: number) {
+  const text = toCellText(value);
+  if (!text) return fallbackValue;
+
+  const numberValue = Number(text);
+  return Number.isFinite(numberValue) ? numberValue : fallbackValue;
+}
+
+// カンマ区切りのセルを空要素なしの配列にする。
+export function splitCommaCell(value: SpreadsheetCellValue) {
+  return toCellText(value)
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+// 複数行セルを空行なしの配列にする。
+export function splitMultilineCell(value: SpreadsheetCellValue) {
+  return toCellText(value)
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+// 手順セルは「1. 」のような番号が混ざっていても、アプリ側の表示番号と重複させない。
+export function splitStepCell(value: SpreadsheetCellValue) {
+  return splitMultilineCell(value).map((item) => item.replace(/^\d+[.)、．]\s*/, '').trim());
+}
+
+// burden_tagsは既知のタグだけを採用し、入力ゆれでアプリ側の型を壊さないようにする。
+export function parseBurdenTags(value: SpreadsheetCellValue) {
+  return splitCommaCell(value).filter((tag): tag is BurdenTag =>
+    burdenTagOptions.includes(tag as BurdenTag)
+  );
+}
+
+// ingredientsセルの1行を RecipeIngredient に変換する。
+function parseIngredientLine(line: string): RecipeIngredient | null {
+  const [rawName, rawQuantity, rawUnit] = line.split('|').map((item) => item.trim());
+  if (!rawName) return null;
+
+  const quantityText = rawQuantity ?? '';
+  const quantity = Number(quantityText);
+
+  return {
+    name: rawName,
+    quantity: quantityText && Number.isFinite(quantity) ? quantity : 1,
+    unit: rawUnit || '個',
+  };
+}
+
+// ingredientsセルを1行1材料としてパースする。
+export function parseIngredientsCell(value: SpreadsheetCellValue) {
+  return splitMultilineCell(value)
+    .map(parseIngredientLine)
+    .filter((ingredient): ingredient is RecipeIngredient => ingredient !== null);
+}
+
+// ============================================
+// recipeSheetRowToRecipe: recipesシートの1行をアプリ内Recipeへ変換する
+//
+// 処理の流れ:
+//   1. Spreadsheet由来の空欄・数値文字列を扱いやすい値へ正規化する
+//   2. 複数値セルを配列や材料オブジェクトへ変換する
+//   3. ingredientsのnameからneedsを作り、不足食材判定で使える形にする
+//
+// 注意:
+// Spreadsheetでは入力ゆれが起きやすいため、空欄には既定値を入れて画面を壊さない。
+// ============================================
+export function recipeSheetRowToRecipe(row: RecipeSheetRow): Recipe {
+  const ingredients = parseIngredientsCell(row.ingredients);
+  const title = toCellText(row.title) || '無題のレシピ';
+  const seasoningTemplate = toCellText(row.seasoning_template);
+
+  return {
+    id: toCellText(row.id) || title,
+    title,
+    description: toCellText(row.description),
+    servings: toNumberValue(row.servings, 1),
+    cookingTimeMinutes: toNumberValue(row.cooking_time_minutes, 20),
+    ingredients,
+    steps: splitStepCell(row.steps),
+    tags: splitCommaCell(row.tags),
+    needs: ingredients.map((ingredient) => ingredient.name),
+    burdenTags: parseBurdenTags(row.burden_tags),
+    prepNotes: splitMultilineCell(row.prep_notes),
+    seasoningTemplate: seasoningTemplate || undefined,
+    tools: splitCommaCell(row.tools),
+  };
+}
+
+// recipesシートの複数行をまとめてRecipe配列へ変換する。
+export function recipeSheetRowsToRecipes(rows: RecipeSheetRow[]) {
+  return rows.map(recipeSheetRowToRecipe);
+}
