@@ -6,6 +6,7 @@ import {
   BURDEN_TAG_OPTIONS,
   INGREDIENT_UNIT_SUGGESTIONS,
   RECIPE_TAG_GROUPS,
+  TOOL_OPTIONS,
 } from '../constants/recipeOptions';
 import recipeStyles from './Recipes.module.css';
 import type { BurdenTag, FridgeItem, Recipe } from '../types/domain';
@@ -213,12 +214,12 @@ function toggleBurdenTagText(text: string, tag: BurdenTag) {
   return nextTags.join(', ');
 }
 
-// レシピ分類タグは自由な文字列として扱い、選択順を保ったまま追加・解除する。
-function toggleRecipeTagText(text: string, tag: string) {
+// カンマ区切りのフォーム値を、選択順を保ったまま追加・解除する。
+function toggleCommaText(text: string, value: string) {
   const selectedTags = splitCommaText(text);
-  const nextTags = selectedTags.includes(tag)
-    ? selectedTags.filter((selectedTag) => selectedTag !== tag)
-    : [...selectedTags, tag];
+  const nextTags = selectedTags.includes(value)
+    ? selectedTags.filter((selectedTag) => selectedTag !== value)
+    : [...selectedTags, value];
 
   return nextTags.join(', ');
 }
@@ -276,7 +277,11 @@ function RecipesPage({
   }
 
   function toggleRecipeTag(tag: string) {
-    updateForm({ tags: toggleRecipeTagText(form.tags, tag) });
+    updateForm({ tags: toggleCommaText(form.tags, tag) });
+  }
+
+  function toggleTool(tool: string) {
+    updateForm({ tools: toggleCommaText(form.tools, tool) });
   }
 
   function addIngredient() {
@@ -647,12 +652,26 @@ function RecipesPage({
               value={form.seasoningTemplate}
               onChange={(event) => updateForm({ seasoningTemplate: event.target.value })}
             />
-            <input
-              className={styles.input}
-              placeholder="道具（カンマ区切り：フライパン, スライサー）"
-              value={form.tools}
-              onChange={(event) => updateForm({ tools: event.target.value })}
-            />
+            <div className={styles.fieldStack}>
+              <span className={styles.inputLabel}>道具</span>
+              <div className={styles.pillSelect}>
+                {TOOL_OPTIONS.map((tool) => {
+                  const selected = splitCommaText(form.tools).includes(tool);
+
+                  return (
+                    <button
+                      className={`${styles.pill} ${selected ? styles.selected : ''}`}
+                      type="button"
+                      key={tool}
+                      aria-pressed={selected}
+                      onClick={() => toggleTool(tool)}
+                    >
+                      {tool}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
             <label className={styles.fieldStack}>
               <span className={styles.inputLabel}>下準備メモ</span>
               <textarea

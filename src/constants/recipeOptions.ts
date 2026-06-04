@@ -29,6 +29,18 @@ export const RECIPE_TAG_GROUPS = [
   },
 ] as const;
 
+export const TOOL_OPTIONS = [
+  'フライパン',
+  '鍋',
+  '電子レンジ',
+  '耐熱ボウル',
+  'キッチンバサミ',
+  'スライサー',
+  '包丁',
+  'まな板',
+  'トースター',
+] as const;
+
 export const INGREDIENT_UNIT_SUGGESTIONS: PrefixSuggestion[] = [
   { name: '個', kana: 'こ' },
   { name: '本', kana: 'ほん' },
