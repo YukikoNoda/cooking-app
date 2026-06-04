@@ -448,82 +448,6 @@
   text-decoration: line-through;
 }
 
-.modalOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  background: rgb(0 0 0 / 35%);
-}
-
-.bottomSheet {
-  width: min(100%, 430px);
-  max-height: 85svh;
-  padding: 20px 20px 40px;
-  overflow-y: auto;
-  background: var(--surface);
-  border-radius: 20px 20px 0 0;
-  animation: sheet-slide-up 180ms ease-out;
-  will-change: transform;
-}
-
-@keyframes sheet-slide-up {
-  from {
-    transform: translateY(100%);
-  }
-
-  to {
-    transform: translateY(0);
-  }
-}
-
-.modalHandle {
-  width: 36px;
-  height: 4px;
-  margin: 0 auto 20px;
-  touch-action: none;
-  cursor: grab;
-  user-select: none;
-  background: #e0e0e0;
-  border-radius: 2px;
-}
-
-.modalHandle:active {
-  cursor: grabbing;
-}
-
-.sheetHeader {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 20px;
-  touch-action: none;
-  cursor: grab;
-  user-select: none;
-}
-
-.sheetHeader:active {
-  cursor: grabbing;
-}
-
-.sheetCloseButton {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  font-size: 20px;
-  line-height: 1;
-  color: var(--accent);
-  cursor: pointer;
-  background: transparent;
-  border: none;
-}
-
 .modalHeader {
   display: flex;
   gap: 16px;
@@ -539,12 +463,6 @@
   line-height: 1.3;
   color: var(--text-h);
   letter-spacing: -0.02em;
-}
-
-.sheetTitle {
-  margin-bottom: 20px;
-  font-size: 16px;
-  font-weight: 600;
 }
 
 .modalDescription {
@@ -726,8 +644,7 @@
 .btnPrimary:focus-visible,
 .btnGhost:focus-visible,
 .tabItem:focus-visible,
-.iconButton:focus-visible,
-.sheetCloseButton:focus-visible {
+.iconButton:focus-visible {
   outline: 2px solid rgb(var(--accent-rgb) / 55%);
   outline-offset: 2px;
 }

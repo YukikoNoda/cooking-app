@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useBottomSheetDrag } from '../hooks/useBottomSheetDrag';
-import styles from '../App.module.css';
+import styles from './BottomSheet.module.css';
 
 type BottomSheetProps = {
   ariaLabel: string;
@@ -34,7 +34,7 @@ function BottomSheet({ ariaLabel, children, onClose, title }: BottomSheetProps) 
         <div className={styles.modalHandle} {...handleProps} />
         {title && (
           <header className={styles.sheetHeader} {...handleProps}>
-            <h2 className={`${styles.modalTitle} ${styles.sheetTitle}`}>{title}</h2>
+            <h2 className={styles.sheetTitle}>{title}</h2>
             <button
               className={styles.sheetCloseButton}
               type="button"
