@@ -1,240 +1,53 @@
 import { useMemo, useState } from 'react';
-import { api } from '../api/gas';
-import styles from '../App.module.css';
-import BottomSheet from '../components/BottomSheet';
+import { api } from '../../api/gas';
+import styles from '../../App.module.css';
+import BottomSheet from '../../components/BottomSheet';
 import {
   BURDEN_TAG_OPTIONS,
   INGREDIENT_UNIT_SUGGESTIONS,
   RECIPE_TAG_GROUPS,
   TOOL_OPTIONS,
-} from '../constants/recipeOptions';
-import recipeStyles from './Recipes.module.css';
-import type { BurdenTag, FridgeItem, Recipe } from '../types/domain';
-import type { RecipesPageProps } from '../types/pageProps';
-import type { RecipeSheetRow } from '../types/spreadsheet';
-import {
-  addMissingIngredientsToShopping,
-  findMissingIngredients,
-  formatIngredientText,
-} from '../utils/shoppingUtils';
+} from '../../constants/recipeOptions';
+import type { BurdenTag, Recipe } from '../../types/domain';
+import type { RecipesPageProps } from '../../types/pageProps';
+import { addMissingIngredientsToShopping, findMissingIngredients } from '../../utils/shoppingUtils';
 import {
   filterPrefixSuggestions,
   uniqueSuggestionsByName,
   type PrefixSuggestion,
-} from '../utils/suggestionUtils';
+} from '../../utils/suggestionUtils';
+import RecipeFridgeCheck from './components/RecipeFridgeCheck';
+import RecipePrepNotes from './components/RecipePrepNotes';
+import RecipeSeasoningMemo from './components/RecipeSeasoningMemo';
+import RecipeSupportDetails from './components/RecipeSupportDetails';
+import {
+  buildRecipeSheetRow,
+  splitBurdenTags,
+  splitCommaText,
+  toggleBurdenTagText,
+  toggleCommaText,
+} from './recipesUtils';
+import recipeStyles from './Recipes.module.css';
+import {
+  initialIngredientForm,
+  initialRecipeForm,
+  type ActiveIngredientSuggestion,
+  type RecipeForm,
+  type RecipeIngredientForm,
+} from './types';
 
-type RecipeForm = {
-  title: string;
-  description: string;
-  cookingTimeMinutes: string;
-  servings: string;
-  tags: string;
-  burdenTags: string;
-  ingredients: RecipeIngredientForm[];
-  prepNotes: string;
-  seasoningTemplate: string;
-  steps: string;
-  tools: string;
-};
-
-type RecipeIngredientForm = {
-  name: string;
-  quantity: string;
-  unit: string;
-};
-
-type ActiveIngredientSuggestion = {
-  field: 'name' | 'unit';
-  index: number;
-};
-
-const initialIngredientForm: RecipeIngredientForm = {
-  name: '',
-  quantity: '1',
-  unit: '個',
-};
-
-const initialRecipeForm: RecipeForm = {
-  title: '',
-  description: '',
-  cookingTimeMinutes: '20',
-  servings: '2',
-  tags: '',
-  burdenTags: '',
-  ingredients: [initialIngredientForm],
-  prepNotes: '',
-  seasoningTemplate: '',
-  steps: '',
-  tools: '',
-};
-
-// カンマ区切りの入力を空文字なしの配列に変換する。
-function splitCommaText(text: string) {
-  return text
-    .split(',')
-    .map((value) => value.trim())
-    .filter(Boolean);
-}
-
-// 手順入力を1行ずつの配列に変換する。
-function splitStepText(text: string) {
-  return text
-    .split('\n')
-    .map((value) => value.replace(/^\d+\.\s*/, '').trim())
-    .filter(Boolean);
-}
-
-// 材料フォームをSpreadsheetのingredientsセル形式へ変換する。
-function buildIngredientsCell(ingredients: RecipeIngredientForm[]) {
-  return ingredients
-    .map((ingredient) => ({
-      name: ingredient.name.trim(),
-      quantity: Number(ingredient.quantity) || 1,
-      unit: ingredient.unit.trim() || '個',
-    }))
-    .filter((ingredient) => ingredient.name)
-    .map((ingredient) => `${ingredient.name}|${ingredient.quantity}|${ingredient.unit}`)
-    .join('\n');
-}
-
-// フォームの値をrecipesシートへ保存できる行に寄せる。
-function buildRecipeSheetRow(form: RecipeForm): RecipeSheetRow {
-  return {
-    title: form.title.trim(),
-    description: form.description.trim(),
-    servings: Number(form.servings) || 2,
-    cooking_time_minutes: Number(form.cookingTimeMinutes) || 20,
-    ingredients: buildIngredientsCell(form.ingredients),
-    steps: splitStepText(form.steps)
-      .map((step, index) => `${index + 1}. ${step}`)
-      .join('\n'),
-    tags: splitCommaText(form.tags).join(', '),
-    burden_tags: splitBurdenTags(form.burdenTags).join(', '),
-    prep_notes: splitStepText(form.prepNotes).join('\n'),
-    seasoning_template: form.seasoningTemplate.trim(),
-    tools: splitCommaText(form.tools).join(', '),
-  };
-}
-
-function RecipeSupportDetails({ recipe }: { recipe: Recipe }) {
-  const tools = recipe.tools ?? [];
-
-  if (tools.length === 0) {
-    return null;
-  }
-
-  return (
-    <div className={styles.supportGrid}>
-      {tools.length > 0 && (
-        <section className={styles.supportBlock}>
-          <div className={styles.sectionLabel}>道具</div>
-          <div className={styles.chipRow}>
-            {tools.map((tool) => (
-              <span className={styles.chip} key={tool}>
-                {tool}
-              </span>
-            ))}
-          </div>
-        </section>
-      )}
-    </div>
-  );
-}
-
-function RecipeSeasoningMemo({ recipe }: { recipe: Recipe }) {
-  if (!recipe.seasoningTemplate) return null;
-
-  return (
-    <section className={styles.supportBlock}>
-      <div className={styles.sectionLabel}>味付けメモ</div>
-      <p className={styles.supportText}>{recipe.seasoningTemplate}</p>
-    </section>
-  );
-}
-
-function RecipePrepNotes({ recipe }: { recipe: Recipe }) {
-  const prepNotes = recipe.prepNotes ?? [];
-
-  if (prepNotes.length === 0) return null;
-
-  return (
-    <section className={styles.supportBlock}>
-      <div className={styles.sectionLabel}>下準備メモ</div>
-      <ul className={styles.miniList}>
-        {prepNotes.map((note) => (
-          <li key={note}>{note}</li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function RecipeFridgeCheck({ fridgeItems, recipe }: { fridgeItems: FridgeItem[]; recipe: Recipe }) {
-  const missingIngredients = findMissingIngredients(recipe, fridgeItems);
-  const missingNames = new Set(missingIngredients.map((ingredient) => ingredient.name));
-  const availableIngredients = recipe.ingredients.filter(
-    (ingredient) => !missingNames.has(ingredient.name)
-  );
-
-  return (
-    <div className={styles.availabilityGrid}>
-      {availableIngredients.length > 0 && (
-        <section className={styles.ingredientGroup}>
-          <div className={styles.sectionLabel}>冷蔵庫にある</div>
-          <div className={styles.chipRow}>
-            {availableIngredients.map((ingredient) => (
-              <span className={`${styles.chip} ${styles.availableChip}`} key={ingredient.name}>
-                {formatIngredientText(ingredient)}
-              </span>
-            ))}
-          </div>
-        </section>
-      )}
-      <section className={styles.ingredientGroup}>
-        <div className={styles.sectionLabel}>足りない</div>
-        {missingIngredients.length > 0 ? (
-          <div className={styles.chipRow}>
-            {missingIngredients.map((ingredient) => (
-              <span className={`${styles.chip} ${styles.missingChip}`} key={ingredient.name}>
-                {formatIngredientText(ingredient)}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <p className={styles.supportText}>冷蔵庫にある食材で作れそうです。</p>
-        )}
-      </section>
-    </div>
-  );
-}
-
-// 入力された負担タグを既知のタグだけに絞る。
-function splitBurdenTags(text: string) {
-  return splitCommaText(text).filter((tag): tag is BurdenTag =>
-    BURDEN_TAG_OPTIONS.includes(tag as BurdenTag)
-  );
-}
-
-// 選択済みなら外し、未選択なら末尾へ追加する。
-function toggleBurdenTagText(text: string, tag: BurdenTag) {
-  const selectedTags = splitBurdenTags(text);
-  const nextTags = selectedTags.includes(tag)
-    ? selectedTags.filter((selectedTag) => selectedTag !== tag)
-    : [...selectedTags, tag];
-
-  return nextTags.join(', ');
-}
-
-// カンマ区切りのフォーム値を、選択順を保ったまま追加・解除する。
-function toggleCommaText(text: string, value: string) {
-  const selectedTags = splitCommaText(text);
-  const nextTags = selectedTags.includes(value)
-    ? selectedTags.filter((selectedTag) => selectedTag !== value)
-    : [...selectedTags, value];
-
-  return nextTags.join(', ');
-}
-
+// ============================================
+// RecipesPage: レシピ帳の一覧・登録・詳細閲覧を担う画面
+//
+// 処理の流れ:
+//   1. レシピ一覧を表示し、タップで詳細シートを開く
+//   2. 詳細シートでは冷蔵庫との食材照合・買い出しリスト追加を行う
+//   3. 登録ボタンからフォームシートを開き、APIへ保存する
+//
+// 注意:
+// レシピのIDはGAS側で採番するため、新規保存後は必ず reloadRecipes を呼んで
+// Spreadsheetの最新データを再取得する。
+// ============================================
 function RecipesPage({
   fridgeItems,
   reloadRecipes,
@@ -251,6 +64,7 @@ function RecipesPage({
   const [activeIngredientSuggestion, setActiveIngredientSuggestion] =
     useState<ActiveIngredientSuggestion | null>(null);
 
+  // 冷蔵庫の食材と登録済みレシピの食材を合わせてサジェスト候補を作る。
   const ingredientSuggestions = useMemo(() => {
     const fridgeSuggestions: PrefixSuggestion[] = fridgeItems.map((item) => ({
       kana: '',
@@ -266,10 +80,12 @@ function RecipesPage({
     return uniqueSuggestionsByName([...fridgeSuggestions, ...recipeSuggestions]);
   }, [fridgeItems, recipes]);
 
+  // フォームの特定フィールドだけを差分更新する。
   function updateForm(value: Partial<RecipeForm>) {
     setForm((current) => ({ ...current, ...value }));
   }
 
+  // 指定インデックスの材料フィールドを差分更新する。
   function updateIngredient(index: number, value: Partial<RecipeIngredientForm>) {
     setForm((current) => ({
       ...current,
@@ -279,22 +95,27 @@ function RecipesPage({
     }));
   }
 
+  // onBlur直後にサジェスト選択ボタンのonClickが発火するよう、遅延してから非表示にする。
   function hideIngredientSuggestions() {
     window.setTimeout(() => setActiveIngredientSuggestion(null), 150);
   }
 
+  // 負担タグの選択・解除を切り替える。
   function toggleBurdenTag(tag: BurdenTag) {
     updateForm({ burdenTags: toggleBurdenTagText(form.burdenTags, tag) });
   }
 
+  // タグの選択・解除を切り替える。
   function toggleRecipeTag(tag: string) {
     updateForm({ tags: toggleCommaText(form.tags, tag) });
   }
 
+  // 道具の選択・解除を切り替える。
   function toggleTool(tool: string) {
     updateForm({ tools: toggleCommaText(form.tools, tool) });
   }
 
+  // 材料リストに空の入力行を追加する。
   function addIngredient() {
     setForm((current) => ({
       ...current,
@@ -302,9 +123,11 @@ function RecipesPage({
     }));
   }
 
+  // 指定インデックスの材料行を削除する。
   function removeIngredient(index: number) {
     setForm((current) => ({
       ...current,
+      // 最後の1行は削除ではなく空行にリセットする。
       ingredients:
         current.ingredients.length === 1
           ? [{ ...initialIngredientForm }]
@@ -312,11 +135,23 @@ function RecipesPage({
     }));
   }
 
+  // 登録フォームシートを開く前に前回の保存エラーをリセットする。
   function openAddSheet() {
     setRecipeFormStatus('');
     setIsAddOpen(true);
   }
 
+  // ============================================
+  // addRecipe: フォームの内容をスプレッドシートへ保存する
+  //
+  // 処理の流れ:
+  //   1. タイトル未入力なら早期リターン
+  //   2. フォームをスプレッドシート行形式に変換してAPIへ送る
+  //   3. 成功後はレシピ一覧を再取得し、フォームをリセットしてシートを閉じる
+  //
+  // 注意:
+  // IDはGAS側で採番するため、保存後に reloadRecipes を呼んで最新データを取得する。
+  // ============================================
   async function addRecipe() {
     if (!form.title) return;
 
@@ -337,11 +172,13 @@ function RecipesPage({
     setIsAddOpen(false);
   }
 
+  // レシピ詳細シートを開く前に前回の買い出しステータスをリセットする。
   function openRecipe(recipe: Recipe) {
     setShoppingStatus('');
     setSelectedRecipe(recipe);
   }
 
+  // 足りない食材を買い出しリストへ追加し、追加件数をステータスに反映する。
   function addSelectedMissingToShopping() {
     if (!selectedRecipe) return;
 

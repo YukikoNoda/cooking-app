@@ -1,0 +1,79 @@
+import { BURDEN_TAG_OPTIONS } from '../../constants/recipeOptions';
+import type { BurdenTag } from '../../types/domain';
+import type { RecipeSheetRow } from '../../types/spreadsheet';
+import type { RecipeForm, RecipeIngredientForm } from './types';
+
+// カンマ区切りの入力を空文字なしの配列に変換する。
+export function splitCommaText(text: string) {
+  return text
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
+}
+
+// 手順入力を1行ずつの配列に変換する。先頭の番号付きプレフィックスは除去する。
+function splitStepText(text: string) {
+  return text
+    .split('\n')
+    .map((value) => value.replace(/^\d+\.\s*/, '').trim())
+    .filter(Boolean);
+}
+
+// 材料フォームをSpreadsheetのingredientsセル形式（name|quantity|unit 改行区切り）へ変換する。
+function buildIngredientsCell(ingredients: RecipeIngredientForm[]) {
+  return ingredients
+    .map((ingredient) => ({
+      name: ingredient.name.trim(),
+      quantity: Number(ingredient.quantity) || 1,
+      unit: ingredient.unit.trim() || '個',
+    }))
+    .filter((ingredient) => ingredient.name)
+    .map((ingredient) => `${ingredient.name}|${ingredient.quantity}|${ingredient.unit}`)
+    .join('\n');
+}
+
+// フォームの値をrecipesシートへ保存できる行に変換する。
+export function buildRecipeSheetRow(form: RecipeForm): RecipeSheetRow {
+  return {
+    title: form.title.trim(),
+    description: form.description.trim(),
+    servings: Number(form.servings) || 2,
+    cooking_time_minutes: Number(form.cookingTimeMinutes) || 20,
+    ingredients: buildIngredientsCell(form.ingredients),
+    steps: splitStepText(form.steps)
+      .map((step, index) => `${index + 1}. ${step}`)
+      .join('\n'),
+    tags: splitCommaText(form.tags).join(', '),
+    burden_tags: splitBurdenTags(form.burdenTags).join(', '),
+    prep_notes: splitStepText(form.prepNotes).join('\n'),
+    seasoning_template: form.seasoningTemplate.trim(),
+    tools: splitCommaText(form.tools).join(', '),
+  };
+}
+
+// 入力文字列から既知の負担タグだけを抽出する。未知の文字列が混入しないよう絞り込む。
+export function splitBurdenTags(text: string) {
+  return splitCommaText(text).filter((tag): tag is BurdenTag =>
+    BURDEN_TAG_OPTIONS.includes(tag as BurdenTag)
+  );
+}
+
+// 選択済みなら外し、未選択なら末尾へ追加する。
+export function toggleBurdenTagText(text: string, tag: BurdenTag) {
+  const selectedTags = splitBurdenTags(text);
+  const nextTags = selectedTags.includes(tag)
+    ? selectedTags.filter((selectedTag) => selectedTag !== tag)
+    : [...selectedTags, tag];
+
+  return nextTags.join(', ');
+}
+
+// カンマ区切りのフォーム値を、選択順を保ったまま追加・解除する。
+export function toggleCommaText(text: string, value: string) {
+  const selectedTags = splitCommaText(text);
+  const nextTags = selectedTags.includes(value)
+    ? selectedTags.filter((selectedTag) => selectedTag !== value)
+    : [...selectedTags, value];
+
+  return nextTags.join(', ');
+}
