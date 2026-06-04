@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { api } from '../api/gas';
 import styles from '../App.module.css';
 import BottomSheet from '../components/BottomSheet';
@@ -11,6 +11,11 @@ import {
   findMissingIngredients,
   formatIngredientText,
 } from '../utils/shoppingUtils';
+import {
+  filterPrefixSuggestions,
+  uniqueSuggestionsByName,
+  type PrefixSuggestion,
+} from '../utils/suggestionUtils';
 
 type RecipeForm = {
   title: string;
@@ -32,11 +37,32 @@ type RecipeIngredientForm = {
   unit: string;
 };
 
+type ActiveIngredientSuggestion = {
+  field: 'name' | 'unit';
+  index: number;
+};
+
 const initialIngredientForm: RecipeIngredientForm = {
   name: '',
   quantity: '1',
   unit: '個',
 };
+
+const ingredientUnitSuggestions: PrefixSuggestion[] = [
+  { name: '個', kana: 'こ' },
+  { name: '本', kana: 'ほん' },
+  { name: '枚', kana: 'まい' },
+  { name: 'g', kana: 'ぐらむ' },
+  { name: 'kg', kana: 'きろぐらむ' },
+  { name: 'ml', kana: 'みりりっとる' },
+  { name: '袋', kana: 'ふくろ' },
+  { name: '丁', kana: 'ちょう' },
+  { name: 'パック', kana: 'ぱっく' },
+  { name: '大さじ', kana: 'おおさじ' },
+  { name: '小さじ', kana: 'こさじ' },
+  { name: '少々', kana: 'しょうしょう' },
+  { name: '適量', kana: 'てきりょう' },
+];
 
 const initialRecipeForm: RecipeForm = {
   title: '',
@@ -212,6 +238,23 @@ function RecipesPage({
   const [shoppingStatus, setShoppingStatus] = useState('');
   const [recipeFormStatus, setRecipeFormStatus] = useState('');
   const [isSavingRecipe, setIsSavingRecipe] = useState(false);
+  const [activeIngredientSuggestion, setActiveIngredientSuggestion] =
+    useState<ActiveIngredientSuggestion | null>(null);
+
+  const ingredientSuggestions = useMemo(() => {
+    const fridgeSuggestions: PrefixSuggestion[] = fridgeItems.map((item) => ({
+      kana: '',
+      name: item.name,
+    }));
+    const recipeSuggestions: PrefixSuggestion[] = recipes.flatMap((recipe) =>
+      recipe.ingredients.map((ingredient) => ({
+        kana: '',
+        name: ingredient.name,
+      }))
+    );
+
+    return uniqueSuggestionsByName([...fridgeSuggestions, ...recipeSuggestions]);
+  }, [fridgeItems, recipes]);
 
   function updateForm(value: Partial<RecipeForm>) {
     setForm((current) => ({ ...current, ...value }));
@@ -224,6 +267,10 @@ function RecipesPage({
         ingredientIndex === index ? { ...ingredient, ...value } : ingredient
       ),
     }));
+  }
+
+  function hideIngredientSuggestions() {
+    window.setTimeout(() => setActiveIngredientSuggestion(null), 150);
   }
 
   function addIngredient() {
@@ -443,40 +490,111 @@ function RecipesPage({
             <div className={styles.fieldStack}>
               <span className={styles.inputLabel}>材料</span>
               <div className={recipeStyles.ingredientFormList}>
-                {form.ingredients.map((ingredient, index) => (
-                  <div className={recipeStyles.ingredientFormRow} key={index}>
-                    <input
-                      className={`${styles.input} ${recipeStyles.ingredientNameInput}`}
-                      placeholder="食材名"
-                      value={ingredient.name}
-                      onChange={(event) => updateIngredient(index, { name: event.target.value })}
-                    />
-                    <input
-                      className={`${styles.input} ${recipeStyles.ingredientQuantityInput}`}
-                      inputMode="decimal"
-                      placeholder="量"
-                      type="number"
-                      value={ingredient.quantity}
-                      onChange={(event) =>
-                        updateIngredient(index, { quantity: event.target.value })
-                      }
-                    />
-                    <input
-                      className={`${styles.input} ${recipeStyles.ingredientUnitInput}`}
-                      placeholder="単位"
-                      value={ingredient.unit}
-                      onChange={(event) => updateIngredient(index, { unit: event.target.value })}
-                    />
-                    <button
-                      className={`${styles.iconButton} ${recipeStyles.ingredientRemoveButton}`}
-                      type="button"
-                      aria-label={`${ingredient.name || '材料'}を削除`}
-                      onClick={() => removeIngredient(index)}
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
+                {form.ingredients.map((ingredient, index) => {
+                  const nameSuggestions = filterPrefixSuggestions(
+                    ingredient.name,
+                    ingredientSuggestions
+                  );
+                  const unitSuggestions = filterPrefixSuggestions(
+                    ingredient.unit,
+                    ingredientUnitSuggestions
+                  );
+                  const showNameSuggestions =
+                    activeIngredientSuggestion?.index === index &&
+                    activeIngredientSuggestion.field === 'name' &&
+                    nameSuggestions.length > 0;
+                  const showUnitSuggestions =
+                    activeIngredientSuggestion?.index === index &&
+                    activeIngredientSuggestion.field === 'unit' &&
+                    unitSuggestions.length > 0;
+
+                  return (
+                    <div className={recipeStyles.ingredientFormRow} key={index}>
+                      <div
+                        className={`${recipeStyles.inputWrap} ${recipeStyles.ingredientNameWrap}`}
+                      >
+                        <input
+                          className={`${styles.input} ${recipeStyles.ingredientNameInput}`}
+                          placeholder="食材名"
+                          value={ingredient.name}
+                          onChange={(event) => {
+                            updateIngredient(index, { name: event.target.value });
+                            setActiveIngredientSuggestion({ field: 'name', index });
+                          }}
+                          onFocus={() => setActiveIngredientSuggestion({ field: 'name', index })}
+                          onBlur={hideIngredientSuggestions}
+                        />
+                        {showNameSuggestions && (
+                          <div className={recipeStyles.suggestions}>
+                            {nameSuggestions.map((suggestion) => (
+                              <button
+                                className={recipeStyles.suggestion}
+                                key={suggestion.name}
+                                type="button"
+                                onMouseDown={(event) => {
+                                  event.preventDefault();
+                                  updateIngredient(index, { name: suggestion.name });
+                                  setActiveIngredientSuggestion(null);
+                                }}
+                              >
+                                {suggestion.name}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      <input
+                        className={`${styles.input} ${recipeStyles.ingredientQuantityInput}`}
+                        inputMode="decimal"
+                        placeholder="量"
+                        type="number"
+                        value={ingredient.quantity}
+                        onChange={(event) =>
+                          updateIngredient(index, { quantity: event.target.value })
+                        }
+                      />
+                      <div className={recipeStyles.inputWrap}>
+                        <input
+                          className={`${styles.input} ${recipeStyles.ingredientUnitInput}`}
+                          placeholder="単位"
+                          value={ingredient.unit}
+                          onChange={(event) => {
+                            updateIngredient(index, { unit: event.target.value });
+                            setActiveIngredientSuggestion({ field: 'unit', index });
+                          }}
+                          onFocus={() => setActiveIngredientSuggestion({ field: 'unit', index })}
+                          onBlur={hideIngredientSuggestions}
+                        />
+                        {showUnitSuggestions && (
+                          <div className={recipeStyles.suggestions}>
+                            {unitSuggestions.map((suggestion) => (
+                              <button
+                                className={recipeStyles.suggestion}
+                                key={suggestion.name}
+                                type="button"
+                                onMouseDown={(event) => {
+                                  event.preventDefault();
+                                  updateIngredient(index, { unit: suggestion.name });
+                                  setActiveIngredientSuggestion(null);
+                                }}
+                              >
+                                {suggestion.name}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      <button
+                        className={`${styles.iconButton} ${recipeStyles.ingredientRemoveButton}`}
+                        type="button"
+                        aria-label={`${ingredient.name || '材料'}を削除`}
+                        onClick={() => removeIngredient(index)}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
               <button className={styles.btnGhost} type="button" onClick={addIngredient}>
                 + 材料を追加

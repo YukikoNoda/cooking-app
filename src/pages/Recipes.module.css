@@ -7,7 +7,7 @@
   display: grid;
   grid-template-columns: minmax(80px, 0.72fr) minmax(80px, 0.72fr) 32px;
   gap: 8px;
-  align-items: center;
+  align-items: start;
   padding: 10px;
   background: var(--surface-muted);
   border: 1px solid var(--border);
@@ -20,7 +20,7 @@
   min-width: 0;
 }
 
-.ingredientNameInput {
+.ingredientNameWrap {
   grid-column: 1 / -1;
 }
 
@@ -29,8 +29,48 @@
   min-height: 44px;
 }
 
+.inputWrap {
+  position: relative;
+  min-width: 0;
+}
+
+.suggestions {
+  position: static;
+  max-height: 176px;
+  margin-top: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.suggestion {
+  display: flex;
+  width: 100%;
+  padding: 10px 12px;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--text-h);
+  text-align: left;
+  cursor: pointer;
+  background: var(--surface);
+  border: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.suggestion:hover {
+  background: var(--surface-muted);
+}
+
+.suggestion:last-child {
+  border-bottom: none;
+}
+
 .ingredientRemoveButton {
-  justify-self: center;
+  place-self: start center;
   width: 32px;
   height: 32px;
+  margin-top: 6px;
 }
