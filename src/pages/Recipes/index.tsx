@@ -722,15 +722,6 @@ function RecipesPage({
               </div>
             </div>
             <label className={styles.fieldStack}>
-              <span className={styles.inputLabel}>味付けメモ（任意）</span>
-              <input
-                className={styles.input}
-                placeholder="材料に書ききれない味付けの考え方だけ"
-                value={form.seasoningTemplate}
-                onChange={(event) => updateForm({ seasoningTemplate: event.target.value })}
-              />
-            </label>
-            <label className={styles.fieldStack}>
               <span className={styles.inputLabel}>下準備メモ（任意）</span>
               <textarea
                 className={`${styles.input} ${styles.textarea}`}
@@ -750,6 +741,15 @@ function RecipesPage({
                 rows={5}
                 value={form.steps}
                 onChange={(event) => updateForm({ steps: event.target.value })}
+              />
+            </label>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>味付けメモ（任意）</span>
+              <input
+                className={styles.input}
+                placeholder="材料に書ききれない味付けの考え方だけ"
+                value={form.seasoningTemplate}
+                onChange={(event) => updateForm({ seasoningTemplate: event.target.value })}
               />
             </label>
             <button
