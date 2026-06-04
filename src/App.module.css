@@ -161,7 +161,6 @@
 
 .pill:hover {
   color: var(--accent);
-  background: rgb(var(--accent-rgb) / 5%);
   border-color: rgb(var(--accent-rgb) / 24%);
 }
 

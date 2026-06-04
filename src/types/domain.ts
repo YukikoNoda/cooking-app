@@ -1,12 +1,6 @@
-export type BurdenTag =
-  | '包丁なし'
-  | '10分以内'
-  | 'ワンパン'
-  | 'レンジ'
-  | '洗い物少ない'
-  | '切る食材少ない'
-  | '味付け固定'
-  | '彼向けOK';
+import { BURDEN_TAG_OPTIONS } from '../constants/recipeOptions';
+
+export type BurdenTag = (typeof BURDEN_TAG_OPTIONS)[number];
 
 export type MealAudience = '自分' | '彼と一緒' | '未定';
 

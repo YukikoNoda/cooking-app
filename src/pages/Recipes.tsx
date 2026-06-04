@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { api } from '../api/gas';
 import styles from '../App.module.css';
 import BottomSheet from '../components/BottomSheet';
+import { BURDEN_TAG_OPTIONS, INGREDIENT_UNIT_SUGGESTIONS } from '../constants/recipeOptions';
 import recipeStyles from './Recipes.module.css';
 import type { BurdenTag, FridgeItem, Recipe } from '../types/domain';
 import type { RecipesPageProps } from '../types/pageProps';
@@ -48,22 +49,6 @@ const initialIngredientForm: RecipeIngredientForm = {
   unit: '個',
 };
 
-const ingredientUnitSuggestions: PrefixSuggestion[] = [
-  { name: '個', kana: 'こ' },
-  { name: '本', kana: 'ほん' },
-  { name: '枚', kana: 'まい' },
-  { name: 'g', kana: 'ぐらむ' },
-  { name: 'kg', kana: 'きろぐらむ' },
-  { name: 'ml', kana: 'みりりっとる' },
-  { name: '袋', kana: 'ふくろ' },
-  { name: '丁', kana: 'ちょう' },
-  { name: 'パック', kana: 'ぱっく' },
-  { name: '大さじ', kana: 'おおさじ' },
-  { name: '小さじ', kana: 'こさじ' },
-  { name: '少々', kana: 'しょうしょう' },
-  { name: '適量', kana: 'てきりょう' },
-];
-
 const initialRecipeForm: RecipeForm = {
   title: '',
   description: '',
@@ -77,17 +62,6 @@ const initialRecipeForm: RecipeForm = {
   steps: '',
   tools: '',
 };
-
-const burdenTagOptions: BurdenTag[] = [
-  '包丁なし',
-  '10分以内',
-  'ワンパン',
-  'レンジ',
-  '洗い物少ない',
-  '切る食材少ない',
-  '味付け固定',
-  '彼向けOK',
-];
 
 // カンマ区切りの入力を空文字なしの配列に変換する。
 function splitCommaText(text: string) {
@@ -221,8 +195,18 @@ function RecipeFridgeCheck({ fridgeItems, recipe }: { fridgeItems: FridgeItem[];
 // 入力された負担タグを既知のタグだけに絞る。
 function splitBurdenTags(text: string) {
   return splitCommaText(text).filter((tag): tag is BurdenTag =>
-    burdenTagOptions.includes(tag as BurdenTag)
+    BURDEN_TAG_OPTIONS.includes(tag as BurdenTag)
   );
+}
+
+// 選択済みなら外し、未選択なら末尾へ追加する。
+function toggleBurdenTagText(text: string, tag: BurdenTag) {
+  const selectedTags = splitBurdenTags(text);
+  const nextTags = selectedTags.includes(tag)
+    ? selectedTags.filter((selectedTag) => selectedTag !== tag)
+    : [...selectedTags, tag];
+
+  return nextTags.join(', ');
 }
 
 function RecipesPage({
@@ -271,6 +255,10 @@ function RecipesPage({
 
   function hideIngredientSuggestions() {
     window.setTimeout(() => setActiveIngredientSuggestion(null), 150);
+  }
+
+  function toggleBurdenTag(tag: BurdenTag) {
+    updateForm({ burdenTags: toggleBurdenTagText(form.burdenTags, tag) });
   }
 
   function addIngredient() {
@@ -481,12 +469,26 @@ function RecipesPage({
               value={form.tags}
               onChange={(event) => updateForm({ tags: event.target.value })}
             />
-            <input
-              className={styles.input}
-              placeholder="負担タグ（例：ワンパン, 味付け固定, 彼向けOK）"
-              value={form.burdenTags}
-              onChange={(event) => updateForm({ burdenTags: event.target.value })}
-            />
+            <div className={styles.fieldStack}>
+              <span className={styles.inputLabel}>負担タグ</span>
+              <div className={styles.pillSelect}>
+                {BURDEN_TAG_OPTIONS.map((tag) => {
+                  const selected = splitBurdenTags(form.burdenTags).includes(tag);
+
+                  return (
+                    <button
+                      className={`${styles.pill} ${selected ? styles.selected : ''}`}
+                      type="button"
+                      key={tag}
+                      aria-pressed={selected}
+                      onClick={() => toggleBurdenTag(tag)}
+                    >
+                      {tag}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
             <div className={styles.fieldStack}>
               <span className={styles.inputLabel}>材料</span>
               <div className={recipeStyles.ingredientFormList}>
@@ -497,7 +499,7 @@ function RecipesPage({
                   );
                   const unitSuggestions = filterPrefixSuggestions(
                     ingredient.unit,
-                    ingredientUnitSuggestions
+                    INGREDIENT_UNIT_SUGGESTIONS
                   );
                   const showNameSuggestions =
                     activeIngredientSuggestion?.index === index &&

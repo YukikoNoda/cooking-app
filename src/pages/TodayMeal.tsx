@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import styles from '../App.module.css';
 import BottomSheet from '../components/BottomSheet';
+import { BURDEN_TAG_OPTIONS } from '../constants/recipeOptions';
 import type { BurdenTag, Recipe } from '../types/domain';
 import type { TodayMealPageProps } from '../types/pageProps';
 import { daysUntilExpiry } from '../utils/dateUtils';
@@ -12,7 +13,6 @@ import {
 
 const peopleOptions = [1, 2];
 const timeOptions = [10, 20, 30, 45];
-const burdenOptions: BurdenTag[] = ['包丁なし', '10分以内', 'ワンパン', 'レンジ', '彼向けOK'];
 
 type SuggestedRecipe = Recipe & {
   urgentMatchCount: number;
@@ -207,9 +207,9 @@ function TodayMealPage({
       </section>
 
       <section className={styles.section}>
-        <div className={styles.sectionLabel}>避けたい負担</div>
+        <div className={styles.sectionLabel}>作りやすさの条件</div>
         <div className={styles.pillSelect}>
-          {burdenOptions.map((tag) => (
+          {BURDEN_TAG_OPTIONS.map((tag) => (
             <button
               key={tag}
               className={

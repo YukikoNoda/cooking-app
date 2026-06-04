@@ -1,16 +1,6 @@
+import { BURDEN_TAG_OPTIONS } from '../constants/recipeOptions';
 import type { BurdenTag, Recipe, RecipeIngredient } from '../types/domain';
 import type { RecipeSheetRow, SpreadsheetCellValue } from '../types/spreadsheet';
-
-const burdenTagOptions: BurdenTag[] = [
-  '包丁なし',
-  '10分以内',
-  'ワンパン',
-  'レンジ',
-  '洗い物少ない',
-  '切る食材少ない',
-  '味付け固定',
-  '彼向けOK',
-];
 
 // Spreadsheet由来のセル値を、表示・パースしやすい文字列へ寄せる。
 function toCellText(value: SpreadsheetCellValue) {
@@ -51,7 +41,7 @@ export function splitStepCell(value: SpreadsheetCellValue) {
 // burden_tagsは既知のタグだけを採用し、入力ゆれでアプリ側の型を壊さないようにする。
 export function parseBurdenTags(value: SpreadsheetCellValue) {
   return splitCommaCell(value).filter((tag): tag is BurdenTag =>
-    burdenTagOptions.includes(tag as BurdenTag)
+    BURDEN_TAG_OPTIONS.includes(tag as BurdenTag)
   );
 }
 
