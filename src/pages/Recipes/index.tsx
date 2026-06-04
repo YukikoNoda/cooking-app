@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
-import { IconClock, IconGripVertical, IconUser } from '@tabler/icons-react';
+import { IconClock, IconGripVertical, IconPencil, IconUser } from '@tabler/icons-react';
 import { api } from '../../api/gas';
 import styles from '../../App.module.css';
 import BottomSheet from '../../components/BottomSheet';
@@ -411,18 +411,24 @@ function RecipesPage({
           ariaLabel={`${selectedRecipe.title}の詳細`}
           onClose={() => setSelectedRecipe(null)}
         >
-          <div className={styles.modalHeader}>
-            <div>
-              <h2 className={styles.modalTitle}>{selectedRecipe.title}</h2>
-              <p className={styles.modalDescription}>{selectedRecipe.description}</p>
-              <p className={styles.recipeInfoText}>
-                <IconClock size={14} stroke={2} aria-hidden="true" />
-                <span>{selectedRecipe.cookingTimeMinutes}分</span>
-                <span aria-hidden="true">・</span>
-                <IconUser size={14} stroke={2} aria-hidden="true" />
-                <span>{selectedRecipe.servings}人分</span>
-              </p>
-            </div>
+          <div className={recipeStyles.detailHeader}>
+            <button
+              className={recipeStyles.recipeEditButton}
+              type="button"
+              aria-label={`${selectedRecipe.title}を編集`}
+              onClick={() => openEditSheet(selectedRecipe)}
+            >
+              <IconPencil size={24} stroke={1.5} />
+            </button>
+            <h2 className={styles.modalTitle}>{selectedRecipe.title}</h2>
+            <p className={styles.modalDescription}>{selectedRecipe.description}</p>
+            <p className={styles.recipeInfoText}>
+              <IconClock size={14} stroke={2} aria-hidden="true" />
+              <span>{selectedRecipe.cookingTimeMinutes}分</span>
+              <span aria-hidden="true">・</span>
+              <IconUser size={14} stroke={2} aria-hidden="true" />
+              <span>{selectedRecipe.servings}人分</span>
+            </p>
           </div>
           <div className={`${styles.chipRow} ${styles.sheetChips}`}>
             {[...selectedRecipe.tags, ...selectedRecipe.burdenTags].map((tag, index) => (
@@ -431,13 +437,6 @@ function RecipesPage({
               </span>
             ))}
           </div>
-          <button
-            className={styles.btnGhost}
-            type="button"
-            onClick={() => openEditSheet(selectedRecipe)}
-          >
-            このレシピを編集
-          </button>
           <div className={styles.sheetSection}>
             <div className={styles.sectionLabel}>材料量</div>
             <div className={recipeStyles.servingSelector}>

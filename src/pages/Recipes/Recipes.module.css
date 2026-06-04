@@ -2,6 +2,29 @@
   レシピカード（一覧）
  ============================================ */
 
+/* 詳細シートのタイトルブロック。編集ボタンを右上に絶対配置するための基準点にする。 */
+.detailHeader {
+  position: relative;
+  padding-right: 32px;
+  margin-bottom: 16px;
+}
+
+/* タイトルの右上に固定する編集アイコンボタン。色だけでタップ可能と示す。 */
+.recipeEditButton {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--accent);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+
 /* 時計アイコンと調理時間をインラインで横並びにする。 */
 .recipeTime {
   display: inline-flex;
