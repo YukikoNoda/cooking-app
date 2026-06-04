@@ -73,6 +73,9 @@ src/
 - アプリ全体のベーススタイルは `src/styles/base.css` に置く。
 - `src/styles/reset.css` はリセット専用。変数やアプリ固有スタイルは追加しない。
 - コンポーネントやページ固有のスタイルは `*.module.css` に置く。通常の `.css` は `src/styles/` のリセット・変数・ベース用途に限定する。
+- 複数ページで使う共通スタイルは `src/App.module.css` に置く。1ページだけで使うスタイルはそのページの `*.module.css` に分ける。
+  - ページ側では `import styles from '../App.module.css'` と `import pageStyles from './PageName.module.css'` の2インポートを使い分ける。
+  - descendant selector（`.softNotice .noticeLabel` など）は参照先クラスと同じモジュール内に置かないと CSS Modules のハッシュが合わなくなるため、移動不可。
 - 特定ページや特定ドメインの事情を強く知る部品は、複数画面から呼ばれていても安易に `src/components/` へ移さない。
 
 ## GAS/API方針
