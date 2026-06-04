@@ -48,8 +48,8 @@ Google Spreadsheetを使ったDBの構造と、各カラムがアプリ内の型
 | `steps`                | string  | `小松菜を3cm幅に切る`              | `Recipe.steps`              | 手順。1行1手順。番号は書いても書かなくてもよい。                                |
 | `tags`                 | string  | `和食, 炒め物, 卵`                 | `Recipe.tags`               | レシピ分類タグ。カンマ区切り。                                                  |
 | `burden_tags`          | string  | `ワンパン, 冷凍食材OK`             | `Recipe.burdenTags`         | 調理負担タグ。カンマ区切り。使える値は下の一覧を参照。                          |
-| `prep_notes`           | string  | `小松菜はキッチンバサミでも切れる` | `Recipe.prepNotes`          | 下準備や負担を減らすメモ。1行1メモ。                                            |
-| `seasoning_template`   | string  | `塩こしょうだけ`                   | `Recipe.seasoningTemplate`  | 味付けテンプレ。空欄可。                                                        |
+| `prep_notes`           | string  | `小松菜はキッチンバサミでも切れる` | `Recipe.prepNotes`          | 下準備や負担を減らすメモ。1行1メモ。空欄可。                                    |
+| `seasoning_template`   | string  | `醤油・みりん・酒 = 1:1:1`         | `Recipe.seasoningTemplate`  | 味付け補足メモ。材料に書ききれない考え方だけを書く。空欄可。                    |
 | `tools`                | string  | `フライパン, キッチンバサミ`       | `Recipe.tools`              | 使う道具。カンマ区切り。                                                        |
 | `image_url`            | string  | `https://...`                      | 将来の `Recipe.imageUrl`    | 将来用の画像URL。今は空欄でよい。                                               |
 | `created_at`           | string  | `2026-06-04T10:00:00+09:00`        | 将来の `Recipe.createdAt`   | 作成日時。GASで自動付与してもよい。                                             |

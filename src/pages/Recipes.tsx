@@ -117,21 +117,14 @@ function buildRecipeSheetRow(form: RecipeForm): RecipeSheetRow {
 }
 
 function RecipeSupportDetails({ recipe }: { recipe: Recipe }) {
-  const prepNotes = recipe.prepNotes ?? [];
   const tools = recipe.tools ?? [];
 
-  if (prepNotes.length === 0 && tools.length === 0 && !recipe.seasoningTemplate) {
+  if (tools.length === 0) {
     return null;
   }
 
   return (
     <div className={styles.supportGrid}>
-      {recipe.seasoningTemplate && (
-        <section className={styles.supportBlock}>
-          <div className={styles.sectionLabel}>味付けテンプレ</div>
-          <p className={styles.supportText}>{recipe.seasoningTemplate}</p>
-        </section>
-      )}
       {tools.length > 0 && (
         <section className={styles.supportBlock}>
           <div className={styles.sectionLabel}>道具</div>
@@ -144,17 +137,35 @@ function RecipeSupportDetails({ recipe }: { recipe: Recipe }) {
           </div>
         </section>
       )}
-      {prepNotes.length > 0 && (
-        <section className={styles.supportBlock}>
-          <div className={styles.sectionLabel}>下準備メモ</div>
-          <ul className={styles.miniList}>
-            {prepNotes.map((note) => (
-              <li key={note}>{note}</li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
+  );
+}
+
+function RecipeSeasoningMemo({ recipe }: { recipe: Recipe }) {
+  if (!recipe.seasoningTemplate) return null;
+
+  return (
+    <section className={styles.supportBlock}>
+      <div className={styles.sectionLabel}>味付けメモ</div>
+      <p className={styles.supportText}>{recipe.seasoningTemplate}</p>
+    </section>
+  );
+}
+
+function RecipePrepNotes({ recipe }: { recipe: Recipe }) {
+  const prepNotes = recipe.prepNotes ?? [];
+
+  if (prepNotes.length === 0) return null;
+
+  return (
+    <section className={styles.supportBlock}>
+      <div className={styles.sectionLabel}>下準備メモ</div>
+      <ul className={styles.miniList}>
+        {prepNotes.map((note) => (
+          <li key={note}>{note}</li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -412,6 +423,18 @@ function RecipesPage({
             ))}
           </div>
           <RecipeSupportDetails recipe={selectedRecipe} />
+          {selectedRecipe.needs.length > 0 && (
+            <div className={styles.sheetSection}>
+              <div className={styles.sectionLabel}>使う食材</div>
+              <div className={styles.chipRow}>
+                {selectedRecipe.needs.map((name) => (
+                  <span className={styles.chip} key={name}>
+                    {name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
           <div className={styles.sheetSection}>
             <RecipeFridgeCheck fridgeItems={fridgeItems} recipe={selectedRecipe} />
           </div>
@@ -423,6 +446,7 @@ function RecipesPage({
             足りない食材を買い出しへ追加
           </button>
           {shoppingStatus && <p className={styles.copyStatus}>{shoppingStatus}</p>}
+          <RecipePrepNotes recipe={selectedRecipe} />
           <div className={styles.sectionLabel}>手順</div>
           <ol className={styles.stepList}>
             {selectedRecipe.steps.map((step, index) => (
@@ -432,16 +456,9 @@ function RecipesPage({
               </li>
             ))}
           </ol>
-          {selectedRecipe.needs.length > 0 && (
+          {selectedRecipe.seasoningTemplate && (
             <div className={styles.sheetSection}>
-              <div className={styles.sectionLabel}>使う食材</div>
-              <div className={styles.chipRow}>
-                {selectedRecipe.needs.map((name) => (
-                  <span className={styles.chip} key={name}>
-                    {name}
-                  </span>
-                ))}
-              </div>
+              <RecipeSeasoningMemo recipe={selectedRecipe} />
             </div>
           )}
         </BottomSheet>
@@ -646,12 +663,6 @@ function RecipesPage({
                 + 材料を追加
               </button>
             </div>
-            <input
-              className={styles.input}
-              placeholder="味付けテンプレ（例：醤油・みりん・酒 = 1:1:1）"
-              value={form.seasoningTemplate}
-              onChange={(event) => updateForm({ seasoningTemplate: event.target.value })}
-            />
             <div className={styles.fieldStack}>
               <span className={styles.inputLabel}>道具</span>
               <div className={styles.pillSelect}>
@@ -673,7 +684,16 @@ function RecipesPage({
               </div>
             </div>
             <label className={styles.fieldStack}>
-              <span className={styles.inputLabel}>下準備メモ</span>
+              <span className={styles.inputLabel}>味付けメモ（任意）</span>
+              <input
+                className={styles.input}
+                placeholder="材料に書ききれない味付けの考え方だけ"
+                value={form.seasoningTemplate}
+                onChange={(event) => updateForm({ seasoningTemplate: event.target.value })}
+              />
+            </label>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>下準備メモ（任意）</span>
               <textarea
                 className={`${styles.input} ${styles.textarea}`}
                 placeholder={'玉ねぎはスライサーで薄切り\n鶏肉はキッチンバサミで切ってOK'}
@@ -686,7 +706,9 @@ function RecipesPage({
               <span className={styles.inputLabel}>手順</span>
               <textarea
                 className={`${styles.input} ${styles.textarea}`}
-                placeholder={'1. 玉ねぎを薄切りにする\n2. 油を熱して炒める\n3. 味付けして完成'}
+                placeholder={
+                  '1. 玉ねぎをスライサーで薄切りにする\n2. 鶏肉をキッチンバサミで切る\n3. 油を熱して炒める\n4. 味付けして完成'
+                }
                 rows={5}
                 value={form.steps}
                 onChange={(event) => updateForm({ steps: event.target.value })}

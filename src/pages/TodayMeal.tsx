@@ -19,21 +19,14 @@ type SuggestedRecipe = Recipe & {
 };
 
 function RecipeSupportDetails({ recipe }: { recipe: Recipe }) {
-  const prepNotes = recipe.prepNotes ?? [];
   const tools = recipe.tools ?? [];
 
-  if (prepNotes.length === 0 && tools.length === 0 && !recipe.seasoningTemplate) {
+  if (tools.length === 0) {
     return null;
   }
 
   return (
     <div className={styles.supportGrid}>
-      {recipe.seasoningTemplate && (
-        <section className={styles.supportBlock}>
-          <div className={styles.sectionLabel}>味付けテンプレ</div>
-          <p className={styles.supportText}>{recipe.seasoningTemplate}</p>
-        </section>
-      )}
       {tools.length > 0 && (
         <section className={styles.supportBlock}>
           <div className={styles.sectionLabel}>道具</div>
@@ -46,17 +39,35 @@ function RecipeSupportDetails({ recipe }: { recipe: Recipe }) {
           </div>
         </section>
       )}
-      {prepNotes.length > 0 && (
-        <section className={styles.supportBlock}>
-          <div className={styles.sectionLabel}>下準備メモ</div>
-          <ul className={styles.miniList}>
-            {prepNotes.map((note) => (
-              <li key={note}>{note}</li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
+  );
+}
+
+function RecipeSeasoningMemo({ recipe }: { recipe: Recipe }) {
+  if (!recipe.seasoningTemplate) return null;
+
+  return (
+    <section className={styles.supportBlock}>
+      <div className={styles.sectionLabel}>味付けメモ</div>
+      <p className={styles.supportText}>{recipe.seasoningTemplate}</p>
+    </section>
+  );
+}
+
+function RecipePrepNotes({ recipe }: { recipe: Recipe }) {
+  const prepNotes = recipe.prepNotes ?? [];
+
+  if (prepNotes.length === 0) return null;
+
+  return (
+    <section className={styles.supportBlock}>
+      <div className={styles.sectionLabel}>下準備メモ</div>
+      <ul className={styles.miniList}>
+        {prepNotes.map((note) => (
+          <li key={note}>{note}</li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -298,6 +309,7 @@ function TodayMealPage({
             ))}
           </div>
           <RecipeSupportDetails recipe={suggestedRecipe} />
+          <RecipePrepNotes recipe={suggestedRecipe} />
           <div className={styles.sectionLabel}>手順</div>
           <ol className={styles.stepList}>
             {suggestedRecipe.steps.map((step, index) => (
@@ -307,6 +319,11 @@ function TodayMealPage({
               </li>
             ))}
           </ol>
+          {suggestedRecipe.seasoningTemplate && (
+            <div className={styles.sheetSection}>
+              <RecipeSeasoningMemo recipe={suggestedRecipe} />
+            </div>
+          )}
         </BottomSheet>
       )}
     </div>
