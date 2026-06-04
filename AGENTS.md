@@ -87,7 +87,9 @@ src/
 
 ## Spreadsheet / settings 方針
 
-随時更新する
+- Spreadsheetのシート構成・カラム定義・区切り文字ルールは `SCHEMA.md` を確認する。
+- Spreadsheetのカラム名は `snake_case`、フロントエンドのTypeScript型は `camelCase` にし、意味と語順はなるべく同じにする。
+- スキーマを変更した場合は、`SCHEMA.md` と `README.md` の更新要否を確認する。
 
 ## CSS構成規約
 
