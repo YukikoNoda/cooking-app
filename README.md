@@ -17,6 +17,15 @@ npm install
 npm run dev
 ```
 
+GASからレシピを取得する場合は `.env.local` に以下を設定します。
+
+```txt
+VITE_GAS_URL=https://script.google.com/macros/s/xxxxx/exec
+VITE_GAS_TOKEN=your-token
+```
+
+未設定の場合、レシピはアプリ内のサンプルデータまたはlocalStorageの保存データを使います。
+
 ## 検証
 
 ```bash
@@ -61,6 +70,8 @@ npm run lint:css:fix
 - マイレシピ
 - 献立メモ
 - 買い出しリスト
+
+レシピは `VITE_GAS_URL` と `VITE_GAS_TOKEN` が設定されている場合、GASの `getRecipes` から取得した `recipes` シートの内容で上書きします。
 
 ブラウザや端末を変えるとデータは共有されません。将来的にGAS / Spreadsheetへ移行する予定です。
 

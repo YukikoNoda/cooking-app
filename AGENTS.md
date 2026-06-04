@@ -83,6 +83,8 @@ src/
 - GAS Webアプリの都合で、読み取り・書き込みともGETリクエストを使う。POSTへ変更しない。
 - 書き込み後のキャッシュ削除は `gasWriteDirect` / `invalidateCache` の既存設計に合わせる。
 - キャッシュ付きAPIは「cachedを先に表示し、freshで上書き」する方針。
+- 現在のGAS入口は `src/api/gas.ts`。レシピ取得は `api.getRecipes()` を使う。
+- `getRecipes` はSpreadsheet由来の `RecipeSheetRow[]` を返す想定。画面で使う前に `src/utils/recipeSheetUtils.ts` で `Recipe[]` へ変換する。
 - 月や年を素早く切り替える画面では、古いレスポンスが後から画面を上書きしないよう `requestId` 等で最新リクエストだけ反映する。
 
 ## Spreadsheet / settings 方針

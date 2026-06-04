@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
+import { api } from './api/gas';
 import {
   sampleFridgeItems,
   sampleMealPlans,
@@ -13,6 +15,9 @@ import MealPlanPage from './pages/MealPlan';
 import RecipesPage from './pages/Recipes';
 import ShoppingPage from './pages/Shopping';
 import TodayMealPage from './pages/TodayMeal';
+import type { GasRecipesResponse } from './api/gas';
+import type { RecipeSheetRow } from './types/spreadsheet';
+import { recipeSheetRowsToRecipes } from './utils/recipeSheetUtils';
 
 const navItems = [
   { path: '/', icon: '✦', label: '今日' },
@@ -22,6 +27,20 @@ const navItems = [
   { path: '/shopping', icon: '□', label: '買い出し' },
   { path: '/data', icon: '≡', label: 'データ' },
 ];
+
+function extractRecipeRows(response: GasRecipesResponse | null) {
+  if (!response) return null;
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response.recipes)) return response.recipes;
+  if (Array.isArray(response.data)) return response.data;
+  return null;
+}
+
+// Spreadsheet行をRecipeへ変換し、空配列なら既存レシピを保持する。
+function toRecipesFromSheetRows(rows: RecipeSheetRow[] | null) {
+  if (!rows || rows.length === 0) return null;
+  return recipeSheetRowsToRecipes(rows);
+}
 
 // ============================================
 // App: モバイルアプリ風レイアウトと画面遷移
@@ -52,6 +71,24 @@ function App() {
     fallbackValue: sampleMealPlans,
     storageKey: storageKeys.mealPlans,
   });
+
+  useEffect(() => {
+    let canceled = false;
+    const { cached, fresh } = api.getRecipes();
+
+    function applyRecipeResponse(response: GasRecipesResponse | null) {
+      const nextRecipes = toRecipesFromSheetRows(extractRecipeRows(response));
+      if (!nextRecipes || canceled) return;
+      setRecipes(nextRecipes);
+    }
+
+    applyRecipeResponse(cached);
+    fresh.then(applyRecipeResponse);
+
+    return () => {
+      canceled = true;
+    };
+  }, [setRecipes]);
 
   return (
     <BrowserRouter>
