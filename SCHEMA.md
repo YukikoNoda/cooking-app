@@ -46,7 +46,7 @@ Google Spreadsheetを使ったDBの構造と、各カラムがアプリ内の型
 | `cooking_time_minutes` | integer | `8`                                | `Recipe.cookingTimeMinutes` | 調理時間の目安。                                                                |
 | `ingredients`          | string  | `小松菜\|1\|袋`                    | `Recipe.ingredients`        | 材料。1行1材料で、`名前\|数量\|単位` の形で書く。                               |
 | `steps`                | string  | `小松菜を3cm幅に切る`              | `Recipe.steps`              | 手順。1行1手順。番号は書いても書かなくてもよい。                                |
-| `tags`                 | string  | `炒め物, 時短`                     | `Recipe.tags`               | レシピ分類タグ。カンマ区切り。                                                  |
+| `tags`                 | string  | `和食, 炒め物, 卵`                 | `Recipe.tags`               | レシピ分類タグ。カンマ区切り。                                                  |
 | `burden_tags`          | string  | `ワンパン, 冷凍食材OK`             | `Recipe.burdenTags`         | 調理負担タグ。カンマ区切り。使える値は下の一覧を参照。                          |
 | `prep_notes`           | string  | `小松菜はキッチンバサミでも切れる` | `Recipe.prepNotes`          | 下準備や負担を減らすメモ。1行1メモ。                                            |
 | `seasoning_template`   | string  | `塩こしょうだけ`                   | `Recipe.seasoningTemplate`  | 味付けテンプレ。空欄可。                                                        |
@@ -67,7 +67,7 @@ Spreadsheet上で編集しやすく、GASでパースしやすい形に寄せま
 
 | カラム名      | 例                                 | 変換先        |
 | ------------- | ---------------------------------- | ------------- |
-| `tags`        | `炒め物, 時短, 卵`                 | `string[]`    |
+| `tags`        | `和食, 炒め物, 卵`                 | `string[]`    |
 | `burden_tags` | `ワンパン, 冷凍食材OK, 彼と食べる` | `BurdenTag[]` |
 | `tools`       | `フライパン, キッチンバサミ`       | `string[]`    |
 

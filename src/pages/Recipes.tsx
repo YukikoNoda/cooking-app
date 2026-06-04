@@ -2,7 +2,11 @@ import { useMemo, useState } from 'react';
 import { api } from '../api/gas';
 import styles from '../App.module.css';
 import BottomSheet from '../components/BottomSheet';
-import { BURDEN_TAG_OPTIONS, INGREDIENT_UNIT_SUGGESTIONS } from '../constants/recipeOptions';
+import {
+  BURDEN_TAG_OPTIONS,
+  INGREDIENT_UNIT_SUGGESTIONS,
+  RECIPE_TAG_GROUPS,
+} from '../constants/recipeOptions';
 import recipeStyles from './Recipes.module.css';
 import type { BurdenTag, FridgeItem, Recipe } from '../types/domain';
 import type { RecipesPageProps } from '../types/pageProps';
@@ -209,6 +213,16 @@ function toggleBurdenTagText(text: string, tag: BurdenTag) {
   return nextTags.join(', ');
 }
 
+// レシピ分類タグは自由な文字列として扱い、選択順を保ったまま追加・解除する。
+function toggleRecipeTagText(text: string, tag: string) {
+  const selectedTags = splitCommaText(text);
+  const nextTags = selectedTags.includes(tag)
+    ? selectedTags.filter((selectedTag) => selectedTag !== tag)
+    : [...selectedTags, tag];
+
+  return nextTags.join(', ');
+}
+
 function RecipesPage({
   fridgeItems,
   reloadRecipes,
@@ -259,6 +273,10 @@ function RecipesPage({
 
   function toggleBurdenTag(tag: BurdenTag) {
     updateForm({ burdenTags: toggleBurdenTagText(form.burdenTags, tag) });
+  }
+
+  function toggleRecipeTag(tag: string) {
+    updateForm({ tags: toggleRecipeTagText(form.tags, tag) });
   }
 
   function addIngredient() {
@@ -463,12 +481,33 @@ function RecipesPage({
                 />
               </label>
             </div>
-            <input
-              className={styles.input}
-              placeholder="タグ（カンマ区切り：和食, 時短, 簡単）"
-              value={form.tags}
-              onChange={(event) => updateForm({ tags: event.target.value })}
-            />
+            <div className={styles.fieldStack}>
+              <span className={styles.inputLabel}>タグ</span>
+              <div className={recipeStyles.tagGroupList}>
+                {RECIPE_TAG_GROUPS.map((group) => (
+                  <div className={recipeStyles.tagGroup} key={group.label}>
+                    <span className={recipeStyles.tagGroupLabel}>{group.label}</span>
+                    <div className={styles.pillSelect}>
+                      {group.options.map((tag) => {
+                        const selected = splitCommaText(form.tags).includes(tag);
+
+                        return (
+                          <button
+                            className={`${styles.pill} ${selected ? styles.selected : ''}`}
+                            type="button"
+                            key={tag}
+                            aria-pressed={selected}
+                            onClick={() => toggleRecipeTag(tag)}
+                          >
+                            {tag}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
             <div className={styles.fieldStack}>
               <span className={styles.inputLabel}>負担タグ</span>
               <div className={styles.pillSelect}>

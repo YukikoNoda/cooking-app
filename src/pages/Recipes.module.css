@@ -1,3 +1,18 @@
+.tagGroupList {
+  display: grid;
+  gap: 10px;
+}
+
+.tagGroup {
+  display: grid;
+  gap: 6px;
+}
+
+.tagGroupLabel {
+  font-size: 11px;
+  color: var(--text-light);
+}
+
 .ingredientFormList {
   display: grid;
   gap: 8px;
