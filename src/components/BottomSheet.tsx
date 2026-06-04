@@ -21,22 +21,25 @@ type BottomSheetProps = {
 // フォーム入力中の操作とドラッグが競合しないよう、ドラッグ判定はhook側で制御する。
 // ============================================
 function BottomSheet({ ariaLabel, children, onClose, title }: BottomSheetProps) {
-  const { handleProps, sheetStyle } = useBottomSheetDrag({ onClose });
+  const { handleProps, sheetStyle } = useBottomSheetDrag({
+    onClose,
+    getTransform: (offsetY) => `translate(-50%, ${offsetY}px)`,
+  });
 
   return (
-    <div className={styles.modalOverlay} role="presentation" onClick={onClose}>
+    <div className={styles.overlay} role="presentation" onClick={onClose}>
       <section
-        className={styles.bottomSheet}
+        className={styles.sheet}
         aria-label={ariaLabel}
         style={sheetStyle}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className={styles.modalHandle} {...handleProps} />
+        <div className={styles.handle} {...handleProps} />
         {title && (
-          <header className={styles.sheetHeader} {...handleProps}>
-            <h2 className={styles.sheetTitle}>{title}</h2>
+          <header className={styles.header} {...handleProps}>
+            <h2 className={styles.title}>{title}</h2>
             <button
-              className={styles.sheetCloseButton}
+              className={styles.closeButton}
               type="button"
               aria-label="閉じる"
               onClick={onClose}
@@ -45,7 +48,7 @@ function BottomSheet({ ariaLabel, children, onClose, title }: BottomSheetProps) 
             </button>
           </header>
         )}
-        {children}
+        <div className={styles.body}>{children}</div>
       </section>
     </div>
   );
