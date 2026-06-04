@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import styles from '../App.module.css';
+import pageStyles from './Shopping.module.css';
 import BottomSheet from '../components/BottomSheet';
 import type { ShoppingItem } from '../types/domain';
 import type { ShoppingPageProps } from '../types/pageProps';
@@ -60,16 +61,16 @@ function ShoppingPage({ shoppingItems, setShoppingItems }: ShoppingPageProps) {
       <button
         className={
           item.checked
-            ? `${styles.card} ${styles.shoppingCard} ${styles.checked}`
-            : `${styles.card} ${styles.shoppingCard}`
+            ? `${styles.card} ${pageStyles.shoppingCard} ${pageStyles.checked}`
+            : `${styles.card} ${pageStyles.shoppingCard}`
         }
         key={item.id}
         type="button"
         onClick={() => toggleItem(item.id)}
       >
         <span className={styles.itemIdentity}>
-          <span className={styles.customCheckbox}>{item.checked && <span>✓</span>}</span>
-          <span className={styles.shoppingName}>{item.name}</span>
+          <span className={pageStyles.customCheckbox}>{item.checked && <span>✓</span>}</span>
+          <span className={pageStyles.shoppingName}>{item.name}</span>
         </span>
         <span className={styles.monoText}>
           {item.quantity}

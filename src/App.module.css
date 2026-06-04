@@ -1,3 +1,8 @@
+/* ============================================
+  アプリフレーム
+ ============================================ */
+
+/* スマホ幅(430px)を超えた画面では中央寄せ＋最大幅制限し、PCでも崩れないようにする。 */
 .appFrame {
   position: relative;
   width: min(100%, 430px);
@@ -9,11 +14,17 @@
   box-shadow: 0 0 0 1px var(--border);
 }
 
+/* タブバー分(80px + safe area)のパディングでコンテンツがタブバーに隠れないようにする。 */
 .appContent {
   min-height: 100svh;
   padding: 0 0 calc(80px + env(safe-area-inset-bottom));
 }
 
+/* ============================================
+  タブバー
+ ============================================ */
+
+/* 画面下に固定。left: 50% + translateX(-50%) でフレーム幅に合わせて中央配置する。 */
 .tabBar {
   position: fixed;
   bottom: 0;
@@ -27,6 +38,7 @@
   transform: translateX(-50%);
 }
 
+/* flex: 1 で各タブを均等幅にする。 */
 .tabItem {
   display: flex;
   flex: 1;
@@ -46,6 +58,7 @@
   opacity: 0.65;
 }
 
+/* line-height: 1 でアイコンの上下余白を抑える。 */
 .tabIcon {
   font-size: 18px;
   line-height: 1;
@@ -60,10 +73,16 @@
   color: var(--accent);
 }
 
+/* ============================================
+  画面ヘッダー
+ ============================================ */
+
+/* padding-top: 52px は固定ヘッダー対応の余白も兼ねている。 */
 .screenHeader {
   padding: 52px 20px 16px;
 }
 
+/* 英字のサブラベル。モノスペースで機械的な印象を出す。 */
 .screenDate {
   margin-bottom: 4px;
   font-family: var(--mono);
@@ -81,10 +100,16 @@
   letter-spacing: -0.02em;
 }
 
+/* ============================================
+  セクション構成
+ ============================================ */
+
+/* 全ページ共通の横パディングと下余白。 */
 .section {
   padding: 0 20px 24px;
 }
 
+/* UPPERCASE + letter-spacing で小さくても読み取りやすいラベルにする。 */
 .sectionLabel {
   margin-bottom: 12px;
   font-size: 10px;
@@ -94,10 +119,12 @@
   letter-spacing: 0.12em;
 }
 
+/* sectionHeaderRow と隣接する要素の下端を揃えるためにマージンを消す。 */
 .sectionLabel.flush {
   margin: 0;
 }
 
+/* ラベルとアクションボタンを左右に振り分ける共通の横並びレイアウト。 */
 .sectionHeaderRow,
 .cardRow {
   display: flex;
@@ -105,10 +132,16 @@
   justify-content: space-between;
 }
 
+/* sectionHeaderRow は下マージンで次の要素との間隔を確保する。 */
 .sectionHeaderRow {
   margin-bottom: 12px;
 }
 
+/* ============================================
+  お知らせカード
+ ============================================ */
+
+/* 警告・案内などを目立つオレンジ系カードで表示する。 */
 .noticeCard {
   padding: 12px 14px;
   background: #fff8f0;
@@ -129,6 +162,9 @@
   color: #7c4a00;
 }
 
+/* noticeCard のアクセントカラー版。MealPlan の「置き場」案内で使う。
+   .noticeLabel / .noticeText との descendant selector が同モジュール内にあるため、
+   MealPlan.module.css へ移すと CSS Modules のハッシュが合わなくなる。 */
 .softNotice {
   background: rgb(var(--accent-rgb) / 5%);
   border-color: rgb(var(--accent-rgb) / 16%);
@@ -142,6 +178,11 @@
   color: var(--text);
 }
 
+/* ============================================
+  ピル選択
+ ============================================ */
+
+/* 人数・時間・タグなどの選択肢を横並びにして折り返す。 */
 .pillSelect {
   display: flex;
   flex-wrap: wrap;
@@ -165,6 +206,11 @@
   border-color: var(--accent);
 }
 
+/* ============================================
+  ボタン
+ ============================================ */
+
+/* 主要アクション。横幅いっぱいに広がる全幅ボタン。 */
 .btnPrimary {
   width: 100%;
   padding: 14px;
@@ -182,30 +228,7 @@
   background: var(--accent-strong);
 }
 
-.buttonStack {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  align-items: center;
-}
-
-.buttonStack .btnPrimary {
-  grid-column: 1 / -1;
-}
-
-.inlineAction {
-  min-height: 38px;
-  padding: 9px 10px;
-  font-size: 13px;
-  text-align: center;
-}
-
-.inlineStatus {
-  grid-column: 1 / -1;
-  font-size: 12px;
-  color: var(--accent);
-}
-
+/* 枠線だけの軽いボタン。キャンセルや補助アクションに使う。 */
 .btnGhost {
   padding: 5px 10px;
   font-family: var(--sans);
@@ -222,26 +245,45 @@
   border-color: rgb(var(--accent-rgb) / 35%);
 }
 
-.textButton {
-  justify-self: start;
-  padding: 0;
-  font-family: var(--sans);
-  font-size: 12px;
-  color: var(--text-subtle);
+/* アイコンボタン。Fridge の削除ボタンと Recipes の食材削除ボタンで使う。 */
+.iconButton {
+  padding: 0 2px;
+  font-size: 16px;
+  color: #ccc;
   cursor: pointer;
   background: transparent;
   border: none;
 }
 
-.textButton:hover {
-  color: var(--accent);
-}
-
+/* 押した瞬間のフィードバック。 */
 .btnPrimary:active,
 .btnGhost:active {
   opacity: 0.8;
 }
 
+/* ============================================
+  ボタングループ（TodayMeal 専用）
+ ============================================ */
+
+/* 提案カード内の複数アクションを 2 カラムグリッドで並べる。 */
+.buttonStack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
+}
+
+/* buttonStack 内の primary ボタンは全幅に表示する。
+   btnPrimary が App.module.css に定義されているため、この descendant selector もここに置く必要がある。 */
+.buttonStack .btnPrimary {
+  grid-column: 1 / -1;
+}
+
+/* ============================================
+  カード
+ ============================================ */
+
+/* 全ページ共通の汎用カード。 */
 .card {
   width: 100%;
   padding: 14px 16px;
@@ -258,29 +300,27 @@
   opacity: 0.8;
 }
 
+/* 上下パディングを抑えたコンパクトカード。cursor: default でクリック不可を示す。 */
 .compactCard {
   padding: 12px 14px;
   cursor: default;
 }
 
+/* レシピ一覧と TodayMeal の提案結果で使うグリッドレイアウトのカード。 */
 .recipeSummaryCard {
   display: grid;
   gap: 8px;
 }
 
+/* 今日のおすすめとして選ばれたカードをアクセントカラーで目立たせる。 */
 .recipeSummaryCard.emphasized {
   background: rgb(var(--accent-rgb) / 5%);
   border-color: rgb(var(--accent-rgb) / 55%);
 }
 
-.planCard {
-  display: grid;
-  gap: 10px;
-}
-
-.planChips {
-  margin-top: 2px;
-}
+/* ============================================
+  カード内コンテンツ
+ ============================================ */
 
 .cardTitle {
   font-size: 15px;
@@ -288,6 +328,7 @@
   color: var(--text-h);
 }
 
+/* display: block で行幅いっぱいに表示し、長文で自然に折り返す。 */
 .cardDescription {
   display: block;
   font-size: 13px;
@@ -300,6 +341,7 @@
   color: var(--text-subtle);
 }
 
+/* flex-shrink: 0 で親の flex コンテナ内で縮まないようにする。 */
 .monoText {
   flex-shrink: 0;
   font-family: var(--mono);
@@ -307,12 +349,14 @@
   color: var(--text-subtle);
 }
 
+/* タグチップを横並びにして折り返す。 */
 .chipRow {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
 }
 
+/* アクセントカラーの薄い背景でタグをコンパクトに表示する。 */
 .chip {
   display: inline-flex;
   gap: 4px;
@@ -325,17 +369,11 @@
   border-radius: 20px;
 }
 
-.urgentBadge {
-  justify-self: start;
-  padding: 2px 7px;
-  font-size: 11px;
-  font-weight: 500;
-  color: #ef4444;
-  background: #fff0f0;
-  border: 1px solid #fecaca;
-  border-radius: 6px;
-}
+/* ============================================
+  アイテムレイアウト
+ ============================================ */
 
+/* Fridge と Shopping で食材名・アイコンをグループ化する横並びレイアウト。 */
 .itemIdentity {
   display: flex;
   gap: 10px;
@@ -343,327 +381,25 @@
   min-width: 0;
 }
 
-.rowEnd {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
+/* ============================================
+  フォーム
+ ============================================ */
 
-.expiryDot {
-  flex-shrink: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-
-.expiryDot.danger {
-  background: #ef4444;
-}
-
-.expiryDot.warning {
-  background: #f97316;
-}
-
-.expiryDot.fresh {
-  background: #22c55e;
-}
-
-.expiryBlock {
-  text-align: right;
-}
-
-.expiryText {
-  font-family: var(--mono);
-  font-size: 12px;
-}
-
-.expiryText.danger {
-  font-weight: 600;
-  color: #ef4444;
-}
-
-.expiryText.warning {
-  color: #f97316;
-}
-
-.expiryText.fresh {
-  color: #22c55e;
-}
-
-.dateText {
-  font-size: 11px;
-  color: #ccc;
-}
-
-.iconButton {
-  padding: 0 2px;
-  font-size: 16px;
-  color: #ccc;
-  cursor: pointer;
-  background: transparent;
-  border: none;
-}
-
-.shoppingCard {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 14px;
-}
-
-.shoppingCard.checked {
-  opacity: 0.45;
-}
-
-.customCheckbox {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  font-size: 11px;
-  color: var(--surface);
-  background: transparent;
-  border: 1.5px solid #d0d0d0;
-  border-radius: 4px;
-}
-
-.shoppingCard.checked .customCheckbox {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-.shoppingName {
-  font-size: 14px;
-  color: var(--text-h);
-}
-
-.shoppingCard.checked .shoppingName {
-  text-decoration: line-through;
-}
-
-.modalHeader {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
-.modalTitle {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--text-h);
-  letter-spacing: -0.02em;
-}
-
-.modalDescription {
-  margin-top: 3px;
-  font-size: 13px;
-  color: var(--text-light);
-}
-
-.sheetChips {
-  margin-bottom: 20px;
-}
-
-.sheetSection {
-  margin-top: 20px;
-}
-
-.supportGrid {
-  display: grid;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.supportBlock {
-  padding: 12px;
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-
-.supportText {
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--text-h);
-}
-
-.ingredientTable {
-  display: grid;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-
-.ingredientTableHeader,
-.ingredientTableRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 56px 72px;
-  gap: 8px;
-  align-items: center;
-}
-
-.ingredientTableHeader {
-  padding: 9px 10px;
-  background: var(--surface-muted);
-  border-bottom: 1px solid var(--border);
-}
-
-.ingredientTableHeading {
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--text-subtle);
-  text-align: left;
-  letter-spacing: 0.08em;
-}
-
-.ingredientTableCenter {
-  text-align: center;
-}
-
-.ingredientTableRow {
-  min-height: 46px;
-  padding: 9px 10px;
-  border-bottom: 1px solid var(--border);
-}
-
-.ingredientTableRow:last-of-type {
-  border-bottom: none;
-}
-
-.ingredientTableName {
-  min-width: 0;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--text-h);
-}
-
-.ingredientTableStatus {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 26px;
-  padding: 2px 7px;
-  font-size: 12px;
-  font-weight: 600;
-  border-radius: 7px;
-}
-
-.availableStatus {
-  color: #15803d;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-}
-
-.missingStatus {
-  color: var(--accent-strong);
-  background: rgb(var(--accent-rgb) / 7%);
-  border: 1px solid rgb(var(--accent-rgb) / 22%);
-}
-
-.ingredientAddButton {
-  width: 100%;
-  min-height: 28px;
-  padding: 5px 8px;
-  font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--surface);
-  cursor: pointer;
-  background: var(--accent);
-  border: none;
-  border-radius: 7px;
-}
-
-.ingredientAddButton:disabled {
-  color: var(--text-subtle);
-  cursor: default;
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
-}
-
-.ingredientTableEmpty {
-  display: block;
-  font-size: 12px;
-  color: var(--text-subtle);
-  text-align: center;
-}
-
-.ingredientTableMessage {
-  padding: 10px;
-  margin: 0;
-  border-top: 1px solid var(--border);
-}
-
-.miniList {
-  display: grid;
-  gap: 6px;
-  padding-left: 18px;
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--text);
-}
-
-.recipeStats {
-  display: grid;
-  flex-shrink: 0;
-  gap: 2px;
-  font-size: 12px;
-  color: var(--text-subtle);
-  text-align: right;
-}
-
-.stepList {
-  display: grid;
-  gap: 0;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.stepItem {
-  display: flex;
-  gap: 10px;
-  padding: 6px 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: #333;
-  border-bottom: 1px solid #f0f0f0;
-}
-
-.stepNumber {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  margin-top: 1px;
-  font-size: 11px;
-  color: var(--surface);
-  background: var(--accent);
-  border-radius: 50%;
-}
-
+/* 入力フィールドを縦積みにする。 */
 .formStack {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
+/* 2 カラムの入力欄（量 + 単位など）を横並びにする。 */
 .formRow {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
+/* ラベルと入力欄を縦積みにするラッパー。 */
 .fieldStack {
   display: grid;
   gap: 4px;
@@ -690,32 +426,278 @@
   border-color: var(--accent);
 }
 
+/* 高さを確保して複数行入力を促す。縦方向だけリサイズを許可する。 */
 .textarea {
   min-height: 112px;
   resize: vertical;
 }
 
-.sharePreview {
-  min-height: 132px;
-  padding: 12px;
-  margin: 0;
-  overflow-x: auto;
-  font-family: var(--sans);
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--text-h);
-  white-space: pre-wrap;
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
+/* ============================================
+  ステータス・メッセージ
+ ============================================ */
 
+/* 保存・コピー後の一時フィードバック。MealPlan、TodayMeal、Recipes で共有する。 */
 .copyStatus {
   margin-top: 8px;
   font-size: 12px;
   color: var(--accent);
 }
 
+/* ============================================
+  食材テーブル（Recipes の RecipeFridgeCheck で使用）
+ ============================================ */
+
+/* 食材ごとに在庫状態を示すグリッドテーブル。border-radius を維持するため overflow: hidden を使う。 */
+.ingredientTable {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* ヘッダー行と本体行を同じカラム幅に揃える。食材名を伸縮させ、数量・状態は固定幅にする。 */
+.ingredientTableHeader,
+.ingredientTableRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 72px;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ヘッダー行は背景色と下ボーダーで本体と区別する。 */
+.ingredientTableHeader {
+  padding: 9px 10px;
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+/* UPPERCASE のラベルで列の意味を示す。 */
+.ingredientTableHeading {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-subtle);
+  text-align: left;
+  letter-spacing: 0.08em;
+}
+
+/* 数量・状態バッジを列内で中央寄せにする。 */
+.ingredientTableCenter {
+  text-align: center;
+}
+
+.ingredientTableRow {
+  min-height: 46px;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* 最終行の区切り線は不要なため消す。 */
+.ingredientTableRow:last-of-type {
+  border-bottom: none;
+}
+
+/* line-height: 1.4 で複数行の食材名が読みやすいようにする。 */
+.ingredientTableName {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-h);
+}
+
+/* 在庫状態バッジの共通スタイル。availableStatus / missingStatus で色が変わる。 */
+.ingredientTableStatus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 26px;
+  padding: 2px 7px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 7px;
+}
+
+/* 冷蔵庫に在庫あり。 */
+.availableStatus {
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+/* 冷蔵庫に在庫なし。アクセントカラーで不足を示す。 */
+.missingStatus {
+  color: var(--accent-strong);
+  background: rgb(var(--accent-rgb) / 7%);
+  border: 1px solid rgb(var(--accent-rgb) / 22%);
+}
+
+/* 不足食材を買い出しリストへ追加するインラインボタン。 */
+.ingredientAddButton {
+  width: 100%;
+  min-height: 28px;
+  padding: 5px 8px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--surface);
+  cursor: pointer;
+  background: var(--accent);
+  border: none;
+  border-radius: 7px;
+}
+
+/* すでに買い出しリストにある食材はボタンを無効化して色を落とす。 */
+.ingredientAddButton:disabled {
+  color: var(--text-subtle);
+  cursor: default;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+
+/* 食材が 0 件のときに中央寄せで表示するメッセージ。 */
+.ingredientTableEmpty {
+  display: block;
+  font-size: 12px;
+  color: var(--text-subtle);
+  text-align: center;
+}
+
+/* テーブル下部の追加メッセージ行。上に区切り線を引く。 */
+.ingredientTableMessage {
+  padding: 10px;
+  margin: 0;
+  border-top: 1px solid var(--border);
+}
+
+/* ============================================
+  モーダル・シートヘッダー
+ ============================================ */
+
+/* TodayMeal と Recipes の詳細 BottomSheet で使うヘッダー行。 */
+.modalHeader {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.modalTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-h);
+  letter-spacing: -0.02em;
+}
+
+.modalDescription {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+/* シート上部のタグ一覧に下マージンを与えて次の要素と間隔を取る。 */
+.sheetChips {
+  margin-bottom: 20px;
+}
+
+/* シート内の追加セクション（手順・味付けメモなど）の上マージン。 */
+.sheetSection {
+  margin-top: 20px;
+}
+
+/* Recipes の詳細シート右上に調理時間と基準人数を縦積みで表示する。 */
+.recipeStats {
+  display: grid;
+  flex-shrink: 0;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--text-subtle);
+  text-align: right;
+}
+
+/* ============================================
+  サポート詳細
+ ============================================ */
+
+/* 道具・味付けメモ・下準備メモのブロックを縦に並べるグリッド。 */
+.supportGrid {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* 各サポートブロック（道具・メモ）の背景カード。 */
+.supportBlock {
+  padding: 12px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+/* サポートブロック内の説明文。line-height: 1.6 で長文でも読みやすくする。 */
+.supportText {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-h);
+}
+
+/* ============================================
+  手順・リスト
+ ============================================ */
+
+/* 手順リストのデフォルトの list-style を消して独自番号バッジを使う。 */
+.stepList {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* 手順の 1 行。番号バッジとテキストを横並びにする。 */
+.stepItem {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #333;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+/* アクセントカラーの丸バッジに手順番号を表示する。 */
+.stepNumber {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  font-size: 11px;
+  color: var(--surface);
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+/* 下準備メモなどの箇条書きリスト。padding-left でブラウザの行頭マーカーを表示領域内に収める。 */
+.miniList {
+  display: grid;
+  gap: 6px;
+  padding-left: 18px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+/* ============================================
+  フォーカスリング
+ ============================================ */
+
+/* キーボード操作時のみ表示するアウトライン。マウス操作では表示しない。 */
 .card:focus-visible,
 .pill:focus-visible,
 .btnPrimary:focus-visible,
@@ -727,6 +709,11 @@
   outline-offset: 2px;
 }
 
+/* ============================================
+  メディアクエリ
+ ============================================ */
+
+/* 430px を超えた画面では svh の代わりに vh を使う（デスクトップ向け）。 */
 @media (width > 430px) {
   .appFrame {
     min-height: 100vh;

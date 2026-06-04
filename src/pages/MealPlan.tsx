@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import styles from '../App.module.css';
+import pageStyles from './MealPlan.module.css';
 import BottomSheet from '../components/BottomSheet';
 import type {
   FridgeItem,
@@ -162,7 +163,10 @@ function MealPlanPage({
     const recipeTitle = recipe?.title ?? '未選択';
 
     return (
-      <article className={`${styles.card} ${styles.compactCard} ${styles.planCard}`} key={plan.id}>
+      <article
+        className={`${styles.card} ${styles.compactCard} ${pageStyles.planCard}`}
+        key={plan.id}
+      >
         <div className={styles.cardRow}>
           <div>
             <div className={styles.cardTitle}>{recipeTitle}</div>
@@ -175,7 +179,7 @@ function MealPlanPage({
           </button>
         </div>
         {recipe && (
-          <div className={`${styles.chipRow} ${styles.planChips}`}>
+          <div className={`${styles.chipRow} ${pageStyles.planChips}`}>
             {recipe.burdenTags.slice(0, 4).map((tag) => (
               <span className={styles.chip} key={tag}>
                 {tag}
@@ -183,7 +187,7 @@ function MealPlanPage({
             ))}
           </div>
         )}
-        <button className={styles.textButton} type="button" onClick={() => removePlan(plan.id)}>
+        <button className={pageStyles.textButton} type="button" onClick={() => removePlan(plan.id)}>
           このメモを消す
         </button>
       </article>
@@ -233,7 +237,7 @@ function MealPlanPage({
             コピー
           </button>
         </div>
-        <pre className={styles.sharePreview}>{shareText}</pre>
+        <pre className={pageStyles.sharePreview}>{shareText}</pre>
         {copyStatus && <p className={styles.copyStatus}>{copyStatus}</p>}
       </section>
 

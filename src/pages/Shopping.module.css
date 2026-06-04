@@ -1,0 +1,55 @@
+/* ============================================
+  買い物アイテムカード
+ ============================================ */
+
+/* 名前と数量を左右に振り分ける横並びレイアウト。カード全体がタップ領域のボタンになっている。 */
+.shoppingCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+}
+
+/* 購入済みアイテムを薄くして完了を示す。 */
+.shoppingCard.checked {
+  opacity: 0.45;
+}
+
+/* ============================================
+  カスタムチェックボックス
+ ============================================ */
+
+/* ブラウザネイティブのチェックボックスの代わりに正方形のカスタム UI を使う。 */
+.customCheckbox {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+  color: var(--surface);
+  background: transparent;
+  border: 1.5px solid #d0d0d0;
+  border-radius: 4px;
+}
+
+/* チェック済みはアクセントカラーで塗りつぶす。 */
+.shoppingCard.checked .customCheckbox {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ============================================
+  アイテム名
+ ============================================ */
+
+.shoppingName {
+  font-size: 14px;
+  color: var(--text-h);
+}
+
+/* 購入済みアイテムの名前に取り消し線を引く。 */
+.shoppingCard.checked .shoppingName {
+  text-decoration: line-through;
+}

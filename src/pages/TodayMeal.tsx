@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import styles from '../App.module.css';
+import pageStyles from './TodayMeal.module.css';
 import BottomSheet from '../components/BottomSheet';
 import { BURDEN_TAG_OPTIONS } from '../constants/recipeOptions';
 import type { BurdenTag, Recipe } from '../types/domain';
@@ -251,7 +252,7 @@ function TodayMealPage({
             </div>
             <div className={styles.cardDescription}>{suggestedRecipe.description}</div>
             {suggestedRecipe.urgentMatchCount > 0 && (
-              <span className={styles.urgentBadge}>期限近い食材を使えます</span>
+              <span className={pageStyles.urgentBadge}>期限近い食材を使えます</span>
             )}
             <div className={styles.chipRow}>
               {[...suggestedRecipe.tags, ...suggestedRecipe.burdenTags].slice(0, 6).map((tag) => (
@@ -262,28 +263,28 @@ function TodayMealPage({
             </div>
             <div className={styles.buttonStack}>
               <button
-                className={`${styles.btnPrimary} ${styles.inlineAction}`}
+                className={`${styles.btnPrimary} ${pageStyles.inlineAction}`}
                 type="button"
                 onClick={addSuggestedToShopping}
               >
                 買い出しリストへ追加
               </button>
               <button
-                className={`${styles.btnGhost} ${styles.inlineAction}`}
+                className={`${styles.btnGhost} ${pageStyles.inlineAction}`}
                 type="button"
                 onClick={() => setIsDetailOpen(true)}
               >
                 詳細を見る
               </button>
               <button
-                className={`${styles.btnGhost} ${styles.inlineAction}`}
+                className={`${styles.btnGhost} ${pageStyles.inlineAction}`}
                 type="button"
                 onClick={copySuggestedText}
               >
                 共有文をコピー
               </button>
-              {shoppingStatus && <span className={styles.inlineStatus}>{shoppingStatus}</span>}
-              {copyStatus && <span className={styles.inlineStatus}>{copyStatus}</span>}
+              {shoppingStatus && <span className={pageStyles.inlineStatus}>{shoppingStatus}</span>}
+              {copyStatus && <span className={pageStyles.inlineStatus}>{copyStatus}</span>}
             </div>
           </article>
         </section>

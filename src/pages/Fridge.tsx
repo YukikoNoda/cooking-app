@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import styles from '../App.module.css';
+import pageStyles from './Fridge.module.css';
 import BottomSheet from '../components/BottomSheet';
 import type { FridgeItem } from '../types/domain';
 import type { FridgePageProps } from '../types/pageProps';
@@ -92,7 +93,7 @@ function FridgePage({ fridgeItems, setFridgeItems }: FridgePageProps) {
             <div className={`${styles.card} ${styles.compactCard}`} key={item.id}>
               <div className={styles.cardRow}>
                 <div className={styles.itemIdentity}>
-                  <span className={`${styles.expiryDot} ${styles[tone]}`} />
+                  <span className={`${pageStyles.expiryDot} ${pageStyles[tone]}`} />
                   <div>
                     <div className={styles.cardTitle}>{item.name}</div>
                     <div className={styles.cardMeta}>
@@ -101,12 +102,12 @@ function FridgePage({ fridgeItems, setFridgeItems }: FridgePageProps) {
                     </div>
                   </div>
                 </div>
-                <div className={styles.rowEnd}>
-                  <div className={styles.expiryBlock}>
-                    <div className={`${styles.expiryText} ${styles[tone]}`}>
+                <div className={pageStyles.rowEnd}>
+                  <div className={pageStyles.expiryBlock}>
+                    <div className={`${pageStyles.expiryText} ${pageStyles[tone]}`}>
                       {item.expiresAt ? expiryLabel(days) : '期限なし'}
                     </div>
-                    <div className={styles.dateText}>{item.expiresAt}</div>
+                    <div className={pageStyles.dateText}>{item.expiresAt}</div>
                   </div>
                   <button
                     className={styles.iconButton}

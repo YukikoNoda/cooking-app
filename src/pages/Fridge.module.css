@@ -1,0 +1,64 @@
+/* ============================================
+  期限表示
+ ============================================ */
+
+/* 期限の近さを色で示す丸印。danger / warning / fresh クラスと組み合わせて色が変わる。 */
+.expiryDot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.expiryDot.danger {
+  background: #ef4444;
+}
+
+.expiryDot.warning {
+  background: #f97316;
+}
+
+.expiryDot.fresh {
+  background: #22c55e;
+}
+
+/* 期限テキストと日付を右寄せで縦積みにする。 */
+.expiryBlock {
+  text-align: right;
+}
+
+/* 期限の近さに応じて色と太字が変わる。 */
+.expiryText {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.expiryText.danger {
+  font-weight: 600;
+  color: #ef4444;
+}
+
+.expiryText.warning {
+  color: #f97316;
+}
+
+.expiryText.fresh {
+  color: #22c55e;
+}
+
+/* 賞味期限の日付文字列。expiryText の下に補足として表示する。 */
+.dateText {
+  font-size: 11px;
+  color: #ccc;
+}
+
+/* ============================================
+  行レイアウト
+ ============================================ */
+
+/* 期限表示と削除ボタンを右端にまとめて横並びにする。 */
+.rowEnd {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
