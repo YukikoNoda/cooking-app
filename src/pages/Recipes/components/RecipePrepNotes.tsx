@@ -7,7 +7,7 @@ export default function RecipePrepNotes({ recipe }: { recipe: Recipe }) {
   if (prepNotes.length === 0) return null;
 
   return (
-    <section className={styles.supportBlock}>
+    <section className={styles.plainMemoSection}>
       <div className={styles.sectionLabel}>下準備メモ</div>
       <ul className={styles.miniList}>
         {prepNotes.map((note) => (

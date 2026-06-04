@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
-import { IconGripVertical } from '@tabler/icons-react';
+import { IconClock, IconGripVertical, IconUser } from '@tabler/icons-react';
 import { api } from '../../api/gas';
 import styles from '../../App.module.css';
 import BottomSheet from '../../components/BottomSheet';
@@ -389,10 +389,13 @@ function RecipesPage({
             <div>
               <h2 className={styles.modalTitle}>{selectedRecipe.title}</h2>
               <p className={styles.modalDescription}>{selectedRecipe.description}</p>
-            </div>
-            <div className={styles.recipeStats}>
-              <span className={styles.monoText}>{selectedRecipe.cookingTimeMinutes}min</span>
-              <span>基準 {selectedRecipe.servings}人分</span>
+              <p className={styles.recipeInfoText}>
+                <IconClock size={14} stroke={2} aria-hidden="true" />
+                <span>{selectedRecipe.cookingTimeMinutes}分</span>
+                <span aria-hidden="true">・</span>
+                <IconUser size={14} stroke={2} aria-hidden="true" />
+                <span>{selectedRecipe.servings}人分</span>
+              </p>
             </div>
           </div>
           <div className={`${styles.chipRow} ${styles.sheetChips}`}>

@@ -9,17 +9,15 @@ export default function RecipeSupportDetails({ recipe }: { recipe: Recipe }) {
   }
 
   return (
-    <div className={styles.supportGrid}>
-      <section className={styles.supportBlock}>
-        <div className={styles.sectionLabel}>道具</div>
-        <div className={styles.chipRow}>
-          {tools.map((tool) => (
-            <span className={styles.chip} key={tool}>
-              {tool}
-            </span>
-          ))}
-        </div>
-      </section>
-    </div>
+    <section className={styles.toolSection}>
+      <div className={styles.sectionLabel}>道具</div>
+      <div className={styles.chipRow}>
+        {tools.map((tool) => (
+          <span className={styles.chip} key={tool}>
+            {tool}
+          </span>
+        ))}
+      </div>
+    </section>
   );
 }

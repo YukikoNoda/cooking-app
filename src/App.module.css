@@ -449,10 +449,6 @@
 
 /* TodayMeal と Recipes の詳細 BottomSheet で使うヘッダー行。 */
 .modalHeader {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  justify-content: space-between;
   margin-bottom: 16px;
 }
 
@@ -471,6 +467,16 @@
   color: var(--text-light);
 }
 
+.recipeInfoText {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-subtle);
+}
+
 /* シート上部のタグ一覧に下マージンを与えて次の要素と間隔を取る。 */
 .sheetChips {
   margin-bottom: 20px;
@@ -479,16 +485,6 @@
 /* シート内の追加セクション（手順・味付けメモなど）の上マージン。 */
 .sheetSection {
   margin-top: 20px;
-}
-
-/* Recipes の詳細シート右上に調理時間と基準人数を縦積みで表示する。 */
-.recipeStats {
-  display: grid;
-  flex-shrink: 0;
-  gap: 2px;
-  font-size: 12px;
-  color: var(--text-subtle);
-  text-align: right;
 }
 
 /* ============================================
@@ -508,6 +504,17 @@
   background: var(--surface-muted);
   border: 1px solid var(--border);
   border-radius: 12px;
+}
+
+.toolSection {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.plainMemoSection {
+  display: grid;
+  gap: 8px;
 }
 
 /* サポートブロック内の説明文。line-height: 1.6 で長文でも読みやすくする。 */
