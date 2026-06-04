@@ -1,5 +1,6 @@
 import styles from '../../../App.module.css';
 import recipeStyles from '../Recipes.module.css';
+import { IconCheck } from '@tabler/icons-react';
 import type { FridgeItem, Recipe, RecipeIngredient, ShoppingItem } from '../../../types/domain';
 import {
   findMissingIngredients,
@@ -52,7 +53,16 @@ export default function RecipeFridgeCheck({
               }`}
               aria-label={isMissing ? '冷蔵庫にない' : '冷蔵庫にある'}
             >
-              {isMissing ? '不足' : '○'}
+              {isMissing ? (
+                '不足'
+              ) : (
+                <IconCheck
+                  className={recipeStyles.ingredientStatusIcon}
+                  size={16}
+                  stroke={2.4}
+                  aria-hidden="true"
+                />
+              )}
             </span>
             {isMissing ? (
               <button
