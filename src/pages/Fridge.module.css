@@ -29,7 +29,6 @@
 
 /* 期限の近さに応じて色と太字が変わる。 */
 .expiryText {
-  font-family: var(--mono);
   font-size: 12px;
 }
 

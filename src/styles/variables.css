@@ -20,7 +20,6 @@
     Typography
    ============================================ */
   --sans: 'Zen Kaku Gothic New', 'Noto Sans JP', system-ui, sans-serif;
-  --mono: 'DM Mono', ui-monospace, consolas, monospace;
 
   font: 16px/1.5 var(--sans);
   font-synthesis: none;
