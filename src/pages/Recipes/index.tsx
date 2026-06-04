@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import type { PointerEvent } from 'react';
+import { IconGripVertical } from '@tabler/icons-react';
 import { api } from '../../api/gas';
 import styles from '../../App.module.css';
 import BottomSheet from '../../components/BottomSheet';
@@ -29,12 +31,19 @@ import {
 } from './recipesUtils';
 import recipeStyles from './Recipes.module.css';
 import {
-  initialIngredientForm,
-  initialRecipeForm,
+  createIngredientForm,
+  createRecipeForm,
   type ActiveIngredientSuggestion,
   type RecipeForm,
   type RecipeIngredientForm,
 } from './types';
+
+type IngredientDragState = {
+  currentOverId: string | null;
+  ghost: HTMLElement;
+  ingredientId: string;
+  offsetY: number;
+};
 
 // ============================================
 // RecipesPage: レシピ帳の一覧・登録・詳細閲覧を担う画面
@@ -57,12 +66,15 @@ function RecipesPage({
 }: RecipesPageProps) {
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const [form, setForm] = useState(initialRecipeForm);
+  const [form, setForm] = useState(createRecipeForm);
   const [shoppingStatus, setShoppingStatus] = useState('');
   const [recipeFormStatus, setRecipeFormStatus] = useState('');
   const [isSavingRecipe, setIsSavingRecipe] = useState(false);
   const [activeIngredientSuggestion, setActiveIngredientSuggestion] =
     useState<ActiveIngredientSuggestion | null>(null);
+  const [draggingIngredientId, setDraggingIngredientId] = useState<string | null>(null);
+  const [dragOverIngredientId, setDragOverIngredientId] = useState<string | null>(null);
+  const ingredientDragRef = useRef<IngredientDragState | null>(null);
 
   // 冷蔵庫の食材と登録済みレシピの食材を合わせてサジェスト候補を作る。
   const ingredientSuggestions = useMemo(() => {
@@ -119,7 +131,7 @@ function RecipesPage({
   function addIngredient() {
     setForm((current) => ({
       ...current,
-      ingredients: [...current.ingredients, { ...initialIngredientForm }],
+      ingredients: [...current.ingredients, createIngredientForm()],
     }));
   }
 
@@ -130,9 +142,132 @@ function RecipesPage({
       // 最後の1行は削除ではなく空行にリセットする。
       ingredients:
         current.ingredients.length === 1
-          ? [{ ...initialIngredientForm }]
+          ? [createIngredientForm()]
           : current.ingredients.filter((_, ingredientIndex) => ingredientIndex !== index),
     }));
+  }
+
+  // 材料行を指定した別の材料行の位置へ移動する。
+  function moveIngredientToTarget(ingredientId: string, targetIngredientId: string) {
+    if (ingredientId === targetIngredientId) return;
+
+    setForm((current) => {
+      const fromIndex = current.ingredients.findIndex(
+        (ingredient) => ingredient.formId === ingredientId
+      );
+      const toIndex = current.ingredients.findIndex(
+        (ingredient) => ingredient.formId === targetIngredientId
+      );
+      if (fromIndex === -1 || toIndex === -1) return current;
+
+      const nextIngredients = [...current.ingredients];
+      const [movedIngredient] = nextIngredients.splice(fromIndex, 1);
+      if (!movedIngredient) return current;
+
+      nextIngredients.splice(toIndex, 0, movedIngredient);
+      return { ...current, ingredients: nextIngredients };
+    });
+    setActiveIngredientSuggestion(null);
+  }
+
+  // 現在のポインタ位置の下にある材料カードを、ドロップ候補として記録する。
+  function updateIngredientDropTarget(clientX: number, clientY: number) {
+    const dragState = ingredientDragRef.current;
+    if (!dragState) return;
+
+    dragState.ghost.style.visibility = 'hidden';
+    const element = document.elementFromPoint(clientX, clientY);
+    dragState.ghost.style.visibility = 'visible';
+
+    const targetCard = element?.closest<HTMLElement>('[data-ingredient-id]');
+    const overId = targetCard?.dataset.ingredientId ?? null;
+    const nextOverId = overId === dragState.ingredientId ? null : overId;
+
+    if (nextOverId !== dragState.currentOverId) {
+      dragState.currentOverId = nextOverId;
+      setDragOverIngredientId(nextOverId);
+    }
+  }
+
+  // 材料カードのコピーを作り、ドラッグ中の見た目としてbody直下へ置く。
+  function startIngredientDrag(event: PointerEvent<HTMLButtonElement>, ingredientId: string) {
+    const card = event.currentTarget.closest<HTMLElement>('[data-ingredient-id]');
+    if (!card) return;
+
+    const rect = card.getBoundingClientRect();
+    const ghost = card.cloneNode(true) as HTMLElement;
+
+    Object.assign(ghost.style, {
+      position: 'fixed',
+      left: `${rect.left}px`,
+      top: `${rect.top}px`,
+      width: `${rect.width}px`,
+      height: `${rect.height}px`,
+      opacity: '0.9',
+      zIndex: '300',
+      pointerEvents: 'none',
+      boxShadow: '0 12px 32px rgb(0 0 0 / 18%)',
+      transform: 'scale(1.02)',
+      borderRadius: '10px',
+      margin: '0',
+      cursor: 'grabbing',
+      transition: 'none',
+    });
+    document.body.appendChild(ghost);
+
+    ingredientDragRef.current = {
+      currentOverId: null,
+      ghost,
+      ingredientId,
+      offsetY: event.clientY - rect.top,
+    };
+    setDraggingIngredientId(ingredientId);
+    updateIngredientDropTarget(event.clientX, event.clientY);
+  }
+
+  // ハンドルを押した瞬間に、材料カードのドラッグを開始する。
+  function handleIngredientPointerDown(
+    event: PointerEvent<HTMLButtonElement>,
+    ingredientId: string
+  ) {
+    if (form.ingredients.length <= 1) return;
+    if (!event.isPrimary) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+    event.preventDefault();
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    startIngredientDrag(event, ingredientId);
+  }
+
+  // ハンドルを動かした位置へghostを追従させ、ドロップ候補を更新する。
+  function handleIngredientPointerMove(event: PointerEvent<HTMLButtonElement>) {
+    const dragState = ingredientDragRef.current;
+    if (!dragState) return;
+
+    event.preventDefault();
+    dragState.ghost.style.top = `${event.clientY - dragState.offsetY}px`;
+    updateIngredientDropTarget(event.clientX, event.clientY);
+  }
+
+  // 並び替え操作が終わったらghostと一時状態をすべて戻す。
+  function resetIngredientPointerDrag() {
+    ingredientDragRef.current?.ghost.remove();
+    ingredientDragRef.current = null;
+    setDraggingIngredientId(null);
+    setDragOverIngredientId(null);
+  }
+
+  // pointer終了時に候補があれば並び替えを確定し、captureを外す。
+  function handleIngredientPointerEnd(event: PointerEvent<HTMLButtonElement>) {
+    const dragState = ingredientDragRef.current;
+    if (!dragState) return;
+
+    if (dragState.currentOverId) {
+      moveIngredientToTarget(dragState.ingredientId, dragState.currentOverId);
+    }
+
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    resetIngredientPointerDrag();
   }
 
   // 登録フォームシートを開く前に前回の保存エラーをリセットする。
@@ -167,7 +302,7 @@ function RecipesPage({
     }
 
     await reloadRecipes();
-    setForm(initialRecipeForm);
+    setForm(createRecipeForm());
     setIsSavingRecipe(false);
     setIsAddOpen(false);
   }
@@ -409,7 +544,29 @@ function RecipesPage({
                     unitSuggestions.length > 0;
 
                   return (
-                    <div className={recipeStyles.ingredientFormRow} key={index}>
+                    <div
+                      className={[
+                        recipeStyles.ingredientFormRow,
+                        draggingIngredientId === ingredient.formId ? recipeStyles.dragging : '',
+                        dragOverIngredientId === ingredient.formId ? recipeStyles.dragOver : '',
+                      ].join(' ')}
+                      data-ingredient-id={ingredient.formId}
+                      key={ingredient.formId}
+                    >
+                      <button
+                        className={recipeStyles.ingredientDragHandle}
+                        type="button"
+                        aria-label={`${ingredient.name || '材料'}を並び替え`}
+                        disabled={form.ingredients.length <= 1}
+                        onPointerDown={(event) =>
+                          handleIngredientPointerDown(event, ingredient.formId)
+                        }
+                        onPointerMove={handleIngredientPointerMove}
+                        onPointerUp={handleIngredientPointerEnd}
+                        onPointerCancel={handleIngredientPointerEnd}
+                      >
+                        <IconGripVertical size={18} aria-hidden="true" />
+                      </button>
                       <div
                         className={`${recipeStyles.inputWrap} ${recipeStyles.ingredientNameWrap}`}
                       >
@@ -443,46 +600,56 @@ function RecipesPage({
                           </div>
                         )}
                       </div>
-                      <input
-                        className={`${styles.input} ${recipeStyles.ingredientQuantityInput}`}
-                        inputMode="decimal"
-                        placeholder="量"
-                        type="number"
-                        value={ingredient.quantity}
-                        onChange={(event) =>
-                          updateIngredient(index, { quantity: event.target.value })
-                        }
-                      />
-                      <div className={recipeStyles.inputWrap}>
-                        <input
-                          className={`${styles.input} ${recipeStyles.ingredientUnitInput}`}
-                          placeholder="単位"
-                          value={ingredient.unit}
-                          onChange={(event) => {
-                            updateIngredient(index, { unit: event.target.value });
-                            setActiveIngredientSuggestion({ field: 'unit', index });
-                          }}
-                          onFocus={() => setActiveIngredientSuggestion({ field: 'unit', index })}
-                          onBlur={hideIngredientSuggestions}
-                        />
-                        {showUnitSuggestions && (
-                          <div className={recipeStyles.suggestions}>
-                            {unitSuggestions.map((suggestion) => (
-                              <button
-                                className={recipeStyles.suggestion}
-                                key={suggestion.name}
-                                type="button"
-                                onMouseDown={(event) => {
-                                  event.preventDefault();
-                                  updateIngredient(index, { unit: suggestion.name });
-                                  setActiveIngredientSuggestion(null);
-                                }}
-                              >
-                                {suggestion.name}
-                              </button>
-                            ))}
+                      <div className={recipeStyles.ingredientAmountRow}>
+                        <label className={recipeStyles.compactField}>
+                          <span className={recipeStyles.compactLabel}>量</span>
+                          <input
+                            className={`${styles.input} ${recipeStyles.ingredientQuantityInput}`}
+                            inputMode="decimal"
+                            placeholder="1"
+                            type="number"
+                            value={ingredient.quantity}
+                            onChange={(event) =>
+                              updateIngredient(index, { quantity: event.target.value })
+                            }
+                          />
+                        </label>
+                        <label className={recipeStyles.compactField}>
+                          <span className={recipeStyles.compactLabel}>単位</span>
+                          <div className={recipeStyles.inputWrap}>
+                            <input
+                              className={`${styles.input} ${recipeStyles.ingredientUnitInput}`}
+                              placeholder="個"
+                              value={ingredient.unit}
+                              onChange={(event) => {
+                                updateIngredient(index, { unit: event.target.value });
+                                setActiveIngredientSuggestion({ field: 'unit', index });
+                              }}
+                              onFocus={() =>
+                                setActiveIngredientSuggestion({ field: 'unit', index })
+                              }
+                              onBlur={hideIngredientSuggestions}
+                            />
+                            {showUnitSuggestions && (
+                              <div className={recipeStyles.suggestions}>
+                                {unitSuggestions.map((suggestion) => (
+                                  <button
+                                    className={recipeStyles.suggestion}
+                                    key={suggestion.name}
+                                    type="button"
+                                    onMouseDown={(event) => {
+                                      event.preventDefault();
+                                      updateIngredient(index, { unit: suggestion.name });
+                                      setActiveIngredientSuggestion(null);
+                                    }}
+                                  >
+                                    {suggestion.name}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
                           </div>
-                        )}
+                        </label>
                       </div>
                       <button
                         className={`${styles.iconButton} ${recipeStyles.ingredientRemoveButton}`}

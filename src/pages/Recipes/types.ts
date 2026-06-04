@@ -15,6 +15,7 @@ export type RecipeForm = {
 };
 
 export type RecipeIngredientForm = {
+  formId: string;
   name: string;
   quantity: string;
   unit: string;
@@ -25,22 +26,34 @@ export type ActiveIngredientSuggestion = {
   index: number;
 };
 
-export const initialIngredientForm: RecipeIngredientForm = {
-  name: '',
-  quantity: '1',
-  unit: '個',
-};
+// フォーム内の並び替えでReactのkeyが崩れないよう、保存しない内部IDを付ける。
+function createIngredientFormId() {
+  return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
+}
 
-export const initialRecipeForm: RecipeForm = {
-  title: '',
-  description: '',
-  cookingTimeMinutes: '20',
-  servings: '2',
-  tags: '',
-  burdenTags: '',
-  ingredients: [initialIngredientForm],
-  prepNotes: '',
-  seasoningTemplate: '',
-  steps: '',
-  tools: '',
-};
+// 新しい材料入力行を、初期値とフォーム内ID付きで作る。
+export function createIngredientForm(): RecipeIngredientForm {
+  return {
+    formId: createIngredientFormId(),
+    name: '',
+    quantity: '1',
+    unit: '個',
+  };
+}
+
+// レシピ登録フォームを初期状態で作る。
+export function createRecipeForm(): RecipeForm {
+  return {
+    title: '',
+    description: '',
+    cookingTimeMinutes: '20',
+    servings: '2',
+    tags: '',
+    burdenTags: '',
+    ingredients: [createIngredientForm()],
+    prepNotes: '',
+    seasoningTemplate: '',
+    steps: '',
+    tools: '',
+  };
+}
