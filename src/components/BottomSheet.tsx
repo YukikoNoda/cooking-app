@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useBottomSheetDrag } from '../hooks/useBottomSheetDrag';
+import styles from '../App.module.css';
 
 type BottomSheetProps = {
   ariaLabel: string;
@@ -23,19 +24,19 @@ function BottomSheet({ ariaLabel, children, onClose, title }: BottomSheetProps) 
   const { handleProps, sheetStyle } = useBottomSheetDrag({ onClose });
 
   return (
-    <div className="modalOverlay" role="presentation" onClick={onClose}>
+    <div className={styles.modalOverlay} role="presentation" onClick={onClose}>
       <section
-        className="bottomSheet"
+        className={styles.bottomSheet}
         aria-label={ariaLabel}
         style={sheetStyle}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="modalHandle" {...handleProps} />
+        <div className={styles.modalHandle} {...handleProps} />
         {title && (
-          <header className="sheetHeader" {...handleProps}>
-            <h2 className="modalTitle sheetTitle">{title}</h2>
+          <header className={styles.sheetHeader} {...handleProps}>
+            <h2 className={`${styles.modalTitle} ${styles.sheetTitle}`}>{title}</h2>
             <button
-              className="sheetCloseButton"
+              className={styles.sheetCloseButton}
               type="button"
               aria-label="閉じる"
               onClick={onClose}

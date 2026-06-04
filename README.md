@@ -55,7 +55,7 @@ npm run lint:css:fix
 - react-router-dom v7
 - vite-plugin-pwa
 - localStorage
-- 通常CSS
+- CSS Modules
 - Prettier
 - stylelint
 

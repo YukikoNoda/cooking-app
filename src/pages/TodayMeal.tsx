@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import styles from '../App.module.css';
 import BottomSheet from '../components/BottomSheet';
 import type { BurdenTag, Recipe } from '../types/domain';
 import type { TodayMealPageProps } from '../types/pageProps';
@@ -26,19 +27,19 @@ function RecipeSupportDetails({ recipe }: { recipe: Recipe }) {
   }
 
   return (
-    <div className="supportGrid">
+    <div className={styles.supportGrid}>
       {recipe.seasoningTemplate && (
-        <section className="supportBlock">
-          <div className="sectionLabel">味付けテンプレ</div>
-          <p className="supportText">{recipe.seasoningTemplate}</p>
+        <section className={styles.supportBlock}>
+          <div className={styles.sectionLabel}>味付けテンプレ</div>
+          <p className={styles.supportText}>{recipe.seasoningTemplate}</p>
         </section>
       )}
       {tools.length > 0 && (
-        <section className="supportBlock">
-          <div className="sectionLabel">道具</div>
-          <div className="chipRow">
+        <section className={styles.supportBlock}>
+          <div className={styles.sectionLabel}>道具</div>
+          <div className={styles.chipRow}>
             {tools.map((tool) => (
-              <span className="chip" key={tool}>
+              <span className={styles.chip} key={tool}>
                 {tool}
               </span>
             ))}
@@ -46,9 +47,9 @@ function RecipeSupportDetails({ recipe }: { recipe: Recipe }) {
         </section>
       )}
       {prepNotes.length > 0 && (
-        <section className="supportBlock">
-          <div className="sectionLabel">下準備メモ</div>
-          <ul className="miniList">
+        <section className={styles.supportBlock}>
+          <div className={styles.sectionLabel}>下準備メモ</div>
+          <ul className={styles.miniList}>
             {prepNotes.map((note) => (
               <li key={note}>{note}</li>
             ))}
@@ -157,27 +158,29 @@ function TodayMealPage({
 
   return (
     <div>
-      <header className="screenHeader">
-        <div className="screenDate">2026.06.03 WED</div>
-        <h1 className="screenTitle">今日、何つくる？</h1>
+      <header className={styles.screenHeader}>
+        <div className={styles.screenDate}>2026.06.03 WED</div>
+        <h1 className={styles.screenTitle}>今日、何つくる？</h1>
       </header>
 
       {urgentIngredientNames.length > 0 && (
-        <section className="section">
-          <div className="noticeCard">
-            <div className="noticeLabel">もうすぐ期限切れ</div>
-            <p className="noticeText">{urgentIngredientNames.join('、')} を早めに使いましょう</p>
+        <section className={styles.section}>
+          <div className={styles.noticeCard}>
+            <div className={styles.noticeLabel}>もうすぐ期限切れ</div>
+            <p className={styles.noticeText}>
+              {urgentIngredientNames.join('、')} を早めに使いましょう
+            </p>
           </div>
         </section>
       )}
 
-      <section className="section">
-        <div className="sectionLabel">人数</div>
-        <div className="pillSelect">
+      <section className={styles.section}>
+        <div className={styles.sectionLabel}>人数</div>
+        <div className={styles.pillSelect}>
           {peopleOptions.map((option) => (
             <button
               key={option}
-              className={option === people ? 'pill selected' : 'pill'}
+              className={option === people ? `${styles.pill} ${styles.selected}` : styles.pill}
               type="button"
               onClick={() => setPeople(option)}
             >
@@ -187,13 +190,13 @@ function TodayMealPage({
         </div>
       </section>
 
-      <section className="section">
-        <div className="sectionLabel">使える時間</div>
-        <div className="pillSelect">
+      <section className={styles.section}>
+        <div className={styles.sectionLabel}>使える時間</div>
+        <div className={styles.pillSelect}>
           {timeOptions.map((option) => (
             <button
               key={option}
-              className={option === time ? 'pill selected' : 'pill'}
+              className={option === time ? `${styles.pill} ${styles.selected}` : styles.pill}
               type="button"
               onClick={() => setTime(option)}
             >
@@ -203,13 +206,15 @@ function TodayMealPage({
         </div>
       </section>
 
-      <section className="section">
-        <div className="sectionLabel">避けたい負担</div>
-        <div className="pillSelect">
+      <section className={styles.section}>
+        <div className={styles.sectionLabel}>避けたい負担</div>
+        <div className={styles.pillSelect}>
           {burdenOptions.map((tag) => (
             <button
               key={tag}
-              className={selectedBurdenTags.includes(tag) ? 'pill selected' : 'pill'}
+              className={
+                selectedBurdenTags.includes(tag) ? `${styles.pill} ${styles.selected}` : styles.pill
+              }
               type="button"
               onClick={() => toggleBurdenTag(tag)}
             >
@@ -219,51 +224,55 @@ function TodayMealPage({
         </div>
       </section>
 
-      <section className="section">
-        <button className="btnPrimary" type="button" onClick={handleSuggest}>
+      <section className={styles.section}>
+        <button className={styles.btnPrimary} type="button" onClick={handleSuggest}>
           レシピを提案してもらう
         </button>
       </section>
 
       {suggestedRecipe && (
-        <section className="section">
-          <div className="sectionLabel">おすすめ</div>
-          <article className="card recipeSummaryCard emphasized">
-            <div className="cardRow">
-              <div className="cardTitle">{suggestedRecipe.title}</div>
-              <span className="monoText">{suggestedRecipe.cookingTimeMinutes}min</span>
+        <section className={styles.section}>
+          <div className={styles.sectionLabel}>おすすめ</div>
+          <article className={`${styles.card} ${styles.recipeSummaryCard} ${styles.emphasized}`}>
+            <div className={styles.cardRow}>
+              <div className={styles.cardTitle}>{suggestedRecipe.title}</div>
+              <span className={styles.monoText}>{suggestedRecipe.cookingTimeMinutes}min</span>
             </div>
-            <div className="cardDescription">{suggestedRecipe.description}</div>
+            <div className={styles.cardDescription}>{suggestedRecipe.description}</div>
             {suggestedRecipe.urgentMatchCount > 0 && (
-              <span className="urgentBadge">期限近い食材を使えます</span>
+              <span className={styles.urgentBadge}>期限近い食材を使えます</span>
             )}
-            <div className="chipRow">
+            <div className={styles.chipRow}>
               {[...suggestedRecipe.tags, ...suggestedRecipe.burdenTags].slice(0, 6).map((tag) => (
-                <span className="chip" key={tag}>
+                <span className={styles.chip} key={tag}>
                   {tag}
                 </span>
               ))}
             </div>
-            <div className="buttonStack">
+            <div className={styles.buttonStack}>
               <button
-                className="btnPrimary inlineAction"
+                className={`${styles.btnPrimary} ${styles.inlineAction}`}
                 type="button"
                 onClick={addSuggestedToShopping}
               >
                 買い出しリストへ追加
               </button>
               <button
-                className="btnGhost inlineAction"
+                className={`${styles.btnGhost} ${styles.inlineAction}`}
                 type="button"
                 onClick={() => setIsDetailOpen(true)}
               >
                 詳細を見る
               </button>
-              <button className="btnGhost inlineAction" type="button" onClick={copySuggestedText}>
+              <button
+                className={`${styles.btnGhost} ${styles.inlineAction}`}
+                type="button"
+                onClick={copySuggestedText}
+              >
                 共有文をコピー
               </button>
-              {shoppingStatus && <span className="inlineStatus">{shoppingStatus}</span>}
-              {copyStatus && <span className="inlineStatus">{copyStatus}</span>}
+              {shoppingStatus && <span className={styles.inlineStatus}>{shoppingStatus}</span>}
+              {copyStatus && <span className={styles.inlineStatus}>{copyStatus}</span>}
             </div>
           </article>
         </section>
@@ -274,26 +283,26 @@ function TodayMealPage({
           ariaLabel={`${suggestedRecipe.title}の詳細`}
           onClose={() => setIsDetailOpen(false)}
         >
-          <div className="modalHeader">
+          <div className={styles.modalHeader}>
             <div>
-              <h2 className="modalTitle">{suggestedRecipe.title}</h2>
-              <p className="modalDescription">{suggestedRecipe.description}</p>
+              <h2 className={styles.modalTitle}>{suggestedRecipe.title}</h2>
+              <p className={styles.modalDescription}>{suggestedRecipe.description}</p>
             </div>
-            <span className="monoText">{suggestedRecipe.cookingTimeMinutes}min</span>
+            <span className={styles.monoText}>{suggestedRecipe.cookingTimeMinutes}min</span>
           </div>
-          <div className="chipRow sheetChips">
+          <div className={`${styles.chipRow} ${styles.sheetChips}`}>
             {[...suggestedRecipe.tags, ...suggestedRecipe.burdenTags].map((tag) => (
-              <span className="chip" key={tag}>
+              <span className={styles.chip} key={tag}>
                 {tag}
               </span>
             ))}
           </div>
           <RecipeSupportDetails recipe={suggestedRecipe} />
-          <div className="sectionLabel">手順</div>
-          <ol className="stepList">
+          <div className={styles.sectionLabel}>手順</div>
+          <ol className={styles.stepList}>
             {suggestedRecipe.steps.map((step, index) => (
-              <li className="stepItem" key={step}>
-                <span className="stepNumber">{index + 1}</span>
+              <li className={styles.stepItem} key={step}>
+                <span className={styles.stepNumber}>{index + 1}</span>
                 <span>{step}</span>
               </li>
             ))}

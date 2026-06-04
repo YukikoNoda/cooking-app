@@ -728,8 +728,7 @@
 .btnGhost:focus-visible,
 .tabItem:focus-visible,
 .iconButton:focus-visible,
-.sheetCloseButton:focus-visible,
-.input:focus-visible {
+.sheetCloseButton:focus-visible {
   outline: 2px solid rgb(var(--accent-rgb) / 55%);
   outline-offset: 2px;
 }

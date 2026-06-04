@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import styles from '../App.module.css';
 import BottomSheet from '../components/BottomSheet';
 import type { ShoppingItem } from '../types/domain';
 import type { ShoppingPageProps } from '../types/pageProps';
@@ -57,16 +58,20 @@ function ShoppingPage({ shoppingItems, setShoppingItems }: ShoppingPageProps) {
   function renderShoppingItem(item: ShoppingItem) {
     return (
       <button
-        className={item.checked ? 'card shoppingCard checked' : 'card shoppingCard'}
+        className={
+          item.checked
+            ? `${styles.card} ${styles.shoppingCard} ${styles.checked}`
+            : `${styles.card} ${styles.shoppingCard}`
+        }
         key={item.id}
         type="button"
         onClick={() => toggleItem(item.id)}
       >
-        <span className="itemIdentity">
-          <span className="customCheckbox">{item.checked && <span>✓</span>}</span>
-          <span className="shoppingName">{item.name}</span>
+        <span className={styles.itemIdentity}>
+          <span className={styles.customCheckbox}>{item.checked && <span>✓</span>}</span>
+          <span className={styles.shoppingName}>{item.name}</span>
         </span>
-        <span className="monoText">
+        <span className={styles.monoText}>
           {item.quantity}
           {item.unit}
         </span>
@@ -76,29 +81,31 @@ function ShoppingPage({ shoppingItems, setShoppingItems }: ShoppingPageProps) {
 
   return (
     <div>
-      <header className="screenHeader">
-        <div className="screenDate">SHOPPING</div>
-        <h1 className="screenTitle">買い出しリスト</h1>
+      <header className={styles.screenHeader}>
+        <div className={styles.screenDate}>SHOPPING</div>
+        <h1 className={styles.screenTitle}>買い出しリスト</h1>
       </header>
 
-      <section className="section">
-        <button className="btnPrimary" type="button" onClick={() => setIsAddOpen(true)}>
+      <section className={styles.section}>
+        <button className={styles.btnPrimary} type="button" onClick={() => setIsAddOpen(true)}>
           + アイテムを追加
         </button>
       </section>
 
       {remainingItems.length > 0 && (
-        <section className="section">
-          <div className="sectionLabel">残り {remainingItems.length}件</div>
+        <section className={styles.section}>
+          <div className={styles.sectionLabel}>残り {remainingItems.length}件</div>
           {remainingItems.map(renderShoppingItem)}
         </section>
       )}
 
       {doneItems.length > 0 && (
-        <section className="section">
-          <div className="sectionHeaderRow">
-            <div className="sectionLabel flush">購入済み {doneItems.length}件</div>
-            <button className="btnGhost" type="button" onClick={clearDone}>
+        <section className={styles.section}>
+          <div className={styles.sectionHeaderRow}>
+            <div className={`${styles.sectionLabel} ${styles.flush}`}>
+              購入済み {doneItems.length}件
+            </div>
+            <button className={styles.btnGhost} type="button" onClick={clearDone}>
               クリア
             </button>
           </div>
@@ -112,23 +119,23 @@ function ShoppingPage({ shoppingItems, setShoppingItems }: ShoppingPageProps) {
           title="アイテムを追加"
           onClose={() => setIsAddOpen(false)}
         >
-          <div className="formStack">
+          <div className={styles.formStack}>
             <input
-              className="input"
+              className={styles.input}
               placeholder="アイテム名"
               value={form.name}
               onChange={(event) => updateForm({ name: event.target.value })}
             />
-            <div className="formRow">
+            <div className={styles.formRow}>
               <input
-                className="input"
+                className={styles.input}
                 placeholder="量"
                 type="number"
                 value={form.quantity}
                 onChange={(event) => updateForm({ quantity: event.target.value })}
               />
               <select
-                className="input"
+                className={styles.input}
                 value={form.unit}
                 onChange={(event) => updateForm({ unit: event.target.value })}
               >
@@ -137,7 +144,7 @@ function ShoppingPage({ shoppingItems, setShoppingItems }: ShoppingPageProps) {
                 ))}
               </select>
             </div>
-            <button className="btnPrimary" type="button" onClick={addItem}>
+            <button className={styles.btnPrimary} type="button" onClick={addItem}>
               追加する
             </button>
           </div>

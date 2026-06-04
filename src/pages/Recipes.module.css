@@ -1,0 +1,36 @@
+.ingredientFormList {
+  display: grid;
+  gap: 8px;
+}
+
+.ingredientFormRow {
+  display: grid;
+  grid-template-columns: minmax(80px, 0.72fr) minmax(80px, 0.72fr) 32px;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.ingredientNameInput,
+.ingredientQuantityInput,
+.ingredientUnitInput {
+  min-width: 0;
+}
+
+.ingredientNameInput {
+  grid-column: 1 / -1;
+}
+
+.ingredientQuantityInput,
+.ingredientUnitInput {
+  min-height: 44px;
+}
+
+.ingredientRemoveButton {
+  justify-self: center;
+  width: 32px;
+  height: 32px;
+}

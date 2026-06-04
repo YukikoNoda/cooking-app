@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { api } from '../api/gas';
+import styles from '../App.module.css';
 import BottomSheet from '../components/BottomSheet';
+import recipeStyles from './Recipes.module.css';
 import type { BurdenTag, FridgeItem, Recipe } from '../types/domain';
 import type { RecipesPageProps } from '../types/pageProps';
 import type { RecipeSheetRow } from '../types/spreadsheet';
@@ -17,11 +19,23 @@ type RecipeForm = {
   servings: string;
   tags: string;
   burdenTags: string;
-  needs: string;
+  ingredients: RecipeIngredientForm[];
   prepNotes: string;
   seasoningTemplate: string;
   steps: string;
   tools: string;
+};
+
+type RecipeIngredientForm = {
+  name: string;
+  quantity: string;
+  unit: string;
+};
+
+const initialIngredientForm: RecipeIngredientForm = {
+  name: '',
+  quantity: '1',
+  unit: '個',
 };
 
 const initialRecipeForm: RecipeForm = {
@@ -31,7 +45,7 @@ const initialRecipeForm: RecipeForm = {
   servings: '2',
   tags: '',
   burdenTags: '',
-  needs: '',
+  ingredients: [initialIngredientForm],
   prepNotes: '',
   seasoningTemplate: '',
   steps: '',
@@ -65,16 +79,27 @@ function splitStepText(text: string) {
     .filter(Boolean);
 }
 
-// 現在の簡易フォームでは数量・単位を細かく聞かず、まずSpreadsheetへ保存できる行に寄せる。
-function buildRecipeSheetRow(form: RecipeForm): RecipeSheetRow {
-  const ingredientNames = splitCommaText(form.needs);
+// 材料フォームをSpreadsheetのingredientsセル形式へ変換する。
+function buildIngredientsCell(ingredients: RecipeIngredientForm[]) {
+  return ingredients
+    .map((ingredient) => ({
+      name: ingredient.name.trim(),
+      quantity: Number(ingredient.quantity) || 1,
+      unit: ingredient.unit.trim() || '個',
+    }))
+    .filter((ingredient) => ingredient.name)
+    .map((ingredient) => `${ingredient.name}|${ingredient.quantity}|${ingredient.unit}`)
+    .join('\n');
+}
 
+// フォームの値をrecipesシートへ保存できる行に寄せる。
+function buildRecipeSheetRow(form: RecipeForm): RecipeSheetRow {
   return {
     title: form.title.trim(),
     description: form.description.trim(),
     servings: Number(form.servings) || 2,
     cooking_time_minutes: Number(form.cookingTimeMinutes) || 20,
-    ingredients: ingredientNames.map((name) => `${name}|1|個`).join('\n'),
+    ingredients: buildIngredientsCell(form.ingredients),
     steps: splitStepText(form.steps)
       .map((step, index) => `${index + 1}. ${step}`)
       .join('\n'),
@@ -95,19 +120,19 @@ function RecipeSupportDetails({ recipe }: { recipe: Recipe }) {
   }
 
   return (
-    <div className="supportGrid">
+    <div className={styles.supportGrid}>
       {recipe.seasoningTemplate && (
-        <section className="supportBlock">
-          <div className="sectionLabel">味付けテンプレ</div>
-          <p className="supportText">{recipe.seasoningTemplate}</p>
+        <section className={styles.supportBlock}>
+          <div className={styles.sectionLabel}>味付けテンプレ</div>
+          <p className={styles.supportText}>{recipe.seasoningTemplate}</p>
         </section>
       )}
       {tools.length > 0 && (
-        <section className="supportBlock">
-          <div className="sectionLabel">道具</div>
-          <div className="chipRow">
+        <section className={styles.supportBlock}>
+          <div className={styles.sectionLabel}>道具</div>
+          <div className={styles.chipRow}>
             {tools.map((tool) => (
-              <span className="chip" key={tool}>
+              <span className={styles.chip} key={tool}>
                 {tool}
               </span>
             ))}
@@ -115,9 +140,9 @@ function RecipeSupportDetails({ recipe }: { recipe: Recipe }) {
         </section>
       )}
       {prepNotes.length > 0 && (
-        <section className="supportBlock">
-          <div className="sectionLabel">下準備メモ</div>
-          <ul className="miniList">
+        <section className={styles.supportBlock}>
+          <div className={styles.sectionLabel}>下準備メモ</div>
+          <ul className={styles.miniList}>
             {prepNotes.map((note) => (
               <li key={note}>{note}</li>
             ))}
@@ -136,31 +161,31 @@ function RecipeFridgeCheck({ fridgeItems, recipe }: { fridgeItems: FridgeItem[];
   );
 
   return (
-    <div className="availabilityGrid">
+    <div className={styles.availabilityGrid}>
       {availableIngredients.length > 0 && (
-        <section className="ingredientGroup">
-          <div className="sectionLabel">冷蔵庫にある</div>
-          <div className="chipRow">
+        <section className={styles.ingredientGroup}>
+          <div className={styles.sectionLabel}>冷蔵庫にある</div>
+          <div className={styles.chipRow}>
             {availableIngredients.map((ingredient) => (
-              <span className="chip availableChip" key={ingredient.name}>
+              <span className={`${styles.chip} ${styles.availableChip}`} key={ingredient.name}>
                 {formatIngredientText(ingredient)}
               </span>
             ))}
           </div>
         </section>
       )}
-      <section className="ingredientGroup">
-        <div className="sectionLabel">足りない</div>
+      <section className={styles.ingredientGroup}>
+        <div className={styles.sectionLabel}>足りない</div>
         {missingIngredients.length > 0 ? (
-          <div className="chipRow">
+          <div className={styles.chipRow}>
             {missingIngredients.map((ingredient) => (
-              <span className="chip missingChip" key={ingredient.name}>
+              <span className={`${styles.chip} ${styles.missingChip}`} key={ingredient.name}>
                 {formatIngredientText(ingredient)}
               </span>
             ))}
           </div>
         ) : (
-          <p className="supportText">冷蔵庫にある食材で作れそうです。</p>
+          <p className={styles.supportText}>冷蔵庫にある食材で作れそうです。</p>
         )}
       </section>
     </div>
@@ -190,6 +215,32 @@ function RecipesPage({
 
   function updateForm(value: Partial<RecipeForm>) {
     setForm((current) => ({ ...current, ...value }));
+  }
+
+  function updateIngredient(index: number, value: Partial<RecipeIngredientForm>) {
+    setForm((current) => ({
+      ...current,
+      ingredients: current.ingredients.map((ingredient, ingredientIndex) =>
+        ingredientIndex === index ? { ...ingredient, ...value } : ingredient
+      ),
+    }));
+  }
+
+  function addIngredient() {
+    setForm((current) => ({
+      ...current,
+      ingredients: [...current.ingredients, { ...initialIngredientForm }],
+    }));
+  }
+
+  function removeIngredient(index: number) {
+    setForm((current) => ({
+      ...current,
+      ingredients:
+        current.ingredients.length === 1
+          ? [{ ...initialIngredientForm }]
+          : current.ingredients.filter((_, ingredientIndex) => ingredientIndex !== index),
+    }));
   }
 
   function openAddSheet() {
@@ -242,36 +293,36 @@ function RecipesPage({
 
   return (
     <div>
-      <header className="screenHeader">
-        <div className="screenDate">MY RECIPES</div>
-        <h1 className="screenTitle">レシピ帳</h1>
+      <header className={styles.screenHeader}>
+        <div className={styles.screenDate}>MY RECIPES</div>
+        <h1 className={styles.screenTitle}>レシピ帳</h1>
       </header>
 
-      <section className="section">
-        <button className="btnPrimary" type="button" onClick={openAddSheet}>
+      <section className={styles.section}>
+        <button className={styles.btnPrimary} type="button" onClick={openAddSheet}>
           + レシピを登録
         </button>
       </section>
 
-      <section className="section">
+      <section className={styles.section}>
         {recipes.map((recipe) => (
           <button
-            className="card recipeSummaryCard"
+            className={`${styles.card} ${styles.recipeSummaryCard}`}
             key={recipe.id}
             type="button"
             onClick={() => openRecipe(recipe)}
           >
-            <span className="cardRow">
-              <span className="cardTitle">{recipe.title}</span>
-              <span className="monoText">{recipe.cookingTimeMinutes}min</span>
+            <span className={styles.cardRow}>
+              <span className={styles.cardTitle}>{recipe.title}</span>
+              <span className={styles.monoText}>{recipe.cookingTimeMinutes}min</span>
             </span>
-            <span className="cardDescription">{recipe.description}</span>
-            <span className="cardMeta">
+            <span className={styles.cardDescription}>{recipe.description}</span>
+            <span className={styles.cardMeta}>
               足りない食材 {findMissingIngredients(recipe, fridgeItems).length}件
             </span>
-            <span className="chipRow">
+            <span className={styles.chipRow}>
               {[...recipe.tags, ...recipe.burdenTags].slice(0, 5).map((tag) => (
-                <span className="chip" key={tag}>
+                <span className={styles.chip} key={tag}>
                   {tag}
                 </span>
               ))}
@@ -285,50 +336,50 @@ function RecipesPage({
           ariaLabel={`${selectedRecipe.title}の詳細`}
           onClose={() => setSelectedRecipe(null)}
         >
-          <div className="modalHeader">
+          <div className={styles.modalHeader}>
             <div>
-              <h2 className="modalTitle">{selectedRecipe.title}</h2>
-              <p className="modalDescription">{selectedRecipe.description}</p>
+              <h2 className={styles.modalTitle}>{selectedRecipe.title}</h2>
+              <p className={styles.modalDescription}>{selectedRecipe.description}</p>
             </div>
-            <div className="recipeStats">
-              <span className="monoText">{selectedRecipe.cookingTimeMinutes}min</span>
+            <div className={styles.recipeStats}>
+              <span className={styles.monoText}>{selectedRecipe.cookingTimeMinutes}min</span>
               <span>{selectedRecipe.servings}人分</span>
             </div>
           </div>
-          <div className="chipRow sheetChips">
+          <div className={`${styles.chipRow} ${styles.sheetChips}`}>
             {[...selectedRecipe.tags, ...selectedRecipe.burdenTags].map((tag) => (
-              <span className="chip" key={tag}>
+              <span className={styles.chip} key={tag}>
                 {tag}
               </span>
             ))}
           </div>
           <RecipeSupportDetails recipe={selectedRecipe} />
-          <div className="sheetSection">
+          <div className={styles.sheetSection}>
             <RecipeFridgeCheck fridgeItems={fridgeItems} recipe={selectedRecipe} />
           </div>
           <button
-            className="btnPrimary sheetAction"
+            className={`${styles.btnPrimary} ${styles.sheetAction}`}
             type="button"
             onClick={addSelectedMissingToShopping}
           >
             足りない食材を買い出しへ追加
           </button>
-          {shoppingStatus && <p className="copyStatus">{shoppingStatus}</p>}
-          <div className="sectionLabel">手順</div>
-          <ol className="stepList">
+          {shoppingStatus && <p className={styles.copyStatus}>{shoppingStatus}</p>}
+          <div className={styles.sectionLabel}>手順</div>
+          <ol className={styles.stepList}>
             {selectedRecipe.steps.map((step, index) => (
-              <li className="stepItem" key={step}>
-                <span className="stepNumber">{index + 1}</span>
+              <li className={styles.stepItem} key={step}>
+                <span className={styles.stepNumber}>{index + 1}</span>
                 <span>{step}</span>
               </li>
             ))}
           </ol>
           {selectedRecipe.needs.length > 0 && (
-            <div className="sheetSection">
-              <div className="sectionLabel">使う食材</div>
-              <div className="chipRow">
+            <div className={styles.sheetSection}>
+              <div className={styles.sectionLabel}>使う食材</div>
+              <div className={styles.chipRow}>
                 {selectedRecipe.needs.map((name) => (
-                  <span className="chip" key={name}>
+                  <span className={styles.chip} key={name}>
                     {name}
                   </span>
                 ))}
@@ -344,33 +395,33 @@ function RecipesPage({
           title="レシピを登録"
           onClose={() => setIsAddOpen(false)}
         >
-          <div className="formStack">
+          <div className={styles.formStack}>
             <input
-              className="input"
+              className={styles.input}
               placeholder="料理名"
               value={form.title}
               onChange={(event) => updateForm({ title: event.target.value })}
             />
             <input
-              className="input"
+              className={styles.input}
               placeholder="一言メモ（例：シンプルで満足感のある定番）"
               value={form.description}
               onChange={(event) => updateForm({ description: event.target.value })}
             />
-            <div className="formRow">
-              <label className="fieldStack">
-                <span className="inputLabel">調理時間（分）</span>
+            <div className={styles.formRow}>
+              <label className={styles.fieldStack}>
+                <span className={styles.inputLabel}>調理時間（分）</span>
                 <input
-                  className="input"
+                  className={styles.input}
                   type="number"
                   value={form.cookingTimeMinutes}
                   onChange={(event) => updateForm({ cookingTimeMinutes: event.target.value })}
                 />
               </label>
-              <label className="fieldStack">
-                <span className="inputLabel">何人分</span>
+              <label className={styles.fieldStack}>
+                <span className={styles.inputLabel}>何人分</span>
                 <input
-                  className="input"
+                  className={styles.input}
                   type="number"
                   value={form.servings}
                   onChange={(event) => updateForm({ servings: event.target.value })}
@@ -378,49 +429,85 @@ function RecipesPage({
               </label>
             </div>
             <input
-              className="input"
+              className={styles.input}
               placeholder="タグ（カンマ区切り：和食, 時短, 簡単）"
               value={form.tags}
               onChange={(event) => updateForm({ tags: event.target.value })}
             />
             <input
-              className="input"
+              className={styles.input}
               placeholder="負担タグ（例：ワンパン, 味付け固定, 彼向けOK）"
               value={form.burdenTags}
               onChange={(event) => updateForm({ burdenTags: event.target.value })}
             />
+            <div className={styles.fieldStack}>
+              <span className={styles.inputLabel}>材料</span>
+              <div className={recipeStyles.ingredientFormList}>
+                {form.ingredients.map((ingredient, index) => (
+                  <div className={recipeStyles.ingredientFormRow} key={index}>
+                    <input
+                      className={`${styles.input} ${recipeStyles.ingredientNameInput}`}
+                      placeholder="食材名"
+                      value={ingredient.name}
+                      onChange={(event) => updateIngredient(index, { name: event.target.value })}
+                    />
+                    <input
+                      className={`${styles.input} ${recipeStyles.ingredientQuantityInput}`}
+                      inputMode="decimal"
+                      placeholder="量"
+                      type="number"
+                      value={ingredient.quantity}
+                      onChange={(event) =>
+                        updateIngredient(index, { quantity: event.target.value })
+                      }
+                    />
+                    <input
+                      className={`${styles.input} ${recipeStyles.ingredientUnitInput}`}
+                      placeholder="単位"
+                      value={ingredient.unit}
+                      onChange={(event) => updateIngredient(index, { unit: event.target.value })}
+                    />
+                    <button
+                      className={`${styles.iconButton} ${recipeStyles.ingredientRemoveButton}`}
+                      type="button"
+                      aria-label={`${ingredient.name || '材料'}を削除`}
+                      onClick={() => removeIngredient(index)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button className={styles.btnGhost} type="button" onClick={addIngredient}>
+                + 材料を追加
+              </button>
+            </div>
             <input
-              className="input"
-              placeholder="使う食材（カンマ区切り：鶏もも肉, 玉ねぎ）"
-              value={form.needs}
-              onChange={(event) => updateForm({ needs: event.target.value })}
-            />
-            <input
-              className="input"
+              className={styles.input}
               placeholder="味付けテンプレ（例：醤油・みりん・酒 = 1:1:1）"
               value={form.seasoningTemplate}
               onChange={(event) => updateForm({ seasoningTemplate: event.target.value })}
             />
             <input
-              className="input"
+              className={styles.input}
               placeholder="道具（カンマ区切り：フライパン, スライサー）"
               value={form.tools}
               onChange={(event) => updateForm({ tools: event.target.value })}
             />
-            <label className="fieldStack">
-              <span className="inputLabel">下準備メモ</span>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>下準備メモ</span>
               <textarea
-                className="input textarea"
+                className={`${styles.input} ${styles.textarea}`}
                 placeholder={'玉ねぎはスライサーで薄切り\n鶏肉はキッチンバサミで切ってOK'}
                 rows={3}
                 value={form.prepNotes}
                 onChange={(event) => updateForm({ prepNotes: event.target.value })}
               />
             </label>
-            <label className="fieldStack">
-              <span className="inputLabel">手順</span>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>手順</span>
               <textarea
-                className="input textarea"
+                className={`${styles.input} ${styles.textarea}`}
                 placeholder={'1. 玉ねぎを薄切りにする\n2. 油を熱して炒める\n3. 味付けして完成'}
                 rows={5}
                 value={form.steps}
@@ -428,14 +515,14 @@ function RecipesPage({
               />
             </label>
             <button
-              className="btnPrimary"
+              className={styles.btnPrimary}
               type="button"
               disabled={isSavingRecipe}
               onClick={addRecipe}
             >
               {isSavingRecipe ? '保存中...' : '登録する'}
             </button>
-            {recipeFormStatus && <p className="copyStatus">{recipeFormStatus}</p>}
+            {recipeFormStatus && <p className={styles.copyStatus}>{recipeFormStatus}</p>}
           </div>
         </BottomSheet>
       )}

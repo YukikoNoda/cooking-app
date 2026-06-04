@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import styles from '../App.module.css';
 import BottomSheet from '../components/BottomSheet';
 import type {
   FridgeItem,
@@ -161,28 +162,28 @@ function MealPlanPage({
     const recipeTitle = recipe?.title ?? '未選択';
 
     return (
-      <article className="card compactCard planCard" key={plan.id}>
-        <div className="cardRow">
+      <article className={`${styles.card} ${styles.compactCard} ${styles.planCard}`} key={plan.id}>
+        <div className={styles.cardRow}>
           <div>
-            <div className="cardTitle">{recipeTitle}</div>
-            <div className="cardMeta">
+            <div className={styles.cardTitle}>{recipeTitle}</div>
+            <div className={styles.cardMeta}>
               {plan.label} ・ {plan.audience}
             </div>
           </div>
-          <button className="btnGhost" type="button" onClick={() => toggleStatus(plan.id)}>
+          <button className={styles.btnGhost} type="button" onClick={() => toggleStatus(plan.id)}>
             {plan.status === '候補' ? '予定へ' : '候補へ'}
           </button>
         </div>
         {recipe && (
-          <div className="chipRow planChips">
+          <div className={`${styles.chipRow} ${styles.planChips}`}>
             {recipe.burdenTags.slice(0, 4).map((tag) => (
-              <span className="chip" key={tag}>
+              <span className={styles.chip} key={tag}>
                 {tag}
               </span>
             ))}
           </div>
         )}
-        <button className="textButton" type="button" onClick={() => removePlan(plan.id)}>
+        <button className={styles.textButton} type="button" onClick={() => removePlan(plan.id)}>
           このメモを消す
         </button>
       </article>
@@ -191,56 +192,56 @@ function MealPlanPage({
 
   return (
     <div>
-      <header className="screenHeader">
-        <div className="screenDate">MEAL PLAN</div>
-        <h1 className="screenTitle">献立メモ</h1>
+      <header className={styles.screenHeader}>
+        <div className={styles.screenDate}>MEAL PLAN</div>
+        <h1 className={styles.screenTitle}>献立メモ</h1>
       </header>
 
-      <section className="section">
-        <div className="noticeCard softNotice">
-          <div className="noticeLabel">未来の自分のための置き場</div>
-          <p className="noticeText">
+      <section className={styles.section}>
+        <div className={`${styles.noticeCard} ${styles.softNotice}`}>
+          <div className={styles.noticeLabel}>未来の自分のための置き場</div>
+          <p className={styles.noticeText}>
             完璧な献立表ではなく、今日・明日・彼と食べる日の候補だけを軽く置いておきます。
           </p>
         </div>
       </section>
 
-      <section className="section">
-        <button className="btnPrimary" type="button" onClick={() => setIsAddOpen(true)}>
+      <section className={styles.section}>
+        <button className={styles.btnPrimary} type="button" onClick={() => setIsAddOpen(true)}>
           + 献立候補を追加
         </button>
       </section>
 
       {plannedMeals.length > 0 && (
-        <section className="section">
-          <div className="sectionLabel">予定</div>
+        <section className={styles.section}>
+          <div className={styles.sectionLabel}>予定</div>
           {plannedMeals.map(renderPlanCard)}
         </section>
       )}
 
       {candidateMeals.length > 0 && (
-        <section className="section">
-          <div className="sectionLabel">まだ決めない候補</div>
+        <section className={styles.section}>
+          <div className={styles.sectionLabel}>まだ決めない候補</div>
           {candidateMeals.map(renderPlanCard)}
         </section>
       )}
 
-      <section className="section">
-        <div className="sectionHeaderRow">
-          <div className="sectionLabel flush">共有文</div>
-          <button className="btnGhost" type="button" onClick={copyShareText}>
+      <section className={styles.section}>
+        <div className={styles.sectionHeaderRow}>
+          <div className={`${styles.sectionLabel} ${styles.flush}`}>共有文</div>
+          <button className={styles.btnGhost} type="button" onClick={copyShareText}>
             コピー
           </button>
         </div>
-        <pre className="sharePreview">{shareText}</pre>
-        {copyStatus && <p className="copyStatus">{copyStatus}</p>}
+        <pre className={styles.sharePreview}>{shareText}</pre>
+        {copyStatus && <p className={styles.copyStatus}>{copyStatus}</p>}
       </section>
 
-      <section className="section">
-        <button className="btnPrimary" type="button" onClick={addPlansToShopping}>
+      <section className={styles.section}>
+        <button className={styles.btnPrimary} type="button" onClick={addPlansToShopping}>
           献立から買い出しリストを作る
         </button>
-        {shoppingStatus && <p className="copyStatus">{shoppingStatus}</p>}
+        {shoppingStatus && <p className={styles.copyStatus}>{shoppingStatus}</p>}
       </section>
 
       {isAddOpen && (
@@ -249,11 +250,11 @@ function MealPlanPage({
           title="献立候補を追加"
           onClose={() => setIsAddOpen(false)}
         >
-          <div className="formStack">
-            <label className="fieldStack">
-              <span className="inputLabel">いつ作る？</span>
+          <div className={styles.formStack}>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>いつ作る？</span>
               <select
-                className="input"
+                className={styles.input}
                 value={form.label}
                 onChange={(event) => updateForm({ label: event.target.value })}
               >
@@ -262,10 +263,10 @@ function MealPlanPage({
                 ))}
               </select>
             </label>
-            <label className="fieldStack">
-              <span className="inputLabel">誰と食べる？</span>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>誰と食べる？</span>
               <select
-                className="input"
+                className={styles.input}
                 value={form.audience}
                 onChange={(event) => updateForm({ audience: event.target.value as MealAudience })}
               >
@@ -274,10 +275,10 @@ function MealPlanPage({
                 ))}
               </select>
             </label>
-            <label className="fieldStack">
-              <span className="inputLabel">レシピ</span>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>レシピ</span>
               <select
-                className="input"
+                className={styles.input}
                 value={form.recipeId}
                 onChange={(event) => updateForm({ recipeId: event.target.value })}
               >
@@ -288,13 +289,15 @@ function MealPlanPage({
                 ))}
               </select>
             </label>
-            <div className="fieldStack">
-              <span className="inputLabel">扱い</span>
-              <div className="pillSelect">
+            <div className={styles.fieldStack}>
+              <span className={styles.inputLabel}>扱い</span>
+              <div className={styles.pillSelect}>
                 {statusOptions.map((status) => (
                   <button
                     key={status}
-                    className={form.status === status ? 'pill selected' : 'pill'}
+                    className={
+                      form.status === status ? `${styles.pill} ${styles.selected}` : styles.pill
+                    }
                     type="button"
                     onClick={() => updateForm({ status })}
                   >
@@ -303,7 +306,7 @@ function MealPlanPage({
                 ))}
               </div>
             </div>
-            <button className="btnPrimary" type="button" onClick={addPlan}>
+            <button className={styles.btnPrimary} type="button" onClick={addPlan}>
               追加する
             </button>
           </div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
 import { api } from './api/gas';
+import styles from './App.module.css';
 import { sampleFridgeItems, sampleMealPlans, sampleShoppingItems } from './constants/sampleData';
 import { storageKeys } from './constants/storageKeys';
 import { usePersistentState } from './hooks/usePersistentState';
@@ -91,8 +92,8 @@ function App() {
 
   return (
     <BrowserRouter>
-      <div className="appFrame">
-        <div className="appContent">
+      <div className={styles.appFrame}>
+        <div className={styles.appContent}>
           <Routes>
             <Route
               path="/"
@@ -143,17 +144,19 @@ function App() {
           </Routes>
         </div>
 
-        <nav className="tabBar" aria-label="主要ナビゲーション">
+        <nav className={styles.tabBar} aria-label="主要ナビゲーション">
           {navItems.map((item) => (
             <NavLink
               key={item.path}
-              className={({ isActive }) => (isActive ? 'tabItem active' : 'tabItem')}
+              className={({ isActive }) =>
+                isActive ? `${styles.tabItem} ${styles.active}` : styles.tabItem
+              }
               to={item.path}
             >
-              <span className="tabIcon" aria-hidden="true">
+              <span className={styles.tabIcon} aria-hidden="true">
                 {item.icon}
               </span>
-              <span className="tabLabel">{item.label}</span>
+              <span className={styles.tabLabel}>{item.label}</span>
             </NavLink>
           ))}
         </nav>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import styles from '../App.module.css';
 import BottomSheet from '../components/BottomSheet';
 import type { FridgeItem } from '../types/domain';
 import type { FridgePageProps } from '../types/pageProps';
@@ -71,44 +72,44 @@ function FridgePage({ fridgeItems, setFridgeItems }: FridgePageProps) {
 
   return (
     <div>
-      <header className="screenHeader">
-        <div className="screenDate">FRIDGE</div>
-        <h1 className="screenTitle">冷蔵庫の中身</h1>
+      <header className={styles.screenHeader}>
+        <div className={styles.screenDate}>FRIDGE</div>
+        <h1 className={styles.screenTitle}>冷蔵庫の中身</h1>
       </header>
 
-      <section className="section">
-        <button className="btnPrimary" type="button" onClick={() => setIsAddOpen(true)}>
+      <section className={styles.section}>
+        <button className={styles.btnPrimary} type="button" onClick={() => setIsAddOpen(true)}>
           + 食材を追加
         </button>
       </section>
 
-      <section className="section">
+      <section className={styles.section}>
         {sortedItems.map((item) => {
           const days = item.expiresAt ? daysUntilExpiry(item.expiresAt) : 999;
           const tone = expiryTone(days);
 
           return (
-            <div className="card compactCard" key={item.id}>
-              <div className="cardRow">
-                <div className="itemIdentity">
-                  <span className={`expiryDot ${tone}`} />
+            <div className={`${styles.card} ${styles.compactCard}`} key={item.id}>
+              <div className={styles.cardRow}>
+                <div className={styles.itemIdentity}>
+                  <span className={`${styles.expiryDot} ${styles[tone]}`} />
                   <div>
-                    <div className="cardTitle">{item.name}</div>
-                    <div className="cardMeta">
+                    <div className={styles.cardTitle}>{item.name}</div>
+                    <div className={styles.cardMeta}>
                       {item.quantity}
                       {item.unit} ・ {item.category}
                     </div>
                   </div>
                 </div>
-                <div className="rowEnd">
-                  <div className="expiryBlock">
-                    <div className={`expiryText ${tone}`}>
+                <div className={styles.rowEnd}>
+                  <div className={styles.expiryBlock}>
+                    <div className={`${styles.expiryText} ${styles[tone]}`}>
                       {item.expiresAt ? expiryLabel(days) : '期限なし'}
                     </div>
-                    <div className="dateText">{item.expiresAt}</div>
+                    <div className={styles.dateText}>{item.expiresAt}</div>
                   </div>
                   <button
-                    className="iconButton"
+                    className={styles.iconButton}
                     type="button"
                     aria-label={`${item.name}を削除`}
                     onClick={() => removeItem(item.id)}
@@ -124,23 +125,23 @@ function FridgePage({ fridgeItems, setFridgeItems }: FridgePageProps) {
 
       {isAddOpen && (
         <BottomSheet ariaLabel="食材を追加" title="食材を追加" onClose={() => setIsAddOpen(false)}>
-          <div className="formStack">
+          <div className={styles.formStack}>
             <input
-              className="input"
+              className={styles.input}
               placeholder="食材名（例：鶏もも肉）"
               value={form.name}
               onChange={(event) => updateForm({ name: event.target.value })}
             />
-            <div className="formRow">
+            <div className={styles.formRow}>
               <input
-                className="input"
+                className={styles.input}
                 placeholder="量"
                 type="number"
                 value={form.quantity}
                 onChange={(event) => updateForm({ quantity: event.target.value })}
               />
               <select
-                className="input"
+                className={styles.input}
                 value={form.unit}
                 onChange={(event) => updateForm({ unit: event.target.value })}
               >
@@ -150,7 +151,7 @@ function FridgePage({ fridgeItems, setFridgeItems }: FridgePageProps) {
               </select>
             </div>
             <select
-              className="input"
+              className={styles.input}
               value={form.category}
               onChange={(event) => updateForm({ category: event.target.value })}
             >
@@ -158,16 +159,16 @@ function FridgePage({ fridgeItems, setFridgeItems }: FridgePageProps) {
                 <option key={category}>{category}</option>
               ))}
             </select>
-            <label className="fieldStack">
-              <span className="inputLabel">賞味期限</span>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>賞味期限</span>
               <input
-                className="input"
+                className={styles.input}
                 type="date"
                 value={form.expiresAt}
                 onChange={(event) => updateForm({ expiresAt: event.target.value })}
               />
             </label>
-            <button className="btnPrimary" type="button" onClick={addItem}>
+            <button className={styles.btnPrimary} type="button" onClick={addItem}>
               追加する
             </button>
           </div>

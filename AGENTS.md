@@ -24,7 +24,7 @@
 | -------------- | ------------------- |
 | フロントエンド | React 19 + Vite     |
 | 言語           | TypeScript / TSX    |
-| スタイル       | 通常CSS             |
+| スタイル       | CSS Modules         |
 | ルーティング   | react-router-dom v7 |
 | PWA            | vite-plugin-pwa     |
 | 整形           | Prettier            |
@@ -45,7 +45,6 @@
 
 ## 導入予定・導入時の方針
 
-- CSS Modulesを導入した場合は、ファイル名を `*.module.css`、クラス名をcamelCaseにする。
 - アイコンライブラリを導入した場合は、既存ライブラリのアイコンを優先し、独自SVGを安易に増やさない。
 - GAS / Spreadsheetを導入した場合は、通信処理を `src/api/` に集約し、コンポーネントから直接通信しない。
 
@@ -64,7 +63,7 @@ src/
 
 - ページ本体は `src/pages/` に置く。
 - ページが大きくなったら、`src/pages/Home/` のようにページディレクトリ化する。
-  - CSS Modules導入後の基本構成は `index.tsx`, `*.module.css`, `types.ts`, `*Utils.ts`, `components/`。
+  - 基本構成は `index.tsx`, `*.module.css`, `types.ts`, `*Utils.ts`, `components/`。
   - `index.tsx` は状態管理、API呼び出し、画面配置を中心にする。
   - 表示部品は `components/`、ページ内だけの型は `types.ts`、ページ内だけの計算処理は `*Utils.ts` に分ける。
 - 1ページ内でのみ使う部品は、そのページ配下の `components/` に置く。
@@ -73,6 +72,7 @@ src/
 - アプリ共通のCSS変数は `src/styles/variables.css` に置く。
 - アプリ全体のベーススタイルは `src/styles/base.css` に置く。
 - `src/styles/reset.css` はリセット専用。変数やアプリ固有スタイルは追加しない。
+- コンポーネントやページ固有のスタイルは `*.module.css` に置く。通常の `.css` は `src/styles/` のリセット・変数・ベース用途に限定する。
 - 特定ページや特定ドメインの事情を強く知る部品は、複数画面から呼ばれていても安易に `src/components/` へ移さない。
 
 ## GAS/API方針
@@ -152,7 +152,7 @@ CSSファイルやCSS Modulesファイルが長くなったら、関連するセ
 - ページ内専用Props型は、そのページ配下の `types.ts` に定義する。
 - 複数画面で使う料理・食材・買い出しリストなどの共有データ型は `src/types/domain.ts` に定義する。
 - ファイル名は、コンポーネントはPascalCase、それ以外はcamelCaseを基本にする。
-- CSS Modules導入後は、クラス名をcamelCaseにする。
+- CSS Modulesのクラス名はcamelCaseにする。
 - CSSはstylelintのルールとプロパティ順に合わせる。自動修正できる場合は `npm run lint:css:fix` を使う。
 - コード整形はPrettierに合わせる。まとめて整形する場合は `npm run format` を使う。
 - 大きなコンポーネントは、状態管理・データ取得・表示部品が混ざりすぎたら分割する。
