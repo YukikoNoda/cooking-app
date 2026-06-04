@@ -51,6 +51,7 @@ export function useBottomSheetDrag({
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (shouldIgnoreDragTarget(event.target)) return;
 
+    event.preventDefault();
     clearSettleTimer();
     startYRef.current = event.clientY;
     setDragging(true);
@@ -63,6 +64,7 @@ export function useBottomSheetDrag({
   // 指を下に動かした分だけシートを下げる。上方向は0に丸める。
   const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
     if (!dragging) return;
+    event.preventDefault();
     const nextOffsetY = Math.max(0, event.clientY - startYRef.current);
     offsetYRef.current = nextOffsetY;
     setOffsetY(nextOffsetY);
@@ -71,6 +73,7 @@ export function useBottomSheetDrag({
   // 一定距離以上なら閉じる。足りない場合は元の位置へ戻す。
   const handlePointerEnd = (event: PointerEvent<HTMLElement>) => {
     if (!dragging) return;
+    event.preventDefault();
 
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);

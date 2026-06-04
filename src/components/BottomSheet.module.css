@@ -44,19 +44,29 @@
  ============================================ */
 /* 下方向ドラッグで閉じられることを示すハンドル。 */
 .handle {
+  display: flex;
   flex-shrink: 0;
-  width: 36px;
-  height: 4px;
-  margin: 10px auto 0;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  height: 36px;
+  padding-top: 12px;
   touch-action: none;
   cursor: grab;
   user-select: none;
-  background: var(--border-strong);
-  border-radius: 999px;
 }
 
 .handle:active {
   cursor: grabbing;
+}
+
+.handle::before {
+  display: block;
+  width: 36px;
+  height: 4px;
+  content: '';
+  background: var(--border-strong);
+  border-radius: 999px;
 }
 
 /* タイトルと閉じるボタンを並べ、ドラッグ領域としても使う。 */
