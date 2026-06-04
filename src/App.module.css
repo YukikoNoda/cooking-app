@@ -506,15 +506,27 @@
   border-radius: 12px;
 }
 
-.toolSection {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
 .plainMemoSection {
   display: grid;
   gap: 8px;
+}
+
+.toolTextRow {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin-top: 18px;
+}
+
+.toolTextLabel {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.toolText {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
 }
 
 /* サポートブロック内の説明文。line-height: 1.6 で長文でも読みやすくする。 */

@@ -21,7 +21,6 @@ import {
 import RecipeFridgeCheck from './components/RecipeFridgeCheck';
 import RecipePrepNotes from './components/RecipePrepNotes';
 import RecipeSeasoningMemo from './components/RecipeSeasoningMemo';
-import RecipeSupportDetails from './components/RecipeSupportDetails';
 import {
   buildRecipeSheetRow,
   formatServingNumber,
@@ -399,13 +398,12 @@ function RecipesPage({
             </div>
           </div>
           <div className={`${styles.chipRow} ${styles.sheetChips}`}>
-            {[...selectedRecipe.tags, ...selectedRecipe.burdenTags].map((tag) => (
-              <span className={styles.chip} key={tag}>
+            {[...selectedRecipe.tags, ...selectedRecipe.burdenTags].map((tag, index) => (
+              <span className={styles.chip} key={`${tag}-${index}`}>
                 {tag}
               </span>
             ))}
           </div>
-          <RecipeSupportDetails recipe={selectedRecipe} />
           <div className={styles.sheetSection}>
             <div className={styles.sectionLabel}>材料量</div>
             <div className={recipeStyles.servingSelector}>
@@ -441,21 +439,29 @@ function RecipesPage({
               shoppingItems={shoppingItems}
             />
           </div>
+          {selectedRecipe.tools.length > 0 && (
+            <div className={styles.toolTextRow}>
+              <span className={`${styles.sectionLabel} ${styles.toolTextLabel}`}>道具</span>
+              <span className={styles.toolText}>{selectedRecipe.tools.join('、')}</span>
+            </div>
+          )}
           {shoppingStatus && <p className={styles.copyStatus}>{shoppingStatus}</p>}
           {selectedRecipe.prepNotes.length > 0 && (
             <div className={styles.sheetSection}>
               <RecipePrepNotes recipe={selectedRecipe} />
             </div>
           )}
-          <div className={styles.sectionLabel}>手順</div>
-          <ol className={styles.stepList}>
-            {selectedRecipe.steps.map((step, index) => (
-              <li className={styles.stepItem} key={step}>
-                <span className={styles.stepNumber}>{index + 1}</span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
+          <div className={styles.sheetSection}>
+            <div className={styles.sectionLabel}>手順</div>
+            <ol className={styles.stepList}>
+              {selectedRecipe.steps.map((step, index) => (
+                <li className={styles.stepItem} key={step}>
+                  <span className={styles.stepNumber}>{index + 1}</span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
           {selectedRecipe.seasoningTemplate && (
             <div className={styles.sheetSection}>
               <RecipeSeasoningMemo recipe={selectedRecipe} />
