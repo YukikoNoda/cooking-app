@@ -83,7 +83,6 @@ function ShoppingPage({ shoppingItems, setShoppingItems }: ShoppingPageProps) {
   return (
     <div>
       <header className={styles.screenHeader}>
-        <div className={styles.screenDate}>SHOPPING</div>
         <h1 className={styles.screenTitle}>買い出しリスト</h1>
       </header>
 

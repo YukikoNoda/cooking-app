@@ -1,4 +1,25 @@
 /* ============================================
+  レシピカード（一覧）
+ ============================================ */
+
+/* 時計アイコンと調理時間をインラインで横並びにする。 */
+.recipeTime {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 3px;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
+/* Tabler Icons の SVG はインライン要素としてベースライン揃えされるため、
+   display: block にして flex の align-items: center を正確に効かせる。 */
+.recipeTime svg {
+  display: block;
+}
+
+/* ============================================
   タググループ
  ============================================ */
 

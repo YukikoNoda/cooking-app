@@ -74,7 +74,6 @@ function FridgePage({ fridgeItems, setFridgeItems }: FridgePageProps) {
   return (
     <div>
       <header className={styles.screenHeader}>
-        <div className={styles.screenDate}>FRIDGE</div>
         <h1 className={styles.screenTitle}>冷蔵庫の中身</h1>
       </header>
 

@@ -360,7 +360,6 @@ function RecipesPage({
   return (
     <div>
       <header className={styles.screenHeader}>
-        <div className={styles.screenDate}>MY RECIPES</div>
         <h1 className={styles.screenTitle}>レシピ帳</h1>
       </header>
 
@@ -371,30 +370,40 @@ function RecipesPage({
       </section>
 
       <section className={styles.section}>
-        {recipes.map((recipe) => (
-          <button
-            className={`${styles.card} ${styles.recipeSummaryCard}`}
-            key={recipe.id}
-            type="button"
-            onClick={() => openRecipe(recipe)}
-          >
-            <span className={styles.cardRow}>
-              <span className={styles.cardTitle}>{recipe.title}</span>
-              <span className={styles.monoText}>{recipe.cookingTimeMinutes}min</span>
-            </span>
-            <span className={styles.cardDescription}>{recipe.description}</span>
-            <span className={styles.cardMeta}>
-              足りない食材 {findMissingIngredients(recipe, fridgeItems).length}件
-            </span>
-            <span className={styles.chipRow}>
-              {[...recipe.tags, ...recipe.burdenTags].slice(0, 5).map((tag) => (
-                <span className={styles.chip} key={tag}>
-                  {tag}
+        {recipes.map((recipe) => {
+          const missingCount = findMissingIngredients(recipe, fridgeItems).length;
+
+          return (
+            <button
+              className={`${styles.card} ${styles.recipeSummaryCard}`}
+              key={recipe.id}
+              type="button"
+              onClick={() => openRecipe(recipe)}
+            >
+              <span className={styles.cardRow}>
+                <span className={styles.cardTitle}>{recipe.title}</span>
+                <span className={recipeStyles.recipeTime}>
+                  <IconClock size={12} stroke={2} aria-hidden="true" />
+                  {recipe.cookingTimeMinutes}min
                 </span>
-              ))}
-            </span>
-          </button>
-        ))}
+              </span>
+              <span className={styles.cardDescription}>{recipe.description}</span>
+              <span className={styles.cardMeta}>
+                足りない食材 :{' '}
+                <span style={{ color: missingCount > 0 ? 'var(--accent)' : undefined }}>
+                  {missingCount}件
+                </span>
+              </span>
+              <span className={styles.chipRow}>
+                {[...recipe.tags, ...recipe.burdenTags].slice(0, 5).map((tag) => (
+                  <span className={styles.chip} key={tag}>
+                    {tag}
+                  </span>
+                ))}
+              </span>
+            </button>
+          );
+        })}
       </section>
 
       {selectedRecipe && adjustedSelectedRecipe && (

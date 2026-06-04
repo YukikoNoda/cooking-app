@@ -197,7 +197,6 @@ function MealPlanPage({
   return (
     <div>
       <header className={styles.screenHeader}>
-        <div className={styles.screenDate}>MEAL PLAN</div>
         <h1 className={styles.screenTitle}>献立メモ</h1>
       </header>
 

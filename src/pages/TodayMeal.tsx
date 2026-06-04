@@ -171,7 +171,6 @@ function TodayMealPage({
   return (
     <div>
       <header className={styles.screenHeader}>
-        <div className={styles.screenDate}>2026.06.03 WED</div>
         <h1 className={styles.screenTitle}>今日、何つくる？</h1>
       </header>
 
