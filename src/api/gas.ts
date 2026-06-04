@@ -185,4 +185,8 @@ export const api = {
   getRecipes: () => gasGetCached<GasRecipesResponse>('getRecipes', {}, 'recipes'),
 
   addRecipe: (data: RecipeSheetRow) => gasWriteDirect('addRecipe', data),
+
+  // id はGAS側で行を特定するために使う。新規追加と違い、フロントから送る必要がある。
+  updateRecipe: (id: string, data: RecipeSheetRow) =>
+    gasWriteDirect('updateRecipe', { id, ...data }),
 };

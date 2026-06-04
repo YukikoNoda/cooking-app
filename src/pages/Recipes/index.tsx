@@ -24,6 +24,7 @@ import RecipeSeasoningMemo from './components/RecipeSeasoningMemo';
 import {
   buildRecipeSheetRow,
   formatServingNumber,
+  recipeToForm,
   RECIPE_SERVING_OPTIONS,
   scaleRecipeIngredients,
   splitBurdenTags,
@@ -70,7 +71,8 @@ function RecipesPage({
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
   const [selectedServingMultiplier, setSelectedServingMultiplier] =
     useState<RecipeServingMultiplier>(1);
-  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null);
   const [form, setForm] = useState(createRecipeForm);
   const [shoppingStatus, setShoppingStatus] = useState('');
   const [recipeFormStatus, setRecipeFormStatus] = useState('');
@@ -282,30 +284,45 @@ function RecipesPage({
     resetIngredientPointerDrag();
   }
 
-  // 登録フォームシートを開く前に前回の保存エラーをリセットする。
+  // 新規登録フォームシートを開く。前回のエラーとフォームをリセットする。
   function openAddSheet() {
     setRecipeFormStatus('');
-    setIsAddOpen(true);
+    setForm(createRecipeForm());
+    setEditingRecipe(null);
+    setIsFormOpen(true);
+  }
+
+  // 編集フォームシートを開く。詳細シートを閉じてからフォームに既存データを流し込む。
+  function openEditSheet(recipe: Recipe) {
+    setSelectedRecipe(null);
+    setRecipeFormStatus('');
+    setForm(recipeToForm(recipe));
+    setEditingRecipe(recipe);
+    setIsFormOpen(true);
   }
 
   // ============================================
-  // addRecipe: フォームの内容をスプレッドシートへ保存する
+  // saveRecipe: フォームの内容をスプレッドシートへ保存する（新規追加 / 更新）
   //
   // 処理の流れ:
   //   1. タイトル未入力なら早期リターン
-  //   2. フォームをスプレッドシート行形式に変換してAPIへ送る
+  //   2. editingRecipe が設定されていれば updateRecipe、なければ addRecipe を呼ぶ
   //   3. 成功後はレシピ一覧を再取得し、フォームをリセットしてシートを閉じる
   //
   // 注意:
-  // IDはGAS側で採番するため、保存後に reloadRecipes を呼んで最新データを取得する。
+  // 新規追加時は ID を送らない（GAS 側で採番）。
+  // 更新時は editingRecipe.id を送ることで GAS 側が対象行を特定する。
   // ============================================
-  async function addRecipe() {
+  async function saveRecipe() {
     if (!form.title) return;
 
     setIsSavingRecipe(true);
     setRecipeFormStatus('');
 
-    const result = await api.addRecipe(buildRecipeSheetRow(form));
+    const row = buildRecipeSheetRow(form);
+    const result = editingRecipe
+      ? await api.updateRecipe(editingRecipe.id, row)
+      : await api.addRecipe(row);
 
     if (!result.success) {
       setRecipeFormStatus(result.error || 'レシピを保存できませんでした');
@@ -315,8 +332,9 @@ function RecipesPage({
 
     await reloadRecipes();
     setForm(createRecipeForm());
+    setEditingRecipe(null);
     setIsSavingRecipe(false);
-    setIsAddOpen(false);
+    setIsFormOpen(false);
   }
 
   // レシピ詳細シートを開く前に前回の買い出しステータスをリセットする。
@@ -404,6 +422,13 @@ function RecipesPage({
               </span>
             ))}
           </div>
+          <button
+            className={styles.btnGhost}
+            type="button"
+            onClick={() => openEditSheet(selectedRecipe)}
+          >
+            このレシピを編集
+          </button>
           <div className={styles.sheetSection}>
             <div className={styles.sectionLabel}>材料量</div>
             <div className={recipeStyles.servingSelector}>
@@ -470,11 +495,14 @@ function RecipesPage({
         </BottomSheet>
       )}
 
-      {isAddOpen && (
+      {isFormOpen && (
         <BottomSheet
-          ariaLabel="レシピを登録"
-          title="レシピを登録"
-          onClose={() => setIsAddOpen(false)}
+          ariaLabel={editingRecipe ? 'レシピを編集' : 'レシピを登録'}
+          title={editingRecipe ? 'レシピを編集' : 'レシピを登録'}
+          onClose={() => {
+            setIsFormOpen(false);
+            setEditingRecipe(null);
+          }}
         >
           <div className={styles.formStack}>
             <input
@@ -756,9 +784,9 @@ function RecipesPage({
               className={styles.btnPrimary}
               type="button"
               disabled={isSavingRecipe}
-              onClick={addRecipe}
+              onClick={saveRecipe}
             >
-              {isSavingRecipe ? '保存中...' : '登録する'}
+              {isSavingRecipe ? '保存中...' : editingRecipe ? '更新する' : '登録する'}
             </button>
             {recipeFormStatus && <p className={styles.copyStatus}>{recipeFormStatus}</p>}
           </div>

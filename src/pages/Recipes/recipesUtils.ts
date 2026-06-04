@@ -1,6 +1,7 @@
 import { BURDEN_TAG_OPTIONS } from '../../constants/recipeOptions';
 import type { BurdenTag, Recipe, RecipeIngredient } from '../../types/domain';
 import type { RecipeSheetRow } from '../../types/spreadsheet';
+import { createIngredientForm } from './types';
 import type { RecipeForm, RecipeIngredientForm, RecipeServingMultiplier } from './types';
 
 export const RECIPE_SERVING_OPTIONS: {
@@ -98,6 +99,42 @@ export function toggleBurdenTagText(text: string, tag: BurdenTag) {
     : [...selectedTags, tag];
 
   return nextTags.join(', ');
+}
+
+// ============================================
+// recipeToForm: 既存 Recipe をフォーム初期値に変換する（編集シートを開くときに使う）
+//
+// 処理の流れ:
+//   1. 数値フィールドを文字列へ変換する（フォームは途中入力を許容するため string）
+//   2. 配列フィールドをフォーム用テキストへ変換する
+//   3. ingredients は formId を新たに採番した RecipeIngredientForm[] にする
+//
+// 注意:
+// steps は "1. ..." の番号付き形式で返す。
+// buildRecipeSheetRow 内の splitStepText が番号を取り除いて保存する前提。
+// ============================================
+export function recipeToForm(recipe: Recipe): RecipeForm {
+  return {
+    title: recipe.title,
+    description: recipe.description,
+    cookingTimeMinutes: String(recipe.cookingTimeMinutes),
+    servings: String(recipe.servings),
+    tags: recipe.tags.join(', '),
+    burdenTags: recipe.burdenTags.join(', '),
+    ingredients:
+      recipe.ingredients.length > 0
+        ? recipe.ingredients.map((ingredient) => ({
+            formId: crypto.randomUUID(),
+            name: ingredient.name,
+            quantity: String(ingredient.quantity),
+            unit: ingredient.unit,
+          }))
+        : [createIngredientForm()],
+    prepNotes: recipe.prepNotes.join('\n'),
+    seasoningTemplate: recipe.seasoningTemplate ?? '',
+    steps: recipe.steps.map((step, index) => `${index + 1}. ${step}`).join('\n'),
+    tools: recipe.tools.join(', '),
+  };
 }
 
 // カンマ区切りのフォーム値を、選択順を保ったまま追加・解除する。
