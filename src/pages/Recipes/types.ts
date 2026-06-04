@@ -1,3 +1,6 @@
+// 詳細画面で基準人数に対して選べる材料量の倍率。
+export type RecipeServingMultiplier = 0.5 | 1 | 1.5 | 2;
+
 // レシピ登録フォームの全フィールドを表す型。
 // 数値入力も入力途中の空文字を許容するため string で保持する。
 export type RecipeForm = {

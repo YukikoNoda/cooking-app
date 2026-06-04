@@ -12,7 +12,11 @@ import {
 } from '../../constants/recipeOptions';
 import type { BurdenTag, Recipe } from '../../types/domain';
 import type { RecipesPageProps } from '../../types/pageProps';
-import { addMissingIngredientsToShopping, findMissingIngredients } from '../../utils/shoppingUtils';
+import {
+  addMissingIngredientsToShopping,
+  findMissingIngredients,
+  formatIngredientText,
+} from '../../utils/shoppingUtils';
 import {
   filterPrefixSuggestions,
   uniqueSuggestionsByName,
@@ -24,6 +28,9 @@ import RecipeSeasoningMemo from './components/RecipeSeasoningMemo';
 import RecipeSupportDetails from './components/RecipeSupportDetails';
 import {
   buildRecipeSheetRow,
+  formatServingNumber,
+  RECIPE_SERVING_OPTIONS,
+  scaleRecipeIngredients,
   splitBurdenTags,
   splitCommaText,
   toggleBurdenTagText,
@@ -36,6 +43,7 @@ import {
   type ActiveIngredientSuggestion,
   type RecipeForm,
   type RecipeIngredientForm,
+  type RecipeServingMultiplier,
 } from './types';
 
 type IngredientDragState = {
@@ -65,6 +73,8 @@ function RecipesPage({
   shoppingItems,
 }: RecipesPageProps) {
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
+  const [selectedServingMultiplier, setSelectedServingMultiplier] =
+    useState<RecipeServingMultiplier>(1);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [form, setForm] = useState(createRecipeForm);
   const [shoppingStatus, setShoppingStatus] = useState('');
@@ -75,6 +85,13 @@ function RecipesPage({
   const [draggingIngredientId, setDraggingIngredientId] = useState<string | null>(null);
   const [dragOverIngredientId, setDragOverIngredientId] = useState<string | null>(null);
   const ingredientDragRef = useRef<IngredientDragState | null>(null);
+
+  // 詳細シートでは選んだ倍率に合わせて、材料量だけを調整したレシピを使う。
+  const adjustedSelectedRecipe = useMemo(
+    () =>
+      selectedRecipe ? scaleRecipeIngredients(selectedRecipe, selectedServingMultiplier) : null,
+    [selectedRecipe, selectedServingMultiplier]
+  );
 
   // 冷蔵庫の食材と登録済みレシピの食材を合わせてサジェスト候補を作る。
   const ingredientSuggestions = useMemo(() => {
@@ -310,14 +327,19 @@ function RecipesPage({
   // レシピ詳細シートを開く前に前回の買い出しステータスをリセットする。
   function openRecipe(recipe: Recipe) {
     setShoppingStatus('');
+    setSelectedServingMultiplier(1);
     setSelectedRecipe(recipe);
   }
 
   // 足りない食材を買い出しリストへ追加し、追加件数をステータスに反映する。
   function addSelectedMissingToShopping() {
-    if (!selectedRecipe) return;
+    if (!adjustedSelectedRecipe) return;
 
-    const result = addMissingIngredientsToShopping(shoppingItems, selectedRecipe, fridgeItems);
+    const result = addMissingIngredientsToShopping(
+      shoppingItems,
+      adjustedSelectedRecipe,
+      fridgeItems
+    );
     setShoppingItems(result.nextShoppingItems);
 
     if (result.addedCount > 0) {
@@ -372,7 +394,7 @@ function RecipesPage({
         ))}
       </section>
 
-      {selectedRecipe && (
+      {selectedRecipe && adjustedSelectedRecipe && (
         <BottomSheet
           ariaLabel={`${selectedRecipe.title}の詳細`}
           onClose={() => setSelectedRecipe(null)}
@@ -384,7 +406,7 @@ function RecipesPage({
             </div>
             <div className={styles.recipeStats}>
               <span className={styles.monoText}>{selectedRecipe.cookingTimeMinutes}min</span>
-              <span>{selectedRecipe.servings}人分</span>
+              <span>基準 {selectedRecipe.servings}人分</span>
             </div>
           </div>
           <div className={`${styles.chipRow} ${styles.sheetChips}`}>
@@ -395,6 +417,43 @@ function RecipesPage({
             ))}
           </div>
           <RecipeSupportDetails recipe={selectedRecipe} />
+          <div className={styles.sheetSection}>
+            <div className={styles.sectionLabel}>材料量</div>
+            <div className={recipeStyles.servingSelector}>
+              {RECIPE_SERVING_OPTIONS.map((option) => {
+                const selected = selectedServingMultiplier === option.multiplier;
+
+                return (
+                  <button
+                    className={`${recipeStyles.servingButton} ${
+                      selected ? recipeStyles.selected : ''
+                    }`}
+                    type="button"
+                    key={option.multiplier}
+                    aria-pressed={selected}
+                    onClick={() => setSelectedServingMultiplier(option.multiplier)}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className={recipeStyles.servingNote}>
+              基準{selectedRecipe.servings}人分の
+              {formatServingNumber(selectedServingMultiplier)}倍（約
+              {formatServingNumber(selectedRecipe.servings * selectedServingMultiplier)}人分）
+            </p>
+          </div>
+          <div className={styles.sheetSection}>
+            <div className={styles.sectionLabel}>材料</div>
+            <div className={styles.chipRow}>
+              {adjustedSelectedRecipe.ingredients.map((ingredient) => (
+                <span className={styles.chip} key={ingredient.name}>
+                  {formatIngredientText(ingredient)}
+                </span>
+              ))}
+            </div>
+          </div>
           {selectedRecipe.needs.length > 0 && (
             <div className={styles.sheetSection}>
               <div className={styles.sectionLabel}>使う食材</div>
@@ -408,7 +467,7 @@ function RecipesPage({
             </div>
           )}
           <div className={styles.sheetSection}>
-            <RecipeFridgeCheck fridgeItems={fridgeItems} recipe={selectedRecipe} />
+            <RecipeFridgeCheck fridgeItems={fridgeItems} recipe={adjustedSelectedRecipe} />
           </div>
           <button
             className={`${styles.btnPrimary} ${styles.sheetAction}`}

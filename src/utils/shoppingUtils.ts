@@ -14,6 +14,11 @@ export function findMissingIngredients(recipe: Recipe, fridgeItems: FridgeItem[]
   );
 }
 
+// 人数調整後の端数を、買い物メモとして読みやすい桁数に丸める。
+function formatQuantity(quantity: number) {
+  return Number.isInteger(quantity) ? String(quantity) : String(Math.round(quantity * 100) / 100);
+}
+
 // 食材名・量・単位を共有文で読みやすい形にする。
 export function formatIngredientText({
   name,
@@ -25,7 +30,7 @@ export function formatIngredientText({
   unit?: string;
 }) {
   if (quantity === undefined || unit === undefined) return name;
-  return `${name} ${quantity}${unit}`;
+  return `${name} ${formatQuantity(quantity)}${unit}`;
 }
 
 // 不足食材を買い出しリストへ追加する。既に同名項目があれば重複させない。

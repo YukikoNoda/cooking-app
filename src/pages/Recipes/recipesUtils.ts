@@ -1,7 +1,17 @@
 import { BURDEN_TAG_OPTIONS } from '../../constants/recipeOptions';
-import type { BurdenTag } from '../../types/domain';
+import type { BurdenTag, Recipe, RecipeIngredient } from '../../types/domain';
 import type { RecipeSheetRow } from '../../types/spreadsheet';
-import type { RecipeForm, RecipeIngredientForm } from './types';
+import type { RecipeForm, RecipeIngredientForm, RecipeServingMultiplier } from './types';
+
+export const RECIPE_SERVING_OPTIONS: {
+  label: string;
+  multiplier: RecipeServingMultiplier;
+}[] = [
+  { label: '0.5倍', multiplier: 0.5 },
+  { label: '1倍', multiplier: 1 },
+  { label: '1.5倍', multiplier: 1.5 },
+  { label: '2倍', multiplier: 2 },
+];
 
 // カンマ区切りの入力を空文字なしの配列に変換する。
 export function splitCommaText(text: string) {
@@ -30,6 +40,28 @@ function buildIngredientsCell(ingredients: RecipeIngredientForm[]) {
     .filter((ingredient) => ingredient.name)
     .map((ingredient) => `${ingredient.name}|${ingredient.quantity}|${ingredient.unit}`)
     .join('\n');
+}
+
+// 整数なら小数なし、小数ならそのまま見せる。
+export function formatServingNumber(value: number) {
+  const roundedValue = Math.round(value * 10) / 10;
+  return Number.isInteger(roundedValue) ? roundedValue.toFixed(0) : roundedValue.toFixed(1);
+}
+
+// 選んだ倍率に合わせて材料量だけを調整したレシピを作る。
+export function scaleRecipeIngredients(
+  recipe: Recipe,
+  multiplier: RecipeServingMultiplier
+): Recipe {
+  const ingredients: RecipeIngredient[] = recipe.ingredients.map((ingredient) => ({
+    ...ingredient,
+    quantity: ingredient.quantity * multiplier,
+  }));
+
+  return {
+    ...recipe,
+    ingredients,
+  };
 }
 
 // フォームの値をrecipesシートへ保存できる行に変換する。
