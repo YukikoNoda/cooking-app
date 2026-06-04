@@ -113,7 +113,7 @@
  ============================================ */
 /* 背面ページへスクロールが伝わらないよう、本文だけをスクロール領域にする。 */
 .body {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
   padding: 16px 20px calc(40px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
