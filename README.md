@@ -8,7 +8,6 @@
 - 冷蔵庫管理: 食材、数量、単位、賞味期限を管理する。
 - マイレシピ: 自分のレシピを登録・閲覧・編集する。
 - 買い出しリスト: 選んだレシピや不足食材から買い物リストを作る。
-- データ管理: localStorageの保存データをJSONで退避・復元する。
 
 ## ローカル開発
 
@@ -24,7 +23,7 @@ VITE_GAS_URL=https://script.google.com/macros/s/xxxxx/exec
 VITE_GAS_TOKEN=your-token
 ```
 
-未設定の場合、レシピはアプリ内のサンプルデータまたはlocalStorageの保存データを使います。
+レシピはGASの `getRecipes` から取得します。
 
 ## 検証
 
@@ -62,21 +61,17 @@ npm run lint:css:fix
 
 ## データ保存
 
-現在はブラウザの `localStorage` に保存します。
+現在、レシピはGAS / Spreadsheetから取得します。
+
+以下はブラウザの `localStorage` に保存します。
 
 保存対象:
 
 - 冷蔵庫の食材
-- マイレシピ
 - 献立メモ
 - 買い出しリスト
 
-レシピは `VITE_GAS_URL` と `VITE_GAS_TOKEN` が設定されている場合、GASの `getRecipes` から取得した `recipes` シートの内容で上書きします。
-
-ブラウザや端末を変えるとデータは共有されません。将来的にGAS / Spreadsheetへ移行する予定です。
-
-`/data` のデータ管理画面から、現在の保存データをJSONとしてコピー・ファイル保存できます。
-GASへ移行する前の退避や、別端末へ手動で移すときに使います。
+localStorageに保存しているデータは、ブラウザや端末を変えると共有されません。必要になった段階でGAS / Spreadsheetへ移行します。
 
 ## Spreadsheetの構成
 

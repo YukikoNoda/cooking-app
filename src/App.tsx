@@ -1,21 +1,16 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
 import { api } from './api/gas';
-import {
-  sampleFridgeItems,
-  sampleMealPlans,
-  sampleRecipes,
-  sampleShoppingItems,
-} from './constants/sampleData';
+import { sampleFridgeItems, sampleMealPlans, sampleShoppingItems } from './constants/sampleData';
 import { storageKeys } from './constants/storageKeys';
 import { usePersistentState } from './hooks/usePersistentState';
-import DataPage from './pages/Data';
 import FridgePage from './pages/Fridge';
 import MealPlanPage from './pages/MealPlan';
 import RecipesPage from './pages/Recipes';
 import ShoppingPage from './pages/Shopping';
 import TodayMealPage from './pages/TodayMeal';
 import type { GasRecipesResponse } from './api/gas';
+import type { Recipe } from './types/domain';
 import type { RecipeSheetRow } from './types/spreadsheet';
 import { recipeSheetRowsToRecipes } from './utils/recipeSheetUtils';
 
@@ -25,7 +20,6 @@ const navItems = [
   { path: '/fridge', icon: '❄', label: '冷蔵庫' },
   { path: '/recipes', icon: '◎', label: 'レシピ' },
   { path: '/shopping', icon: '□', label: '買い出し' },
-  { path: '/data', icon: '≡', label: 'データ' },
 ];
 
 function extractRecipeRows(response: GasRecipesResponse | null) {
@@ -36,9 +30,9 @@ function extractRecipeRows(response: GasRecipesResponse | null) {
   return null;
 }
 
-// Spreadsheet行をRecipeへ変換し、空配列なら既存レシピを保持する。
+// Spreadsheet行をRecipeへ変換する。シートが空ならレシピ一覧も空にする。
 function toRecipesFromSheetRows(rows: RecipeSheetRow[] | null) {
-  if (!rows || rows.length === 0) return null;
+  if (!rows) return null;
   return recipeSheetRowsToRecipes(rows);
 }
 
@@ -46,23 +40,19 @@ function toRecipesFromSheetRows(rows: RecipeSheetRow[] | null) {
 // App: モバイルアプリ風レイアウトと画面遷移
 //
 // 処理の流れ:
-//   1. localStorageから保存済みデータを復元する
-//   2. BrowserRouterで各タブ相当のURLへ切り替える
-//   3. 各画面の編集結果をlocalStorageへ保存する
+//   1. レシピはGASから取得し、Spreadsheet行からRecipeへ変換する
+//   2. 冷蔵庫・献立・買い出しはlocalStorageから保存済みデータを復元する
+//   3. BrowserRouterで各タブ相当のURLへ切り替える
 //
 // 注意:
-// 参考UIに合わせて、まずは1画面完結のローカル状態で操作感を作る。
-// GASへ移行するときは、usePersistentStateの利用箇所をAPI層へ置き換える。
+// recipesはSpreadsheetを正にする。localStorageへ保存せず、GAS未設定時は空配列にする。
 // ============================================
 function App() {
   const [fridgeItems, setFridgeItems] = usePersistentState({
     fallbackValue: sampleFridgeItems,
     storageKey: storageKeys.fridgeItems,
   });
-  const [recipes, setRecipes] = usePersistentState({
-    fallbackValue: sampleRecipes,
-    storageKey: storageKeys.recipes,
-  });
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [shoppingItems, setShoppingItems] = usePersistentState({
     fallbackValue: sampleShoppingItems,
     storageKey: storageKeys.shoppingItems,
@@ -139,23 +129,6 @@ function App() {
               path="/shopping"
               element={
                 <ShoppingPage shoppingItems={shoppingItems} setShoppingItems={setShoppingItems} />
-              }
-            />
-            <Route
-              path="/data"
-              element={
-                <DataPage
-                  appData={{
-                    fridgeItems,
-                    mealPlans,
-                    recipes,
-                    shoppingItems,
-                  }}
-                  setFridgeItems={setFridgeItems}
-                  setMealPlans={setMealPlans}
-                  setRecipes={setRecipes}
-                  setShoppingItems={setShoppingItems}
-                />
               }
             />
           </Routes>

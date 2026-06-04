@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-import type { AppData, FridgeItem, MealPlanItem, Recipe, ShoppingItem } from './domain';
+import type { FridgeItem, MealPlanItem, Recipe, ShoppingItem } from './domain';
 
 export type TodayMealPageProps = {
   fridgeItems: FridgeItem[];
@@ -33,12 +33,4 @@ export type MealPlanPageProps = {
   setMealPlans: Dispatch<SetStateAction<MealPlanItem[]>>;
   setShoppingItems: Dispatch<SetStateAction<ShoppingItem[]>>;
   shoppingItems: ShoppingItem[];
-};
-
-export type DataPageProps = {
-  appData: AppData;
-  setFridgeItems: Dispatch<SetStateAction<FridgeItem[]>>;
-  setMealPlans: Dispatch<SetStateAction<MealPlanItem[]>>;
-  setRecipes: Dispatch<SetStateAction<Recipe[]>>;
-  setShoppingItems: Dispatch<SetStateAction<ShoppingItem[]>>;
 };

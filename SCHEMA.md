@@ -156,11 +156,10 @@ type RecipeIngredient = {
 
 Spreadsheet由来の行データは、以下のファイルでアプリ内の `Recipe` 型へ変換します。
 
-| ファイル                                 | 役割                                                     |
-| ---------------------------------------- | -------------------------------------------------------- |
-| `src/types/spreadsheet.ts`               | recipesシートの1行を表す `RecipeSheetRow` 型を定義する。 |
-| `src/utils/recipeSheetUtils.ts`          | `RecipeSheetRow` を `Recipe` に変換する。                |
-| `src/constants/sampleRecipeSheetRows.ts` | GAS連携前に変換確認しやすいサンプル行を置く。            |
+| ファイル                        | 役割                                                     |
+| ------------------------------- | -------------------------------------------------------- |
+| `src/types/spreadsheet.ts`      | recipesシートの1行を表す `RecipeSheetRow` 型を定義する。 |
+| `src/utils/recipeSheetUtils.ts` | `RecipeSheetRow` を `Recipe` に変換する。                |
 
 ---
 
