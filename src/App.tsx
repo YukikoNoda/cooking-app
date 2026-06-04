@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
 import { api } from './api/gas';
 import { sampleFridgeItems, sampleMealPlans, sampleShoppingItems } from './constants/sampleData';
@@ -62,23 +62,32 @@ function App() {
     storageKey: storageKeys.mealPlans,
   });
 
-  useEffect(() => {
-    let canceled = false;
+  const loadRecipes = useCallback(async () => {
     const { cached, fresh } = api.getRecipes();
 
     function applyRecipeResponse(response: GasRecipesResponse | null) {
       const nextRecipes = toRecipesFromSheetRows(extractRecipeRows(response));
-      if (!nextRecipes || canceled) return;
+      if (!nextRecipes) return;
       setRecipes(nextRecipes);
     }
 
     applyRecipeResponse(cached);
-    fresh.then(applyRecipeResponse);
+    applyRecipeResponse(await fresh);
+  }, []);
 
+  useEffect(() => {
+    let canceled = false;
+
+    async function loadInitialRecipes() {
+      if (canceled) return;
+      await loadRecipes();
+    }
+
+    loadInitialRecipes();
     return () => {
       canceled = true;
     };
-  }, [setRecipes]);
+  }, [loadRecipes]);
 
   return (
     <BrowserRouter>
@@ -119,7 +128,7 @@ function App() {
                 <RecipesPage
                   fridgeItems={fridgeItems}
                   recipes={recipes}
-                  setRecipes={setRecipes}
+                  reloadRecipes={loadRecipes}
                   setShoppingItems={setShoppingItems}
                   shoppingItems={shoppingItems}
                 />

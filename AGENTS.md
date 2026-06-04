@@ -86,6 +86,7 @@ src/
 - 現在のGAS入口は `src/api/gas.ts`。レシピ取得は `api.getRecipes()` を使う。
 - `getRecipes` はSpreadsheet由来の `RecipeSheetRow[]` を返す想定。画面で使う前に `src/utils/recipeSheetUtils.ts` で `Recipe[]` へ変換する。
 - recipesはGAS / Spreadsheetを正とし、localStorageへ保存しない。
+- recipesの`id`はGAS側で `yyyyMMddHHmmssSSS` 形式の日時ベースIDを生成する。フロントからは新規作成時に`id`を送らない。
 - 月や年を素早く切り替える画面では、古いレスポンスが後から画面を上書きしないよう `requestId` 等で最新リクエストだけ反映する。
 
 ## Spreadsheet / settings 方針

@@ -37,23 +37,23 @@ Google Spreadsheetを使ったDBの構造と、各カラムがアプリ内の型
 
 自分でまとめたレシピの元データ。Spreadsheetで追加・編集し、アプリ側では閲覧、提案、買い出しリスト作成に使います。
 
-| カラム名               | 型      | 例                                 | アプリ内の対応              | 説明                                                                  |
-| ---------------------- | ------- | ---------------------------------- | --------------------------- | --------------------------------------------------------------------- |
-| `id`                   | string  | `recipe_001`                       | `Recipe.id`                 | 一意なID。GAS側で自動生成してもよい。フロントでは文字列IDとして扱う。 |
-| `title`                | string  | `小松菜と卵の炒め物`               | `Recipe.title`              | レシピ名。                                                            |
-| `description`          | string  | `5分でできる栄養おかず`            | `Recipe.description`        | 一覧や詳細に表示する短い説明。                                        |
-| `servings`             | integer | `2`                                | `Recipe.servings`           | 基準人数。                                                            |
-| `cooking_time_minutes` | integer | `8`                                | `Recipe.cookingTimeMinutes` | 調理時間の目安。                                                      |
-| `ingredients`          | string  | `小松菜\|1\|袋`                    | `Recipe.ingredients`        | 材料。1行1材料で、`名前\|数量\|単位` の形で書く。                     |
-| `steps`                | string  | `小松菜を3cm幅に切る`              | `Recipe.steps`              | 手順。1行1手順。番号は書いても書かなくてもよい。                      |
-| `tags`                 | string  | `炒め物, 時短`                     | `Recipe.tags`               | レシピ分類タグ。カンマ区切り。                                        |
-| `burden_tags`          | string  | `10分以内, ワンパン`               | `Recipe.burdenTags`         | 調理負担タグ。カンマ区切り。使える値は下の一覧を参照。                |
-| `prep_notes`           | string  | `小松菜はキッチンバサミでも切れる` | `Recipe.prepNotes`          | 下準備や負担を減らすメモ。1行1メモ。                                  |
-| `seasoning_template`   | string  | `塩こしょうだけ`                   | `Recipe.seasoningTemplate`  | 味付けテンプレ。空欄可。                                              |
-| `tools`                | string  | `フライパン, キッチンバサミ`       | `Recipe.tools`              | 使う道具。カンマ区切り。                                              |
-| `image_url`            | string  | `https://...`                      | 将来の `Recipe.imageUrl`    | 将来用の画像URL。今は空欄でよい。                                     |
-| `created_at`           | string  | `2026-06-04T10:00:00+09:00`        | 将来の `Recipe.createdAt`   | 作成日時。GASで自動付与してもよい。                                   |
-| `updated_at`           | string  | `2026-06-04T10:00:00+09:00`        | 将来の `Recipe.updatedAt`   | 更新日時。GASで自動付与してもよい。                                   |
+| カラム名               | 型      | 例                                 | アプリ内の対応              | 説明                                                                            |
+| ---------------------- | ------- | ---------------------------------- | --------------------------- | ------------------------------------------------------------------------------- |
+| `id`                   | string  | `20260529161452086`                | `Recipe.id`                 | 一意なID。GAS側で日時ベースのIDを自動生成する。フロントでは文字列IDとして扱う。 |
+| `title`                | string  | `小松菜と卵の炒め物`               | `Recipe.title`              | レシピ名。                                                                      |
+| `description`          | string  | `5分でできる栄養おかず`            | `Recipe.description`        | 一覧や詳細に表示する短い説明。                                                  |
+| `servings`             | integer | `2`                                | `Recipe.servings`           | 基準人数。                                                                      |
+| `cooking_time_minutes` | integer | `8`                                | `Recipe.cookingTimeMinutes` | 調理時間の目安。                                                                |
+| `ingredients`          | string  | `小松菜\|1\|袋`                    | `Recipe.ingredients`        | 材料。1行1材料で、`名前\|数量\|単位` の形で書く。                               |
+| `steps`                | string  | `小松菜を3cm幅に切る`              | `Recipe.steps`              | 手順。1行1手順。番号は書いても書かなくてもよい。                                |
+| `tags`                 | string  | `炒め物, 時短`                     | `Recipe.tags`               | レシピ分類タグ。カンマ区切り。                                                  |
+| `burden_tags`          | string  | `10分以内, ワンパン`               | `Recipe.burdenTags`         | 調理負担タグ。カンマ区切り。使える値は下の一覧を参照。                          |
+| `prep_notes`           | string  | `小松菜はキッチンバサミでも切れる` | `Recipe.prepNotes`          | 下準備や負担を減らすメモ。1行1メモ。                                            |
+| `seasoning_template`   | string  | `塩こしょうだけ`                   | `Recipe.seasoningTemplate`  | 味付けテンプレ。空欄可。                                                        |
+| `tools`                | string  | `フライパン, キッチンバサミ`       | `Recipe.tools`              | 使う道具。カンマ区切り。                                                        |
+| `image_url`            | string  | `https://...`                      | 将来の `Recipe.imageUrl`    | 将来用の画像URL。今は空欄でよい。                                               |
+| `created_at`           | string  | `2026-06-04T10:00:00+09:00`        | 将来の `Recipe.createdAt`   | 作成日時。GASで自動付与してもよい。                                             |
+| `updated_at`           | string  | `2026-06-04T10:00:00+09:00`        | 将来の `Recipe.updatedAt`   | 更新日時。GASで自動付与してもよい。                                             |
 
 ---
 
@@ -165,7 +165,8 @@ Spreadsheet由来の行データは、以下のファイルでアプリ内の `R
 
 ## 注意事項
 
-- `id` は空欄にしない。GASで自動生成する場合も、アプリへ返す時点では必ず入れる。
+- `id` はGAS側で自動生成する。形式は `yyyyMMddHHmmssSSS` を基本にする。
+- アプリへ返す時点では、`id` を必ず入れる。
 - `servings` と `cooking_time_minutes` は数値として扱う。空欄の場合はGASまたはフロント側で既定値を入れる。
 - `ingredients` の区切りには `|` を使う。材料名に `|` は含めない。
 - `image_url` は将来用。今は空欄でよい。

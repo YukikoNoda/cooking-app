@@ -4,6 +4,7 @@ const GAS_URL = import.meta.env.VITE_GAS_URL;
 const TOKEN = import.meta.env.VITE_GAS_TOKEN;
 const CACHE_TTL_MS = 1000 * 60 * 30;
 const CACHE_PREFIX = 'cache_';
+const GAS_CONFIG_ERROR = 'GAS_URLまたはGAS_TOKENが設定されていません';
 
 type GasParams = Record<string, string | number | boolean | null | undefined>;
 
@@ -19,6 +20,28 @@ export type GasRecipesResponse =
       recipes?: RecipeSheetRow[];
       success?: boolean;
     };
+
+export type ApiWriteResult = {
+  success?: boolean;
+  error?: string;
+  [key: string]: unknown;
+};
+
+type WriteBody = Record<string, unknown>;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function toApiWriteResult(value: unknown): ApiWriteResult {
+  if (!isRecord(value)) return { success: false, error: String(value) };
+
+  return {
+    ...value,
+    success: typeof value.success === 'boolean' ? value.success : undefined,
+    error: typeof value.error === 'string' ? value.error : undefined,
+  };
+}
 
 // URLSearchParamsに渡す前に、null/undefinedだけ取り除く。
 function toQueryParams(params: GasParams = {}) {
@@ -38,6 +61,15 @@ function buildGasUrl(action: string, params: GasParams = {}) {
   });
 
   return `${GAS_URL}?${query}`;
+}
+
+// GASがエラーページなどJSON以外を返した場合も、呼び出し側で扱える形に寄せる。
+function parseJsonText(text: string): ApiWriteResult {
+  try {
+    return toApiWriteResult(JSON.parse(text));
+  } catch {
+    return { success: false, error: text };
+  }
 }
 
 // localStorage上のキャッシュキーはprefixを付け、通常の保存値と区別する。
@@ -101,6 +133,49 @@ function gasGetCached<T>(action: string, params: GasParams, cacheKey: string): C
 }
 
 // ============================================
+// invalidateCache: 書き込み後にキャッシュを無効化する
+//
+// キャッシュを全削除する
+// 書き込み操作（追加・削除・編集）後に呼び出す
+// 古いキャッシュが表示されないようにするため
+// ============================================
+function invalidateCache() {
+  Object.keys(localStorage)
+    .filter((k) => k.startsWith(CACHE_PREFIX))
+    .forEach((k) => localStorage.removeItem(k));
+}
+
+// ============================================
+// gasWrite: 書き込み系のGETリクエスト
+//
+// addTransaction・deleteTransaction・updateTransaction・addRecurring
+// などの書き込み操作に使用する
+//
+// dataオブジェクトをJSON文字列に変換して
+// URLパラメータのdataに乗せて送る:
+//   ?action=addTransaction&data={"date":"2026-05-27",...}&token=xxx
+// ============================================
+async function gasWrite(action: string, data: WriteBody = {}): Promise<ApiWriteResult> {
+  if (!GAS_URL || !TOKEN) return { success: false, error: GAS_CONFIG_ERROR };
+
+  const res = await fetch(buildGasUrl(action, { data: JSON.stringify(data) }));
+  const text = await res.text();
+  return parseJsonText(text);
+}
+
+// ============================================
+// gasWriteDirect: GASへ直接書き込む。
+//
+// 書き込み後は、関連する月と年間集計のキャッシュを削除する。
+// GAS側は書き込み後にmonthly_summaryを更新するため、古いcacheを残すと画面がずれる。
+// ============================================
+async function gasWriteDirect(action: string, body: WriteBody = {}) {
+  const result = await gasWrite(action, body);
+  invalidateCache();
+  return result;
+}
+
+// ============================================
 // api: 外部から使うAPIのインターフェース
 //
 // 各コンポーネントはこのapiオブジェクトを通じてGASと通信する。
@@ -108,4 +183,6 @@ function gasGetCached<T>(action: string, params: GasParams, cacheKey: string): C
 // ============================================
 export const api = {
   getRecipes: () => gasGetCached<GasRecipesResponse>('getRecipes', {}, 'recipes'),
+
+  addRecipe: (data: RecipeSheetRow) => gasWriteDirect('addRecipe', data),
 };

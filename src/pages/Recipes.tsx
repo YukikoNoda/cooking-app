@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { api } from '../api/gas';
 import BottomSheet from '../components/BottomSheet';
 import type { BurdenTag, FridgeItem, Recipe } from '../types/domain';
 import type { RecipesPageProps } from '../types/pageProps';
+import type { RecipeSheetRow } from '../types/spreadsheet';
 import {
   addMissingIngredientsToShopping,
   findMissingIngredients,
@@ -61,6 +63,27 @@ function splitStepText(text: string) {
     .split('\n')
     .map((value) => value.replace(/^\d+\.\s*/, '').trim())
     .filter(Boolean);
+}
+
+// 現在の簡易フォームでは数量・単位を細かく聞かず、まずSpreadsheetへ保存できる行に寄せる。
+function buildRecipeSheetRow(form: RecipeForm): RecipeSheetRow {
+  const ingredientNames = splitCommaText(form.needs);
+
+  return {
+    title: form.title.trim(),
+    description: form.description.trim(),
+    servings: Number(form.servings) || 2,
+    cooking_time_minutes: Number(form.cookingTimeMinutes) || 20,
+    ingredients: ingredientNames.map((name) => `${name}|1|個`).join('\n'),
+    steps: splitStepText(form.steps)
+      .map((step, index) => `${index + 1}. ${step}`)
+      .join('\n'),
+    tags: splitCommaText(form.tags).join(', '),
+    burden_tags: splitBurdenTags(form.burdenTags).join(', '),
+    prep_notes: splitStepText(form.prepNotes).join('\n'),
+    seasoning_template: form.seasoningTemplate.trim(),
+    tools: splitCommaText(form.tools).join(', '),
+  };
 }
 
 function RecipeSupportDetails({ recipe }: { recipe: Recipe }) {
@@ -153,8 +176,8 @@ function splitBurdenTags(text: string) {
 
 function RecipesPage({
   fridgeItems,
+  reloadRecipes,
   recipes,
-  setRecipes,
   setShoppingItems,
   shoppingItems,
 }: RecipesPageProps) {
@@ -162,38 +185,35 @@ function RecipesPage({
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [form, setForm] = useState(initialRecipeForm);
   const [shoppingStatus, setShoppingStatus] = useState('');
+  const [recipeFormStatus, setRecipeFormStatus] = useState('');
+  const [isSavingRecipe, setIsSavingRecipe] = useState(false);
 
   function updateForm(value: Partial<RecipeForm>) {
     setForm((current) => ({ ...current, ...value }));
   }
 
-  function addRecipe() {
+  function openAddSheet() {
+    setRecipeFormStatus('');
+    setIsAddOpen(true);
+  }
+
+  async function addRecipe() {
     if (!form.title) return;
 
-    const ingredients = splitCommaText(form.needs).map((name) => ({
-      name,
-      quantity: 1,
-      unit: '個',
-    }));
+    setIsSavingRecipe(true);
+    setRecipeFormStatus('');
 
-    const newRecipe: Recipe = {
-      id: crypto.randomUUID(),
-      title: form.title,
-      description: form.description,
-      cookingTimeMinutes: Number(form.cookingTimeMinutes) || 20,
-      servings: Number(form.servings) || 2,
-      ingredients,
-      steps: splitStepText(form.steps),
-      tags: splitCommaText(form.tags),
-      needs: splitCommaText(form.needs),
-      burdenTags: splitBurdenTags(form.burdenTags),
-      prepNotes: splitStepText(form.prepNotes),
-      seasoningTemplate: form.seasoningTemplate,
-      tools: splitCommaText(form.tools),
-    };
+    const result = await api.addRecipe(buildRecipeSheetRow(form));
 
-    setRecipes((current) => [...current, newRecipe]);
+    if (!result.success) {
+      setRecipeFormStatus(result.error || 'レシピを保存できませんでした');
+      setIsSavingRecipe(false);
+      return;
+    }
+
+    await reloadRecipes();
     setForm(initialRecipeForm);
+    setIsSavingRecipe(false);
     setIsAddOpen(false);
   }
 
@@ -228,7 +248,7 @@ function RecipesPage({
       </header>
 
       <section className="section">
-        <button className="btnPrimary" type="button" onClick={() => setIsAddOpen(true)}>
+        <button className="btnPrimary" type="button" onClick={openAddSheet}>
           + レシピを登録
         </button>
       </section>
@@ -407,9 +427,15 @@ function RecipesPage({
                 onChange={(event) => updateForm({ steps: event.target.value })}
               />
             </label>
-            <button className="btnPrimary" type="button" onClick={addRecipe}>
-              登録する
+            <button
+              className="btnPrimary"
+              type="button"
+              disabled={isSavingRecipe}
+              onClick={addRecipe}
+            >
+              {isSavingRecipe ? '保存中...' : '登録する'}
             </button>
+            {recipeFormStatus && <p className="copyStatus">{recipeFormStatus}</p>}
           </div>
         </BottomSheet>
       )}
