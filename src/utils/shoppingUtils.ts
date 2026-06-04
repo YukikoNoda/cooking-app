@@ -1,4 +1,4 @@
-import type { FridgeItem, Recipe, ShoppingItem } from '../types/domain';
+import type { FridgeItem, Recipe, RecipeIngredient, ShoppingItem } from '../types/domain';
 
 // 比較用に食材名の空白をならす。
 function normalizeName(name: string) {
@@ -31,6 +31,38 @@ export function formatIngredientText({
 }) {
   if (quantity === undefined || unit === undefined) return name;
   return `${name} ${formatQuantity(quantity)}${unit}`;
+}
+
+// 買い出しリストに同名の食材があるかを返す。
+export function hasShoppingItem(shoppingItems: ShoppingItem[], name: string) {
+  return shoppingItems.some((item) => normalizeName(item.name) === normalizeName(name));
+}
+
+// 足りない食材を1件だけ買い出しリストへ追加する。
+export function addIngredientToShopping(
+  shoppingItems: ShoppingItem[],
+  ingredient: RecipeIngredient
+) {
+  if (hasShoppingItem(shoppingItems, ingredient.name)) {
+    return {
+      added: false,
+      nextShoppingItems: shoppingItems,
+    };
+  }
+
+  return {
+    added: true,
+    nextShoppingItems: [
+      ...shoppingItems,
+      {
+        id: crypto.randomUUID(),
+        name: ingredient.name,
+        quantity: ingredient.quantity,
+        unit: ingredient.unit,
+        checked: false,
+      },
+    ],
+  };
 }
 
 // 不足食材を買い出しリストへ追加する。既に同名項目があれば重複させない。

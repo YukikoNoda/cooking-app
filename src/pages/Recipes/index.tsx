@@ -10,13 +10,9 @@ import {
   RECIPE_TAG_GROUPS,
   TOOL_OPTIONS,
 } from '../../constants/recipeOptions';
-import type { BurdenTag, Recipe } from '../../types/domain';
+import type { BurdenTag, Recipe, RecipeIngredient } from '../../types/domain';
 import type { RecipesPageProps } from '../../types/pageProps';
-import {
-  addMissingIngredientsToShopping,
-  findMissingIngredients,
-  formatIngredientText,
-} from '../../utils/shoppingUtils';
+import { addIngredientToShopping, findMissingIngredients } from '../../utils/shoppingUtils';
 import {
   filterPrefixSuggestions,
   uniqueSuggestionsByName,
@@ -331,27 +327,17 @@ function RecipesPage({
     setSelectedRecipe(recipe);
   }
 
-  // 足りない食材を買い出しリストへ追加し、追加件数をステータスに反映する。
-  function addSelectedMissingToShopping() {
-    if (!adjustedSelectedRecipe) return;
-
-    const result = addMissingIngredientsToShopping(
-      shoppingItems,
-      adjustedSelectedRecipe,
-      fridgeItems
-    );
+  // 表の行から選んだ不足食材だけを買い出しリストへ追加する。
+  function addIngredientFromRecipeToShopping(ingredient: RecipeIngredient) {
+    const result = addIngredientToShopping(shoppingItems, ingredient);
     setShoppingItems(result.nextShoppingItems);
 
-    if (result.addedCount > 0) {
-      setShoppingStatus(`不足食材を${result.addedCount}件追加しました`);
+    if (result.added) {
+      setShoppingStatus(`${ingredient.name}を買い出しリストへ追加しました`);
       return;
     }
 
-    setShoppingStatus(
-      result.missingCount > 0
-        ? '不足食材はすでに買い出しリストにあります'
-        : '冷蔵庫にある食材で作れそうです'
-    );
+    setShoppingStatus(`${ingredient.name}はすでに買い出しリストにあります`);
   }
 
   return (
@@ -445,39 +431,19 @@ function RecipesPage({
             </p>
           </div>
           <div className={styles.sheetSection}>
-            <div className={styles.sectionLabel}>材料</div>
-            <div className={styles.chipRow}>
-              {adjustedSelectedRecipe.ingredients.map((ingredient) => (
-                <span className={styles.chip} key={ingredient.name}>
-                  {formatIngredientText(ingredient)}
-                </span>
-              ))}
-            </div>
+            <RecipeFridgeCheck
+              fridgeItems={fridgeItems}
+              onAddIngredient={addIngredientFromRecipeToShopping}
+              recipe={adjustedSelectedRecipe}
+              shoppingItems={shoppingItems}
+            />
           </div>
-          {selectedRecipe.needs.length > 0 && (
+          {shoppingStatus && <p className={styles.copyStatus}>{shoppingStatus}</p>}
+          {selectedRecipe.prepNotes.length > 0 && (
             <div className={styles.sheetSection}>
-              <div className={styles.sectionLabel}>使う食材</div>
-              <div className={styles.chipRow}>
-                {selectedRecipe.needs.map((name) => (
-                  <span className={styles.chip} key={name}>
-                    {name}
-                  </span>
-                ))}
-              </div>
+              <RecipePrepNotes recipe={selectedRecipe} />
             </div>
           )}
-          <div className={styles.sheetSection}>
-            <RecipeFridgeCheck fridgeItems={fridgeItems} recipe={adjustedSelectedRecipe} />
-          </div>
-          <button
-            className={`${styles.btnPrimary} ${styles.sheetAction}`}
-            type="button"
-            onClick={addSelectedMissingToShopping}
-          >
-            足りない食材を買い出しへ追加
-          </button>
-          {shoppingStatus && <p className={styles.copyStatus}>{shoppingStatus}</p>}
-          <RecipePrepNotes recipe={selectedRecipe} />
           <div className={styles.sectionLabel}>手順</div>
           <ol className={styles.stepList}>
             {selectedRecipe.steps.map((step, index) => (
