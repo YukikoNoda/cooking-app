@@ -1,4 +1,5 @@
 import styles from '../../../App.module.css';
+import pageStyles from '../Preservation.module.css';
 import BottomSheet from '../../../components/BottomSheet';
 import type { PreservationMethod } from '../../../types/domain';
 import type { StorageLocation } from '../../../types/domain';
@@ -8,9 +9,11 @@ import type { StockForm } from '../types';
 type Props = {
   editingStockId: string | null;
   stockForm: StockForm;
+  lockedToMethod: PreservationMethod | null;
   preservationMethods: PreservationMethod[];
   onMethodSelect: (methodId: string) => void;
   onStockFormChange: (value: Partial<StockForm>) => void;
+  onStoredAtChange: (storedAt: string) => void;
   onSave: () => void;
   onClose: () => void;
 };
@@ -19,9 +22,11 @@ type Props = {
 function StockSheet({
   editingStockId,
   stockForm,
+  lockedToMethod,
   preservationMethods,
   onMethodSelect,
   onStockFormChange,
+  onStoredAtChange,
   onSave,
   onClose,
 }: Props) {
@@ -32,53 +37,64 @@ function StockSheet({
       onClose={onClose}
     >
       <div className={styles.formStack}>
-        <label className={styles.fieldStack}>
-          <span className={styles.inputLabel}>保存方法</span>
-          <select
-            className={styles.input}
-            value={stockForm.methodId}
-            onChange={(event) => onMethodSelect(event.target.value)}
-          >
-            <option value="">保存方法を選ばない</option>
-            {preservationMethods.map((method) => (
-              <option key={method.id} value={method.id}>
-                {method.ingredientName} / {method.methodName}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.fieldStack}>
-          <span className={styles.inputLabel}>食材名</span>
-          <input
-            className={styles.input}
-            placeholder="例：鶏むね肉"
-            value={stockForm.ingredientName}
-            onChange={(event) => onStockFormChange({ ingredientName: event.target.value })}
-          />
-        </label>
-        <label className={styles.fieldStack}>
-          <span className={styles.inputLabel}>状態・切り方</span>
-          <input
-            className={styles.input}
-            placeholder="例：そぎ切り冷凍"
-            value={stockForm.label}
-            onChange={(event) => onStockFormChange({ label: event.target.value })}
-          />
-        </label>
-        <label className={styles.fieldStack}>
-          <span className={styles.inputLabel}>保存場所</span>
-          <select
-            className={styles.input}
-            value={stockForm.location}
-            onChange={(event) =>
-              onStockFormChange({ location: event.target.value as StorageLocation })
-            }
-          >
-            {locations.map((location) => (
-              <option key={location}>{location}</option>
-            ))}
-          </select>
-        </label>
+        {lockedToMethod ? (
+          <div className={pageStyles.stockLockedInfo}>
+            <span className={pageStyles.stockLockedName}>{lockedToMethod.ingredientName}</span>
+            <span className={pageStyles.stockLockedMeta}>
+              {lockedToMethod.methodName} ・ {lockedToMethod.location}
+            </span>
+          </div>
+        ) : (
+          <>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>保存方法</span>
+              <select
+                className={styles.input}
+                value={stockForm.methodId}
+                onChange={(event) => onMethodSelect(event.target.value)}
+              >
+                <option value="">保存方法を選ばない</option>
+                {preservationMethods.map((method) => (
+                  <option key={method.id} value={method.id}>
+                    {method.ingredientName} / {method.methodName}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>食材名</span>
+              <input
+                className={styles.input}
+                placeholder="例：鶏むね肉"
+                value={stockForm.ingredientName}
+                onChange={(event) => onStockFormChange({ ingredientName: event.target.value })}
+              />
+            </label>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>状態・切り方</span>
+              <input
+                className={styles.input}
+                placeholder="例：そぎ切り冷凍"
+                value={stockForm.label}
+                onChange={(event) => onStockFormChange({ label: event.target.value })}
+              />
+            </label>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>保存場所</span>
+              <select
+                className={styles.input}
+                value={stockForm.location}
+                onChange={(event) =>
+                  onStockFormChange({ location: event.target.value as StorageLocation })
+                }
+              >
+                {locations.map((location) => (
+                  <option key={location}>{location}</option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
         <div className={styles.formRow}>
           <label className={styles.fieldStack}>
             <span className={styles.inputLabel}>量</span>
@@ -109,11 +125,13 @@ function StockSheet({
             className={styles.input}
             type="date"
             value={stockForm.storedAt}
-            onChange={(event) => onStockFormChange({ storedAt: event.target.value })}
+            onChange={(event) => onStoredAtChange(event.target.value)}
           />
         </label>
         <label className={styles.fieldStack}>
-          <span className={styles.inputLabel}>期限</span>
+          <span className={styles.inputLabel}>
+            期限{lockedToMethod?.shelfLifeDays ? `（目安 ${lockedToMethod.shelfLifeDays}日）` : ''}
+          </span>
           <input
             className={styles.input}
             type="date"

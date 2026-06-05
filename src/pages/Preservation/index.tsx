@@ -151,9 +151,11 @@ function PreservationPage({
         <StockSheet
           editingStockId={stockForm.editingStockId}
           stockForm={stockForm.stockForm}
+          lockedToMethod={stockForm.lockedToMethod}
           preservationMethods={preservationMethods}
           onMethodSelect={stockForm.handleMethodSelect}
           onStockFormChange={stockForm.updateStockForm}
+          onStoredAtChange={stockForm.handleStoredAtChange}
           onSave={stockForm.saveStock}
           onClose={stockForm.close}
         />

@@ -273,6 +273,27 @@
   text-decoration: underline;
 }
 
+/* 保存方法から追加するとき、食材名・方法・場所を固定情報として見せる。 */
+.stockLockedInfo {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.stockLockedName {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.stockLockedMeta {
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
 /* タイトルと操作を左右に分け、長い食材名でもボタンを押しやすくする。 */
 .cardHeader {
   display: flex;

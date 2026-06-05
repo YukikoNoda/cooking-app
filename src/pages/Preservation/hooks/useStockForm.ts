@@ -13,6 +13,7 @@ export function useStockForm(
   const [isOpen, setIsOpen] = useState(false);
   const [editingStockId, setEditingStockId] = useState<string | null>(null);
   const [stockForm, setStockForm] = useState<StockForm>(initialStockForm);
+  const [lockedToMethod, setLockedToMethod] = useState<PreservationMethod | null>(null);
 
   // ストックフォームの一部だけを更新する。
   function updateStockForm(value: Partial<StockForm>) {
@@ -60,9 +61,22 @@ export function useStockForm(
     setStockItems((current) => current.filter((item) => item.id !== id));
   }
 
+  // 保存日変更時に、保存方法の賞味期限日数があれば自動で期限を計算する。
+  function handleStoredAtChange(storedAt: string) {
+    if (lockedToMethod?.shelfLifeDays && storedAt) {
+      const date = new Date(storedAt);
+      date.setDate(date.getDate() + lockedToMethod.shelfLifeDays);
+      const expiresAt = date.toISOString().slice(0, 10);
+      setStockForm((current) => ({ ...current, storedAt, expiresAt }));
+    } else {
+      setStockForm((current) => ({ ...current, storedAt }));
+    }
+  }
+
   // 保存方法を選ばずにストック追加シートを開く。
   function openStockSheet() {
     setEditingStockId(null);
+    setLockedToMethod(null);
     setStockForm(initialStockForm);
     setIsOpen(true);
   }
@@ -70,6 +84,7 @@ export function useStockForm(
   // 選んだ保存方法を元にストック追加シートを開く。
   function openStockSheetFromMethod(method: PreservationMethod) {
     setEditingStockId(null);
+    setLockedToMethod(method);
     setStockForm(stockFormFromMethod(method));
     setIsOpen(true);
   }
@@ -77,6 +92,7 @@ export function useStockForm(
   // 既存ストックの日付・量・メモを変えるための編集シートを開く。
   function openStockEditSheet(item: StockItem) {
     setEditingStockId(item.id);
+    setLockedToMethod(null);
     setStockForm(stockFormFromItem(item));
     setIsOpen(true);
   }
@@ -86,8 +102,10 @@ export function useStockForm(
     close: () => setIsOpen(false),
     editingStockId,
     stockForm,
+    lockedToMethod,
     updateStockForm,
     handleMethodSelect,
+    handleStoredAtChange,
     saveStock,
     removeStock,
     openStockSheet,
