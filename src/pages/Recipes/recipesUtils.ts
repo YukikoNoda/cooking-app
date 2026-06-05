@@ -50,10 +50,7 @@ export function formatServingNumber(value: number) {
 }
 
 // 選んだ倍率に合わせて材料量だけを調整したレシピを作る。
-export function scaleRecipeIngredients(
-  recipe: Recipe,
-  multiplier: RecipeServingMultiplier
-): Recipe {
+export function scaleRecipeIngredients(recipe: Recipe, multiplier: number): Recipe {
   const ingredients: RecipeIngredient[] = recipe.ingredients.map((ingredient) => ({
     ...ingredient,
     quantity: ingredient.quantity * multiplier,
@@ -62,6 +59,7 @@ export function scaleRecipeIngredients(
   return {
     ...recipe,
     ingredients,
+    servings: recipe.servings * multiplier,
   };
 }
 
