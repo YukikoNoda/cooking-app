@@ -43,6 +43,62 @@
 }
 
 /* ============================================
+  フィルターアコーディオン
+ ============================================ */
+
+/* フィルターグループを縦に並べ、カードとして囲む。 */
+.filterAccordion {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* 各フィルターグループ。最初以外は上に区切り線を引く。 */
+.filterGroup {
+  border-top: 1px solid var(--border);
+}
+
+.filterGroup:first-child {
+  border-top: none;
+}
+
+/* グループのトグルボタン。ラベルとシェブロンを左右に並べる。 */
+.filterGroupToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 14px;
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-subtle);
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+
+/* グループ展開時のコンテンツ領域。 */
+.filterGroupBody {
+  padding: 0 14px 12px;
+}
+
+/* 開閉シェブロン。 */
+.filterChevron {
+  flex-shrink: 0;
+  color: var(--text-light);
+  transition: transform 0.15s ease;
+}
+
+/* 展開時は上向きに回転する。 */
+.filterChevronOpen {
+  transform: rotate(180deg);
+}
+
+/* ============================================
   タググループ
  ============================================ */
 

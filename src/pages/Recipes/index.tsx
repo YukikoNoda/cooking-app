@@ -1,6 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
-import { IconClock, IconGripVertical, IconPencil, IconUser } from '@tabler/icons-react';
+import {
+  IconChevronDown,
+  IconClock,
+  IconGripVertical,
+  IconPencil,
+  IconUser,
+} from '@tabler/icons-react';
 import { api } from '../../api/gas';
 import styles from '../../App.module.css';
 import BottomSheet from '../../components/BottomSheet';
@@ -79,6 +85,16 @@ function RecipesPage({
   const [isSavingRecipe, setIsSavingRecipe] = useState(false);
   const [activeIngredientSuggestion, setActiveIngredientSuggestion] =
     useState<ActiveIngredientSuggestion | null>(null);
+  const [selectedFilterTags, setSelectedFilterTags] = useState<string[]>([]);
+  const [filterSectionOpen, setFilterSectionOpen] = useState({
+    tags: false,
+    time: false,
+    ingredient: false,
+    tools: false,
+  });
+  const [filterMaxTime, setFilterMaxTime] = useState<number | null>(null);
+  const [filterIngredient, setFilterIngredient] = useState('');
+  const [selectedFilterTools, setSelectedFilterTools] = useState<string[]>([]);
   const [draggingIngredientId, setDraggingIngredientId] = useState<string | null>(null);
   const [dragOverIngredientId, setDragOverIngredientId] = useState<string | null>(null);
   const ingredientDragRef = useRef<IngredientDragState | null>(null);
@@ -105,6 +121,38 @@ function RecipesPage({
 
     return uniqueSuggestionsByName([...fridgeSuggestions, ...recipeSuggestions]);
   }, [fridgeItems, recipes]);
+
+  // ============================================
+  // filteredRecipes: 4つのフィルター条件をANDで適用する
+  //
+  // タグ・道具はOR条件（どれかに一致）、時間・材料はAND条件（全て満たす）。
+  // ============================================
+  const filteredRecipes = useMemo(() => {
+    return recipes.filter((recipe) => {
+      if (
+        selectedFilterTags.length > 0 &&
+        !selectedFilterTags.some((tag) => [...recipe.tags, ...recipe.burdenTags].includes(tag))
+      ) {
+        return false;
+      }
+      if (filterMaxTime !== null && recipe.cookingTimeMinutes > filterMaxTime) {
+        return false;
+      }
+      if (
+        filterIngredient.trim() &&
+        !recipe.ingredients.some((i) => i.name.includes(filterIngredient.trim()))
+      ) {
+        return false;
+      }
+      if (
+        selectedFilterTools.length > 0 &&
+        !selectedFilterTools.some((tool) => recipe.tools.includes(tool))
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [recipes, selectedFilterTags, filterMaxTime, filterIngredient, selectedFilterTools]);
 
   // フォームの特定フィールドだけを差分更新する。
   function updateForm(value: Partial<RecipeForm>) {
@@ -337,6 +385,25 @@ function RecipesPage({
     setIsFormOpen(false);
   }
 
+  // フィルタータグの選択・解除を切り替える。
+  function toggleFilterTag(tag: string) {
+    setSelectedFilterTags((current) =>
+      current.includes(tag) ? current.filter((t) => t !== tag) : [...current, tag]
+    );
+  }
+
+  // フィルター道具の選択・解除を切り替える。
+  function toggleFilterTool(tool: string) {
+    setSelectedFilterTools((current) =>
+      current.includes(tool) ? current.filter((t) => t !== tool) : [...current, tool]
+    );
+  }
+
+  // フィルターセクションの開閉を切り替える。
+  function toggleFilterSection(section: keyof typeof filterSectionOpen) {
+    setFilterSectionOpen((current) => ({ ...current, [section]: !current[section] }));
+  }
+
   // レシピ詳細シートを開く前に前回の買い出しステータスをリセットする。
   function openRecipe(recipe: Recipe) {
     setShoppingStatus('');
@@ -370,7 +437,155 @@ function RecipesPage({
       </section>
 
       <section className={styles.section}>
-        {recipes.map((recipe) => {
+        <div className={recipeStyles.filterAccordion}>
+          {/* タグ */}
+          <div className={recipeStyles.filterGroup}>
+            <button
+              className={recipeStyles.filterGroupToggle}
+              type="button"
+              onClick={() => toggleFilterSection('tags')}
+            >
+              <span>タグ</span>
+              <IconChevronDown
+                size={16}
+                className={`${recipeStyles.filterChevron} ${filterSectionOpen.tags ? recipeStyles.filterChevronOpen : ''}`}
+              />
+            </button>
+            {filterSectionOpen.tags && (
+              <div className={recipeStyles.filterGroupBody}>
+                <div className={recipeStyles.tagGroupList}>
+                  {RECIPE_TAG_GROUPS.map((group) => (
+                    <div className={recipeStyles.tagGroup} key={group.label}>
+                      <span className={recipeStyles.tagGroupLabel}>{group.label}</span>
+                      <div className={styles.pillSelect}>
+                        {group.options.map((tag) => (
+                          <button
+                            key={tag}
+                            className={`${styles.pill} ${selectedFilterTags.includes(tag) ? styles.selected : ''}`}
+                            type="button"
+                            aria-pressed={selectedFilterTags.includes(tag)}
+                            onClick={() => toggleFilterTag(tag)}
+                          >
+                            {tag}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  <div className={recipeStyles.tagGroup}>
+                    <span className={recipeStyles.tagGroupLabel}>負担タグ</span>
+                    <div className={styles.pillSelect}>
+                      {BURDEN_TAG_OPTIONS.map((tag) => (
+                        <button
+                          key={tag}
+                          className={`${styles.pill} ${selectedFilterTags.includes(tag) ? styles.selected : ''}`}
+                          type="button"
+                          aria-pressed={selectedFilterTags.includes(tag)}
+                          onClick={() => toggleFilterTag(tag)}
+                        >
+                          {tag}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 調理時間 */}
+          <div className={recipeStyles.filterGroup}>
+            <button
+              className={recipeStyles.filterGroupToggle}
+              type="button"
+              onClick={() => toggleFilterSection('time')}
+            >
+              <span>調理時間</span>
+              <IconChevronDown
+                size={16}
+                className={`${recipeStyles.filterChevron} ${filterSectionOpen.time ? recipeStyles.filterChevronOpen : ''}`}
+              />
+            </button>
+            {filterSectionOpen.time && (
+              <div className={recipeStyles.filterGroupBody}>
+                <div className={styles.pillSelect}>
+                  {[15, 30, 45, 60].map((time) => (
+                    <button
+                      key={time}
+                      className={`${styles.pill} ${filterMaxTime === time ? styles.selected : ''}`}
+                      type="button"
+                      aria-pressed={filterMaxTime === time}
+                      onClick={() => setFilterMaxTime(filterMaxTime === time ? null : time)}
+                    >
+                      {time}分以内
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 材料 */}
+          <div className={recipeStyles.filterGroup}>
+            <button
+              className={recipeStyles.filterGroupToggle}
+              type="button"
+              onClick={() => toggleFilterSection('ingredient')}
+            >
+              <span>材料</span>
+              <IconChevronDown
+                size={16}
+                className={`${recipeStyles.filterChevron} ${filterSectionOpen.ingredient ? recipeStyles.filterChevronOpen : ''}`}
+              />
+            </button>
+            {filterSectionOpen.ingredient && (
+              <div className={recipeStyles.filterGroupBody}>
+                <input
+                  className={styles.input}
+                  placeholder="食材名で絞り込む"
+                  value={filterIngredient}
+                  onChange={(event) => setFilterIngredient(event.target.value)}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* 道具 */}
+          <div className={recipeStyles.filterGroup}>
+            <button
+              className={recipeStyles.filterGroupToggle}
+              type="button"
+              onClick={() => toggleFilterSection('tools')}
+            >
+              <span>道具</span>
+              <IconChevronDown
+                size={16}
+                className={`${recipeStyles.filterChevron} ${filterSectionOpen.tools ? recipeStyles.filterChevronOpen : ''}`}
+              />
+            </button>
+            {filterSectionOpen.tools && (
+              <div className={recipeStyles.filterGroupBody}>
+                <div className={styles.pillSelect}>
+                  {TOOL_OPTIONS.map((tool) => (
+                    <button
+                      key={tool}
+                      className={`${styles.pill} ${selectedFilterTools.includes(tool) ? styles.selected : ''}`}
+                      type="button"
+                      aria-pressed={selectedFilterTools.includes(tool)}
+                      onClick={() => toggleFilterTool(tool)}
+                    >
+                      {tool}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        {filteredRecipes.map((recipe) => {
           const missingCount = findMissingIngredients(recipe, fridgeItems).length;
 
           return (
@@ -404,6 +619,9 @@ function RecipesPage({
             </button>
           );
         })}
+        {filteredRecipes.length === 0 && selectedFilterTags.length > 0 && (
+          <p className={styles.cardMeta}>該当するレシピがありません</p>
+        )}
       </section>
 
       {selectedRecipe && adjustedSelectedRecipe && (
