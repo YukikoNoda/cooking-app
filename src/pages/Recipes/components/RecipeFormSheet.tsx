@@ -334,7 +334,10 @@ export default function RecipeFormSheet({ controller, ingredientSuggestions, onC
             className={recipeStyles.deleteRecipeButton}
             type="button"
             disabled={isSavingRecipe || isDeletingRecipe}
-            onClick={deleteRecipe}
+            onClick={() => {
+              if (window.confirm(`${editingRecipe?.title || 'このレシピ'}を削除しますか？`))
+                deleteRecipe();
+            }}
           >
             {isDeletingRecipe ? '削除中...' : 'このレシピを削除'}
           </button>

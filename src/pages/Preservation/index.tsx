@@ -131,15 +131,19 @@ function PreservationPage({
           groupIngredientName={methodGroupForm.groupIngredientName}
           methodEntries={methodGroupForm.methodEntries}
           expandedMethodEntryIds={methodGroupForm.expandedMethodEntryIds}
+          draggingEntryId={methodGroupForm.draggingEntryId}
+          dragOverEntryId={methodGroupForm.dragOverEntryId}
           onIngredientNameChange={methodGroupForm.setGroupIngredientName}
           onToggleEntry={methodGroupForm.toggleMethodEntry}
-          onMoveEntry={methodGroupForm.moveMethodEntry}
           onRemoveEntry={methodGroupForm.removeMethodEntry}
           onUpdateEntry={methodGroupForm.updateMethodEntry}
           onAddEntry={methodGroupForm.addMethodEntry}
           onSave={methodGroupForm.saveMethodGroup}
           onDelete={methodGroupForm.deleteEditingMethodGroup}
           onClose={methodGroupForm.close}
+          onEntryPointerDown={methodGroupForm.handleEntryPointerDown}
+          onEntryPointerMove={methodGroupForm.handleEntryPointerMove}
+          onEntryPointerEnd={methodGroupForm.handleEntryPointerEnd}
         />
       )}
 

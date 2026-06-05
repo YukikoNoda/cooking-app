@@ -158,6 +158,7 @@
 .methodEditorBlock {
   display: grid;
   gap: 0;
+  overflow: hidden;
   background: var(--surface-muted);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -167,7 +168,6 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  justify-content: space-between;
   padding: 10px 10px 10px 12px;
 }
 
@@ -212,34 +212,45 @@
   transform: rotate(180deg);
 }
 
-.methodEditorActions {
+/* タッチ操作でスクロールとドラッグが競合しないよう、ドラッグ対象の要素はスクロールを無効化する。
+   負のmarginでheaderのpaddingを打ち消し、ブロック左端まで伸ばす。 */
+.methodEntryDragHandle {
   display: flex;
   flex-shrink: 0;
-  gap: 4px;
   align-items: center;
-}
-
-.methodEntryMoveButton {
-  display: flex;
-  align-items: center;
+  align-self: stretch;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  padding: 0;
+  margin: -10px 4px -10px -12px;
   color: var(--text-light);
-  cursor: pointer;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  background: transparent;
+  border: none;
 }
 
-.methodEntryMoveButton:disabled {
-  cursor: default;
-  opacity: 0.35;
+.methodEntryDragHandle:active {
+  cursor: grabbing;
 }
 
-.methodEntryMoveButton:hover:not(:disabled) {
-  color: var(--accent);
-  border-color: rgb(var(--accent-rgb) / 24%);
+/* ドラッグ元の行は半透明の破線で「元の位置」を示す。 */
+.methodEditorBlock.dragging {
+  border-style: dashed;
+  opacity: 0.25;
+}
+
+/* ドラッグ元の行でもハンドルを grabbing カーソルに保つ。 */
+.methodEditorBlock.dragging .methodEntryDragHandle {
+  cursor: grabbing;
+}
+
+/* ドロップ先の行はアクセントカラーで受け入れ可能を示す。 */
+.methodEditorBlock.dragOver {
+  background: rgb(var(--accent-rgb) / 5%);
+  border-color: var(--accent);
+  border-width: 1.5px;
 }
 
 .methodEditorBody {

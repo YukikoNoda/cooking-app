@@ -187,7 +187,13 @@ function MealPlanPage({
             ))}
           </div>
         )}
-        <button className={pageStyles.textButton} type="button" onClick={() => removePlan(plan.id)}>
+        <button
+          className={pageStyles.textButton}
+          type="button"
+          onClick={() => {
+            if (window.confirm('このメモを消しますか？')) removePlan(plan.id);
+          }}
+        >
           このメモを消す
         </button>
       </article>

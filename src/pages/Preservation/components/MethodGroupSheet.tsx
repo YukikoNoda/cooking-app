@@ -1,4 +1,5 @@
-import { IconArrowDown, IconArrowUp, IconChevronDown } from '@tabler/icons-react';
+import type { PointerEvent } from 'react';
+import { IconChevronDown, IconGripVertical } from '@tabler/icons-react';
 import styles from '../../../App.module.css';
 import pageStyles from '../Preservation.module.css';
 import BottomSheet from '../../../components/BottomSheet';
@@ -10,15 +11,19 @@ type Props = {
   groupIngredientName: string;
   methodEntries: MethodEntryForm[];
   expandedMethodEntryIds: string[];
+  draggingEntryId: string | null;
+  dragOverEntryId: string | null;
   onIngredientNameChange: (name: string) => void;
   onToggleEntry: (uiId: string) => void;
-  onMoveEntry: (index: number, direction: -1 | 1) => void;
   onRemoveEntry: (index: number) => void;
   onUpdateEntry: (index: number, value: Partial<MethodEntryForm>) => void;
   onAddEntry: () => void;
   onSave: () => void;
   onDelete: () => void;
   onClose: () => void;
+  onEntryPointerDown: (event: PointerEvent<HTMLButtonElement>, entryId: string) => void;
+  onEntryPointerMove: (event: PointerEvent<HTMLButtonElement>) => void;
+  onEntryPointerEnd: (event: PointerEvent<HTMLButtonElement>) => void;
 };
 
 // 保存方法グループの追加・編集シートを表示する。
@@ -27,15 +32,19 @@ function MethodGroupSheet({
   groupIngredientName,
   methodEntries,
   expandedMethodEntryIds,
+  draggingEntryId,
+  dragOverEntryId,
   onIngredientNameChange,
   onToggleEntry,
-  onMoveEntry,
   onRemoveEntry,
   onUpdateEntry,
   onAddEntry,
   onSave,
   onDelete,
   onClose,
+  onEntryPointerDown,
+  onEntryPointerMove,
+  onEntryPointerEnd,
 }: Props) {
   return (
     <BottomSheet
@@ -57,10 +66,35 @@ function MethodGroupSheet({
           const copy = methodFormCopy[entry.kind];
           const isExpanded = expandedMethodEntryIds.includes(entry.uiId);
           const entryTitle = entry.methodName || '保存方法を入力';
+          const isDragging = draggingEntryId === entry.uiId;
+          const isDragOver = dragOverEntryId === entry.uiId;
 
           return (
-            <div className={pageStyles.methodEditorBlock} key={entry.uiId}>
+            <div
+              className={[
+                pageStyles.methodEditorBlock,
+                isDragging ? pageStyles.dragging : '',
+                isDragOver ? pageStyles.dragOver : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              key={entry.uiId}
+              data-entry-id={entry.uiId}
+            >
               <div className={pageStyles.methodEditorHeader}>
+                {methodEntries.length > 1 && (
+                  <button
+                    className={pageStyles.methodEntryDragHandle}
+                    type="button"
+                    aria-label={`${entryTitle}を並び替え`}
+                    onPointerDown={(event) => onEntryPointerDown(event, entry.uiId)}
+                    onPointerMove={onEntryPointerMove}
+                    onPointerUp={onEntryPointerEnd}
+                    onPointerCancel={onEntryPointerEnd}
+                  >
+                    <IconGripVertical size={17} stroke={2} aria-hidden="true" />
+                  </button>
+                )}
                 <button
                   className={pageStyles.methodEditorToggle}
                   type="button"
@@ -82,35 +116,17 @@ function MethodGroupSheet({
                     aria-hidden="true"
                   />
                 </button>
-                <div className={pageStyles.methodEditorActions}>
+                {methodEntries.length > 1 && (
                   <button
-                    className={pageStyles.methodEntryMoveButton}
+                    className={pageStyles.methodEntryRemoveButton}
                     type="button"
-                    aria-label={`${entryTitle}を上へ移動`}
-                    disabled={index === 0}
-                    onClick={() => onMoveEntry(index, -1)}
+                    onClick={() => {
+                      if (window.confirm(`${entryTitle}を削除しますか？`)) onRemoveEntry(index);
+                    }}
                   >
-                    <IconArrowUp size={17} stroke={2} aria-hidden="true" />
+                    削除
                   </button>
-                  <button
-                    className={pageStyles.methodEntryMoveButton}
-                    type="button"
-                    aria-label={`${entryTitle}を下へ移動`}
-                    disabled={index === methodEntries.length - 1}
-                    onClick={() => onMoveEntry(index, 1)}
-                  >
-                    <IconArrowDown size={17} stroke={2} aria-hidden="true" />
-                  </button>
-                  {methodEntries.length > 1 && (
-                    <button
-                      className={pageStyles.methodEntryRemoveButton}
-                      type="button"
-                      onClick={() => onRemoveEntry(index)}
-                    >
-                      削除
-                    </button>
-                  )}
-                </div>
+                )}
               </div>
               {isExpanded && (
                 <div className={pageStyles.methodEditorBody}>
@@ -242,7 +258,14 @@ function MethodGroupSheet({
           {editingIngredientName ? '更新する' : '追加する'}
         </button>
         {editingIngredientName && (
-          <button className={pageStyles.deleteButton} type="button" onClick={onDelete}>
+          <button
+            className={pageStyles.deleteButton}
+            type="button"
+            onClick={() => {
+              if (window.confirm(`${groupIngredientName}の保存方法をすべて削除しますか？`))
+                onDelete();
+            }}
+          >
             この食材の保存方法を削除
           </button>
         )}

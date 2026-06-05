@@ -33,7 +33,10 @@ function StockCard({ item, onEdit, onRemove }: Props) {
             className={styles.iconButton}
             type="button"
             aria-label={`${item.ingredientName} ${item.label}を削除`}
-            onClick={() => onRemove(item.id)}
+            onClick={() => {
+              if (window.confirm(`${item.ingredientName} ${item.label}を削除しますか？`))
+                onRemove(item.id);
+            }}
           >
             ×
           </button>
