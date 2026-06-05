@@ -1,257 +1,24 @@
 import { useMemo, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { IconArrowDown, IconArrowUp, IconChevronDown, IconPencil } from '@tabler/icons-react';
-import styles from '../App.module.css';
+import { IconArrowDown, IconArrowUp, IconChevronDown } from '@tabler/icons-react';
+import styles from '../../App.module.css';
 import pageStyles from './Preservation.module.css';
-import BottomSheet from '../components/BottomSheet';
-import type { PreservationMethod, StockItem, StorageLocation } from '../types/domain';
-import type { PreservationPageProps } from '../types/pageProps';
-import { daysUntilExpiry, expiryLabel } from '../utils/dateUtils';
-
-const locations: StorageLocation[] = ['冷凍', '冷蔵', '常温'];
-const units = ['個', '本', '枚', 'g', 'kg', 'ml', '袋', '丁', 'パック'];
-
-type ActiveView = 'methods' | 'stocks';
-
-type MethodKind = '冷蔵保存' | '冷凍保存' | '下味冷凍' | '常温保存';
-
-const methodKinds: MethodKind[] = ['冷蔵保存', '冷凍保存', '下味冷凍', '常温保存'];
-
-const methodFormCopy: Record<
-  MethodKind,
-  {
-    methodPlaceholder: string;
-    preparationLabel: string;
-    preparationPlaceholder: string;
-    thawingLabel: string;
-    thawingPlaceholder: string;
-  }
-> = {
-  冷蔵保存: {
-    methodPlaceholder: '例：茹でて冷蔵',
-    preparationLabel: '冷蔵前の下処理',
-    preparationPlaceholder: '例：茹でて裂く、洗って水気を切る',
-    thawingLabel: '使い方',
-    thawingPlaceholder: '例：そのまま加熱する、汁物に入れる',
-  },
-  冷凍保存: {
-    methodPlaceholder: '例：そぎ切り冷凍',
-    preparationLabel: '冷凍前の切り方・包み方',
-    preparationPlaceholder: '例：そぎ切りにして1回分ずつ平たく包む',
-    thawingLabel: '解凍方法',
-    thawingPlaceholder: '例：冷蔵庫で半日。急ぐ時は流水で解凍する',
-  },
-  下味冷凍: {
-    methodPlaceholder: '例：しょうが醤油の下味冷凍',
-    preparationLabel: '切り方・漬け方',
-    preparationPlaceholder: '例：1食分に分けて調味料を揉み込む',
-    thawingLabel: '解凍・加熱方法',
-    thawingPlaceholder: '例：冷蔵庫で半日。凍ったままなら弱火でほぐす',
-  },
-  常温保存: {
-    methodPlaceholder: '例：乾物の小分け保存',
-    preparationLabel: '保存前の下処理',
-    preparationPlaceholder: '例：密閉袋に小分けする',
-    thawingLabel: '使い方',
-    thawingPlaceholder: '例：水で戻してから加熱する',
-  },
-};
-
-type MethodForm = {
-  ingredientName: string;
-  methodName: string;
-  location: StorageLocation;
-  preparation: string;
-  seasoning: string;
-  portionQuantity: string;
-  portionUnit: string;
-  shelfLifeDays: string;
-  thawing: string;
-  suitedDishes: string;
-  memo: string;
-};
-
-type StockForm = {
-  methodId: string;
-  ingredientName: string;
-  label: string;
-  location: StorageLocation;
-  quantity: string;
-  unit: string;
-  storedAt: string;
-  expiresAt: string;
-  memo: string;
-};
-
-type MethodGroup = {
-  ingredientName: string;
-  methods: PreservationMethod[];
-};
-
-type MethodEntryForm = MethodForm & {
-  id: string;
-  kind: MethodKind;
-  uiId: string;
-};
-
-const initialMethodForm: MethodForm = {
-  ingredientName: '',
-  methodName: '',
-  location: '冷凍',
-  preparation: '',
-  seasoning: '',
-  portionQuantity: '',
-  portionUnit: 'g',
-  shelfLifeDays: '',
-  thawing: '',
-  suitedDishes: '',
-  memo: '',
-};
-
-const initialStockForm: StockForm = {
-  methodId: '',
-  ingredientName: '',
-  label: '',
-  location: '冷凍',
-  quantity: '',
-  unit: 'g',
-  storedAt: '',
-  expiresAt: '',
-  memo: '',
-};
-
-// 期限の近さをCSSクラスへ変換する。
-function expiryTone(days: number) {
-  if (days <= 1) return 'danger';
-  if (days <= 3) return 'warning';
-  return 'fresh';
-}
-
-// 新しい保存方法フォーム行を作る。uiIdは未保存行の開閉や並び替えに使う。
-function createMethodEntry(): MethodEntryForm {
-  return {
-    ...initialMethodForm,
-    id: '',
-    kind: '冷凍保存',
-    uiId: crypto.randomUUID(),
-  };
-}
-
-// 数値入力が空のときはundefinedへ寄せ、任意項目として保存する。
-function optionalNumber(value: string) {
-  const parsedValue = Number(value);
-  if (!value || Number.isNaN(parsedValue)) return undefined;
-  return parsedValue;
-}
-
-// 保存方法からストック登録フォームの初期値を作る。
-function stockFormFromMethod(method: PreservationMethod): StockForm {
-  return {
-    methodId: method.id,
-    ingredientName: method.ingredientName,
-    label: method.methodName,
-    location: method.location,
-    quantity: method.portionQuantity ? String(method.portionQuantity) : '',
-    unit: method.portionUnit || 'g',
-    storedAt: '',
-    expiresAt: '',
-    memo: '',
-  };
-}
-
-// 既存ストックを編集フォームへ変換する。
-function stockFormFromItem(item: StockItem): StockForm {
-  return {
-    methodId: item.methodId || '',
-    ingredientName: item.ingredientName,
-    label: item.label,
-    location: item.location,
-    quantity: String(item.quantity),
-    unit: item.unit,
-    storedAt: item.storedAt,
-    expiresAt: item.expiresAt || '',
-    memo: item.memo,
-  };
-}
-
-// 既存の保存方法を編集フォームへ変換する。
-function methodFormFromMethod(method: PreservationMethod): MethodForm {
-  return {
-    ingredientName: method.ingredientName,
-    methodName: method.methodName,
-    location: method.location,
-    preparation: method.preparation,
-    seasoning: method.seasoning,
-    portionQuantity: method.portionQuantity ? String(method.portionQuantity) : '',
-    portionUnit: method.portionUnit || 'g',
-    shelfLifeDays: method.shelfLifeDays ? String(method.shelfLifeDays) : '',
-    thawing: method.thawing,
-    suitedDishes: method.suitedDishes,
-    memo: method.memo,
-  };
-}
-
-// 保存方法を複数編集用のフォーム行へ変換する。
-function methodEntryFromMethod(method: PreservationMethod): MethodEntryForm {
-  return {
-    ...methodFormFromMethod(method),
-    id: method.id,
-    kind: methodKindFromMethod(method),
-    uiId: method.id,
-  };
-}
-
-// フォーム行から保存方法データを作る。
-function methodFromEntry(entry: MethodEntryForm, ingredientName: string): PreservationMethod {
-  return {
-    id: entry.id || crypto.randomUUID(),
-    ingredientName,
-    methodName: entry.methodName,
-    location: locationFromMethodKind(entry.kind),
-    preparation: entry.preparation,
-    seasoning: entry.kind === '下味冷凍' ? entry.seasoning : 'なし',
-    portionQuantity: optionalNumber(entry.portionQuantity),
-    portionUnit: entry.portionUnit,
-    shelfLifeDays: optionalNumber(entry.shelfLifeDays),
-    thawing: entry.thawing,
-    suitedDishes: entry.suitedDishes,
-    memo: entry.memo,
-  };
-}
-
-// 保存方法の内容から、フォームで選ぶ保存タイプを推定する。
-function methodKindFromMethod(method: PreservationMethod): MethodKind {
-  if (method.location === '冷蔵') return '冷蔵保存';
-  if (method.location === '常温') return '常温保存';
-  if (method.seasoning && method.seasoning !== 'なし') return '下味冷凍';
-  return '冷凍保存';
-}
-
-// 保存タイプを保存場所へ変換する。
-function locationFromMethodKind(kind: MethodKind): StorageLocation {
-  if (kind === '冷蔵保存') return '冷蔵';
-  if (kind === '常温保存') return '常温';
-  return '冷凍';
-}
-
-// 保存方法を食材名ごとにまとめる。
-function groupMethodsByIngredient(methods: PreservationMethod[]) {
-  const groups = new Map<string, PreservationMethod[]>();
-
-  methods.forEach((method) => {
-    const currentMethods = groups.get(method.ingredientName) || [];
-    groups.set(method.ingredientName, [...currentMethods, method]);
-  });
-
-  return [...groups.entries()]
-    .map(
-      ([ingredientName, groupedMethods]): MethodGroup => ({
-        ingredientName,
-        methods: groupedMethods,
-      })
-    )
-    .sort((a, b) => a.ingredientName.localeCompare(b.ingredientName));
-}
+import BottomSheet from '../../components/BottomSheet';
+import type { PreservationMethod, StockItem } from '../../types/domain';
+import type { PreservationPageProps } from '../../types/pageProps';
+import MethodGroupCard from './components/MethodGroupCard';
+import StockCard from './components/StockCard';
+import {
+  createMethodEntry,
+  groupMethodsByIngredient,
+  locationFromMethodKind,
+  methodEntryFromMethod,
+  methodFromEntry,
+  stockFormFromItem,
+  stockFormFromMethod,
+} from './preservationUtils';
+import { initialStockForm, locations, methodFormCopy, methodKinds, units } from './types';
+import type { ActiveView, MethodEntryForm, MethodGroup, MethodKind, StockForm } from './types';
 
 // ============================================
 // PreservationPage: 保存方法テンプレートと実ストックを管理する
@@ -508,92 +275,6 @@ function PreservationPage({
     setIsStockOpen(true);
   }
 
-  // 食材ごとの保存方法カードを表示する。
-  function renderMethodGroup(group: MethodGroup) {
-    return (
-      <article
-        className={`${styles.card} ${styles.compactCard} ${pageStyles.methodCard}`}
-        key={group.ingredientName}
-      >
-        <div className={pageStyles.cardHeader}>
-          <div>
-            <div className={styles.cardTitle}>{group.ingredientName}</div>
-            <div className={styles.cardMeta}>保存方法 {group.methods.length}件</div>
-          </div>
-          <button
-            className={pageStyles.methodEditButton}
-            type="button"
-            aria-label={`${group.ingredientName}の保存方法を編集`}
-            onClick={(event) => openMethodGroupEditSheet(event, group)}
-          >
-            <IconPencil size={22} stroke={1.7} aria-hidden="true" />
-          </button>
-        </div>
-        <div className={pageStyles.methodSummaryList}>
-          {group.methods.map((method) => (
-            <div className={pageStyles.methodSummaryRow} key={method.id}>
-              <div>
-                <span className={pageStyles.methodSummaryKind}>{methodKindFromMethod(method)}</span>
-                <span className={pageStyles.methodSummaryName}>{method.methodName}</span>
-              </div>
-              <button
-                className={pageStyles.methodStockButton}
-                type="button"
-                onClick={() => openStockSheetFromMethod(method)}
-              >
-                ストック追加
-              </button>
-            </div>
-          ))}
-        </div>
-      </article>
-    );
-  }
-
-  // ストックカードを表示する。
-  function renderStock(item: StockItem) {
-    const days = item.expiresAt ? daysUntilExpiry(item.expiresAt) : 999;
-    const tone = expiryTone(days);
-
-    return (
-      <article className={`${styles.card} ${styles.compactCard}`} key={item.id}>
-        <div className={pageStyles.cardHeader}>
-          <div>
-            <div className={styles.cardTitle}>{item.ingredientName}</div>
-            <div className={styles.cardMeta}>
-              {item.label} ・ {item.location} ・ {item.quantity}
-              {item.unit}
-            </div>
-          </div>
-          <div className={pageStyles.stockActions}>
-            <button
-              className={styles.btnGhost}
-              type="button"
-              onClick={() => openStockEditSheet(item)}
-            >
-              日付変更
-            </button>
-            <button
-              className={styles.iconButton}
-              type="button"
-              aria-label={`${item.ingredientName} ${item.label}を削除`}
-              onClick={() => removeStock(item.id)}
-            >
-              ×
-            </button>
-          </div>
-        </div>
-        <div className={pageStyles.dateRow}>
-          <span>{item.storedAt ? `保存日 ${item.storedAt}` : '保存日未設定'}</span>
-          <span className={`${pageStyles.expiryText} ${pageStyles[tone]}`}>
-            {item.expiresAt ? expiryLabel(days) : '期限なし'}
-          </span>
-        </div>
-        {item.memo && <p className={pageStyles.detailText}>{item.memo}</p>}
-      </article>
-    );
-  }
-
   return (
     <div>
       <header className={styles.screenHeader}>
@@ -640,14 +321,28 @@ function PreservationPage({
       {activeView === 'methods' && (
         <section className={styles.section}>
           <div className={styles.sectionLabel}>食材別の保存方法 {methodGroups.length}件</div>
-          {methodGroups.map(renderMethodGroup)}
+          {methodGroups.map((group) => (
+            <MethodGroupCard
+              key={group.ingredientName}
+              group={group}
+              onEdit={openMethodGroupEditSheet}
+              onAddStock={openStockSheetFromMethod}
+            />
+          ))}
         </section>
       )}
 
       {activeView === 'stocks' && (
         <section className={styles.section}>
           <div className={styles.sectionLabel}>ストック {sortedStocks.length}件</div>
-          {sortedStocks.map(renderStock)}
+          {sortedStocks.map((item) => (
+            <StockCard
+              key={item.id}
+              item={item}
+              onEdit={openStockEditSheet}
+              onRemove={removeStock}
+            />
+          ))}
         </section>
       )}
 
@@ -924,7 +619,7 @@ function PreservationPage({
                 className={styles.input}
                 value={stockForm.location}
                 onChange={(event) =>
-                  updateStockForm({ location: event.target.value as StorageLocation })
+                  updateStockForm({ location: event.target.value as (typeof locations)[number] })
                 }
               >
                 {locations.map((location) => (
