@@ -44,6 +44,7 @@ export function useRecipeForm({ reloadRecipes }: UseRecipeFormOptions) {
   const [form, setForm] = useState(createRecipeForm);
   const [recipeFormStatus, setRecipeFormStatus] = useState('');
   const [isSavingRecipe, setIsSavingRecipe] = useState(false);
+  const [isDeletingRecipe, setIsDeletingRecipe] = useState(false);
   const [activeIngredientSuggestion, setActiveIngredientSuggestion] =
     useState<ActiveIngredientSuggestion | null>(null);
   const [draggingIngredientId, setDraggingIngredientId] = useState<string | null>(null);
@@ -287,17 +288,54 @@ export function useRecipeForm({ reloadRecipes }: UseRecipeFormOptions) {
     setIsFormOpen(false);
   }
 
+  // ============================================
+  // deleteRecipe: 編集中のレシピをスプレッドシートから削除する
+  //
+  // 処理の流れ:
+  //   1. 編集中レシピがなければ何もしない
+  //   2. confirmで意図しない削除を防ぐ
+  //   3. 成功後はレシピ一覧を再取得し、フォームを閉じる
+  //
+  // 注意:
+  // 削除は元に戻せないため、保存ボタンとは別の削除中状態を持つ。
+  // ============================================
+  async function deleteRecipe() {
+    if (!editingRecipe) return;
+
+    const confirmed = window.confirm(`${editingRecipe.title}を削除しますか？`);
+    if (!confirmed) return;
+
+    setIsDeletingRecipe(true);
+    setRecipeFormStatus('');
+
+    const result = await api.deleteRecipe(editingRecipe.id);
+
+    if (!result.success) {
+      setRecipeFormStatus(result.error || 'レシピを削除できませんでした');
+      setIsDeletingRecipe(false);
+      return;
+    }
+
+    await reloadRecipes();
+    setForm(createRecipeForm());
+    setEditingRecipe(null);
+    setIsDeletingRecipe(false);
+    setIsFormOpen(false);
+  }
+
   return {
     activeIngredientSuggestion,
     dragOverIngredientId,
     draggingIngredientId,
     editingRecipe,
     form,
+    isDeletingRecipe,
     isFormOpen,
     isSavingRecipe,
     recipeFormStatus,
     addIngredient,
     closeForm,
+    deleteRecipe,
     handleIngredientPointerDown,
     handleIngredientPointerEnd,
     handleIngredientPointerMove,

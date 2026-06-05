@@ -328,6 +328,29 @@
   color: var(--text-light);
 }
 
+/* 編集時だけ表示する破壊的操作なので、主ボタンより控えめな赤文字にする。 */
+.deleteRecipeButton {
+  width: 100%;
+  padding: 10px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: #dc2626;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid rgb(220 38 38 / 20%);
+  border-radius: 10px;
+}
+
+.deleteRecipeButton:hover {
+  background: rgb(220 38 38 / 6%);
+  border-color: rgb(220 38 38 / 35%);
+}
+
+.deleteRecipeButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 /* ============================================
   食材テーブル（RecipeFridgeCheck）
  ============================================ */

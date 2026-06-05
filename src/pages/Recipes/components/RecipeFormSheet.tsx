@@ -22,10 +22,12 @@ type Props = {
 export default function RecipeFormSheet({ controller, ingredientSuggestions, onClose }: Props) {
   const {
     activeIngredientSuggestion,
+    deleteRecipe,
     dragOverIngredientId,
     draggingIngredientId,
     editingRecipe,
     form,
+    isDeletingRecipe,
     isSavingRecipe,
     recipeFormStatus,
     addIngredient,
@@ -322,11 +324,21 @@ export default function RecipeFormSheet({ controller, ingredientSuggestions, onC
         <button
           className={styles.btnPrimary}
           type="button"
-          disabled={isSavingRecipe}
+          disabled={isSavingRecipe || isDeletingRecipe}
           onClick={saveRecipe}
         >
           {isSavingRecipe ? '保存中...' : editingRecipe ? '更新する' : '登録する'}
         </button>
+        {editingRecipe && (
+          <button
+            className={recipeStyles.deleteRecipeButton}
+            type="button"
+            disabled={isSavingRecipe || isDeletingRecipe}
+            onClick={deleteRecipe}
+          >
+            {isDeletingRecipe ? '削除中...' : 'このレシピを削除'}
+          </button>
+        )}
         {recipeFormStatus && <p className={styles.copyStatus}>{recipeFormStatus}</p>}
       </div>
     </BottomSheet>
