@@ -159,6 +159,7 @@ function PreservationPage({
           onStockFormChange={stockForm.updateStockForm}
           onStoredAtChange={stockForm.handleStoredAtChange}
           onSave={stockForm.saveStock}
+          onRemove={stockForm.removeStock}
           onClose={stockForm.close}
         />
       )}

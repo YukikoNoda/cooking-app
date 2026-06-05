@@ -12,15 +12,15 @@ type Props = {
   onReduceQuantity: (id: string, used: number) => void;
 };
 
-// ストックカードを表示する。
+// ストックカードを表示する。カード全体タップで編集シートを開く。
 function StockCard({ item, onEdit, onRemove, onDecrement, onReduceQuantity }: Props) {
   const days = item.expiresAt ? daysUntilExpiry(item.expiresAt) : 999;
   const tone = expiryTone(days);
   const count = item.count;
 
-  function handleUsed() {
+  function handleUsed(event: React.MouseEvent) {
+    event.stopPropagation();
     if (item.count !== undefined) {
-      // 個数管理モード: 1個ずつ減らす
       if (item.count <= 1) {
         if (window.confirm(`${item.ingredientName} ${item.label}を削除しますか？`))
           onRemove(item.id);
@@ -29,7 +29,6 @@ function StockCard({ item, onEdit, onRemove, onDecrement, onReduceQuantity }: Pr
       }
       return;
     }
-    // 量管理モード: 使った量を入力して残量を減らす
     const input = window.prompt(`使った量を入力してください（現在: ${item.quantity}${item.unit}）`);
     if (input === null) return;
     const used = parseFloat(input);
@@ -42,7 +41,13 @@ function StockCard({ item, onEdit, onRemove, onDecrement, onReduceQuantity }: Pr
   }
 
   return (
-    <article className={`${styles.card} ${styles.compactCard}`}>
+    <article
+      className={`${styles.card} ${styles.compactCard} ${pageStyles.stockCardClickable}`}
+      role="button"
+      tabIndex={0}
+      onClick={() => onEdit(item)}
+      onKeyDown={(e) => e.key === 'Enter' && onEdit(item)}
+    >
       <div className={pageStyles.cardHeader}>
         <div>
           <div className={styles.cardTitle}>{item.ingredientName}</div>
@@ -55,20 +60,6 @@ function StockCard({ item, onEdit, onRemove, onDecrement, onReduceQuantity }: Pr
         <div className={pageStyles.stockActions}>
           <button className={styles.btnGhost} type="button" onClick={handleUsed}>
             使った
-          </button>
-          <button className={styles.btnGhost} type="button" onClick={() => onEdit(item)}>
-            日付変更
-          </button>
-          <button
-            className={styles.iconButton}
-            type="button"
-            aria-label={`${item.ingredientName} ${item.label}を削除`}
-            onClick={() => {
-              if (window.confirm(`${item.ingredientName} ${item.label}を削除しますか？`))
-                onRemove(item.id);
-            }}
-          >
-            ×
           </button>
         </div>
       </div>

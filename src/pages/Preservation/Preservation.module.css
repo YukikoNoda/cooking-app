@@ -313,6 +313,11 @@
   color: var(--text-subtle);
 }
 
+/* ストックカードはタップで編集シートを開く。 */
+.stockCardClickable {
+  cursor: pointer;
+}
+
 /* タイトルと操作を左右に分け、長い食材名でもボタンを押しやすくする。 */
 .cardHeader {
   display: flex;
