@@ -1,0 +1,141 @@
+import styles from '../../../App.module.css';
+import BottomSheet from '../../../components/BottomSheet';
+import type { PreservationMethod } from '../../../types/domain';
+import type { StorageLocation } from '../../../types/domain';
+import { locations, units } from '../types';
+import type { StockForm } from '../types';
+
+type Props = {
+  editingStockId: string | null;
+  stockForm: StockForm;
+  preservationMethods: PreservationMethod[];
+  onMethodSelect: (methodId: string) => void;
+  onStockFormChange: (value: Partial<StockForm>) => void;
+  onSave: () => void;
+  onClose: () => void;
+};
+
+// ストックの追加・編集シートを表示する。
+function StockSheet({
+  editingStockId,
+  stockForm,
+  preservationMethods,
+  onMethodSelect,
+  onStockFormChange,
+  onSave,
+  onClose,
+}: Props) {
+  return (
+    <BottomSheet
+      ariaLabel="ストックを追加・編集"
+      title={editingStockId ? 'ストックを編集' : 'ストックを追加'}
+      onClose={onClose}
+    >
+      <div className={styles.formStack}>
+        <label className={styles.fieldStack}>
+          <span className={styles.inputLabel}>保存方法</span>
+          <select
+            className={styles.input}
+            value={stockForm.methodId}
+            onChange={(event) => onMethodSelect(event.target.value)}
+          >
+            <option value="">保存方法を選ばない</option>
+            {preservationMethods.map((method) => (
+              <option key={method.id} value={method.id}>
+                {method.ingredientName} / {method.methodName}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={styles.fieldStack}>
+          <span className={styles.inputLabel}>食材名</span>
+          <input
+            className={styles.input}
+            placeholder="例：鶏むね肉"
+            value={stockForm.ingredientName}
+            onChange={(event) => onStockFormChange({ ingredientName: event.target.value })}
+          />
+        </label>
+        <label className={styles.fieldStack}>
+          <span className={styles.inputLabel}>状態・切り方</span>
+          <input
+            className={styles.input}
+            placeholder="例：そぎ切り冷凍"
+            value={stockForm.label}
+            onChange={(event) => onStockFormChange({ label: event.target.value })}
+          />
+        </label>
+        <label className={styles.fieldStack}>
+          <span className={styles.inputLabel}>保存場所</span>
+          <select
+            className={styles.input}
+            value={stockForm.location}
+            onChange={(event) =>
+              onStockFormChange({ location: event.target.value as StorageLocation })
+            }
+          >
+            {locations.map((location) => (
+              <option key={location}>{location}</option>
+            ))}
+          </select>
+        </label>
+        <div className={styles.formRow}>
+          <label className={styles.fieldStack}>
+            <span className={styles.inputLabel}>量</span>
+            <input
+              className={styles.input}
+              placeholder="例：150"
+              type="number"
+              value={stockForm.quantity}
+              onChange={(event) => onStockFormChange({ quantity: event.target.value })}
+            />
+          </label>
+          <label className={styles.fieldStack}>
+            <span className={styles.inputLabel}>単位</span>
+            <select
+              className={styles.input}
+              value={stockForm.unit}
+              onChange={(event) => onStockFormChange({ unit: event.target.value })}
+            >
+              {units.map((unit) => (
+                <option key={unit}>{unit}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <label className={styles.fieldStack}>
+          <span className={styles.inputLabel}>保存日</span>
+          <input
+            className={styles.input}
+            type="date"
+            value={stockForm.storedAt}
+            onChange={(event) => onStockFormChange({ storedAt: event.target.value })}
+          />
+        </label>
+        <label className={styles.fieldStack}>
+          <span className={styles.inputLabel}>期限</span>
+          <input
+            className={styles.input}
+            type="date"
+            value={stockForm.expiresAt}
+            onChange={(event) => onStockFormChange({ expiresAt: event.target.value })}
+          />
+        </label>
+        <label className={styles.fieldStack}>
+          <span className={styles.inputLabel}>メモ</span>
+          <textarea
+            className={`${styles.input} ${styles.textarea}`}
+            placeholder="例：1袋分、下味は薄め"
+            value={stockForm.memo}
+            onChange={(event) => onStockFormChange({ memo: event.target.value })}
+          />
+        </label>
+        <button className={styles.btnPrimary} type="button" onClick={onSave}>
+          {editingStockId ? '更新する' : '追加する'}
+        </button>
+      </div>
+    </BottomSheet>
+  );
+}
+
+export default StockSheet;
