@@ -58,6 +58,29 @@
   border-radius: 10px;
 }
 
+/* 現在の絞り込み状態とクリア操作を、アコーディオン先頭にまとめる。 */
+.filterSummary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  font-size: 11px;
+  color: var(--text-subtle);
+  background: var(--surface-muted);
+}
+
+/* フィルター解除は補助操作なので、テキストボタンとして軽く見せる。 */
+.filterClearButton {
+  padding: 0;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--accent);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+
 /* 各フィルターグループ。最初以外は上に区切り線を引く。 */
 .filterGroup {
   border-top: 1px solid var(--border);

@@ -145,7 +145,7 @@ function RecipesPage({
         {hasNoRecipes && <p className={styles.cardMeta}>レシピがまだありません</p>}
         {!hasNoRecipes &&
           recipeFilter.filteredRecipes.length === 0 &&
-          recipeFilter.selectedFilterTags.length > 0 && (
+          recipeFilter.hasActiveFilters && (
             <p className={styles.cardMeta}>該当するレシピがありません</p>
           )}
       </section>
