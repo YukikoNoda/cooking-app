@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import type { KeyboardEvent, MouseEvent } from 'react';
+import { IconPencil } from '@tabler/icons-react';
 import styles from '../App.module.css';
 import pageStyles from './Preservation.module.css';
 import BottomSheet from '../components/BottomSheet';
@@ -107,6 +109,23 @@ function stockFormFromItem(item: StockItem): StockForm {
   };
 }
 
+// 既存の保存方法を編集フォームへ変換する。
+function methodFormFromMethod(method: PreservationMethod): MethodForm {
+  return {
+    ingredientName: method.ingredientName,
+    methodName: method.methodName,
+    location: method.location,
+    preparation: method.preparation,
+    seasoning: method.seasoning,
+    portionQuantity: method.portionQuantity ? String(method.portionQuantity) : '',
+    portionUnit: method.portionUnit || 'g',
+    shelfLifeDays: method.shelfLifeDays ? String(method.shelfLifeDays) : '',
+    thawing: method.thawing,
+    suitedDishes: method.suitedDishes,
+    memo: method.memo,
+  };
+}
+
 // ============================================
 // PreservationPage: 保存方法テンプレートと実ストックを管理する
 //
@@ -127,6 +146,7 @@ function PreservationPage({
   const [activeView, setActiveView] = useState<ActiveView>('stocks');
   const [isMethodOpen, setIsMethodOpen] = useState(false);
   const [isStockOpen, setIsStockOpen] = useState(false);
+  const [editingMethodId, setEditingMethodId] = useState<string | null>(null);
   const [editingStockId, setEditingStockId] = useState<string | null>(null);
   const [methodForm, setMethodForm] = useState(initialMethodForm);
   const [stockForm, setStockForm] = useState(initialStockForm);
@@ -169,12 +189,12 @@ function PreservationPage({
     setStockForm((current) => ({ ...current, ...stockFormFromMethod(method) }));
   }
 
-  // 保存方法テンプレートを追加する。
-  function addMethod() {
+  // 保存方法テンプレートを追加または更新する。
+  function saveMethod() {
     if (!methodForm.ingredientName || !methodForm.methodName) return;
 
-    const newMethod: PreservationMethod = {
-      id: crypto.randomUUID(),
+    const nextMethod: PreservationMethod = {
+      id: editingMethodId || crypto.randomUUID(),
       ingredientName: methodForm.ingredientName,
       methodName: methodForm.methodName,
       location: methodForm.location,
@@ -188,8 +208,27 @@ function PreservationPage({
       memo: methodForm.memo,
     };
 
-    setPreservationMethods((current) => [...current, newMethod]);
+    setPreservationMethods((current) => {
+      if (!editingMethodId) return [...current, nextMethod];
+      return current.map((method) => (method.id === editingMethodId ? nextMethod : method));
+    });
     setMethodForm(initialMethodForm);
+    setEditingMethodId(null);
+    setIsMethodOpen(false);
+  }
+
+  // 編集中の保存方法を削除する。既存ストックは実物記録として残す。
+  function deleteEditingMethod() {
+    if (!editingMethodId) return;
+
+    setPreservationMethods((current) => current.filter((method) => method.id !== editingMethodId));
+    setStockItems((current) =>
+      current.map((item) =>
+        item.methodId === editingMethodId ? { ...item, methodId: undefined } : item
+      )
+    );
+    setMethodForm(initialMethodForm);
+    setEditingMethodId(null);
     setIsMethodOpen(false);
   }
 
@@ -219,11 +258,6 @@ function PreservationPage({
     setIsStockOpen(false);
   }
 
-  // 保存方法を削除する。既存ストックは実物記録として残す。
-  function removeMethod(id: string) {
-    setPreservationMethods((current) => current.filter((item) => item.id !== id));
-  }
-
   // ストックを削除する。
   function removeStock(id: string) {
     setStockItems((current) => current.filter((item) => item.id !== id));
@@ -231,6 +265,7 @@ function PreservationPage({
 
   // 空のフォームで保存方法追加シートを開く。
   function openMethodSheet() {
+    setEditingMethodId(null);
     setMethodForm(initialMethodForm);
     setIsMethodOpen(true);
   }
@@ -246,8 +281,15 @@ function PreservationPage({
   function openStockSheetFromMethod(method: PreservationMethod) {
     setEditingStockId(null);
     setStockForm(stockFormFromMethod(method));
-    setActiveView('stocks');
     setIsStockOpen(true);
+  }
+
+  // 保存方法カード右上の編集ボタンから、テンプレート編集シートを開く。
+  function openMethodEditSheet(event: MouseEvent<HTMLButtonElement>, method: PreservationMethod) {
+    event.stopPropagation();
+    setEditingMethodId(method.id);
+    setMethodForm(methodFormFromMethod(method));
+    setIsMethodOpen(true);
   }
 
   // 既存ストックの日付・量・メモを変えるための編集シートを開く。
@@ -257,10 +299,25 @@ function PreservationPage({
     setIsStockOpen(true);
   }
 
+  // 保存方法カードをキーボード操作でもストック追加へ進められるようにする。
+  function handleMethodCardKeyDown(event: KeyboardEvent<HTMLElement>, method: PreservationMethod) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+
+    event.preventDefault();
+    openStockSheetFromMethod(method);
+  }
+
   // 保存方法カードを表示する。
   function renderMethod(method: PreservationMethod) {
     return (
-      <article className={`${styles.card} ${styles.compactCard}`} key={method.id}>
+      <article
+        className={`${styles.card} ${styles.compactCard} ${pageStyles.methodCard}`}
+        key={method.id}
+        role="button"
+        tabIndex={0}
+        onClick={() => openStockSheetFromMethod(method)}
+        onKeyDown={(event) => handleMethodCardKeyDown(event, method)}
+      >
         <div className={pageStyles.cardHeader}>
           <div>
             <div className={styles.cardTitle}>{method.ingredientName}</div>
@@ -269,12 +326,12 @@ function PreservationPage({
             </div>
           </div>
           <button
-            className={styles.iconButton}
+            className={pageStyles.methodEditButton}
             type="button"
-            aria-label={`${method.ingredientName} ${method.methodName}を削除`}
-            onClick={() => removeMethod(method.id)}
+            aria-label={`${method.ingredientName} ${method.methodName}を編集`}
+            onClick={(event) => openMethodEditSheet(event, method)}
           >
-            ×
+            <IconPencil size={22} stroke={1.7} aria-hidden="true" />
           </button>
         </div>
         <div className={styles.chipRow}>
@@ -317,13 +374,6 @@ function PreservationPage({
             </div>
           )}
         </div>
-        <button
-          className={pageStyles.inlineAction}
-          type="button"
-          onClick={() => openStockSheetFromMethod(method)}
-        >
-          この方法でストック追加
-        </button>
       </article>
     );
   }
@@ -431,92 +481,134 @@ function PreservationPage({
 
       {isMethodOpen && (
         <BottomSheet
-          ariaLabel="保存方法を追加"
-          title="保存方法を追加"
+          ariaLabel={editingMethodId ? '保存方法を編集' : '保存方法を追加'}
+          title={editingMethodId ? '保存方法を編集' : '保存方法を追加'}
           onClose={() => setIsMethodOpen(false)}
         >
           <div className={styles.formStack}>
-            <input
-              className={styles.input}
-              placeholder="食材名（例：鶏むね肉）"
-              value={methodForm.ingredientName}
-              onChange={(event) => updateMethodForm({ ingredientName: event.target.value })}
-            />
-            <input
-              className={styles.input}
-              placeholder="保存名（例：そぎ切り冷凍）"
-              value={methodForm.methodName}
-              onChange={(event) => updateMethodForm({ methodName: event.target.value })}
-            />
-            <select
-              className={styles.input}
-              value={methodForm.location}
-              onChange={(event) =>
-                updateMethodForm({ location: event.target.value as StorageLocation })
-              }
-            >
-              {locations.map((location) => (
-                <option key={location}>{location}</option>
-              ))}
-            </select>
-            <div className={styles.formRow}>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>食材名</span>
               <input
                 className={styles.input}
-                placeholder="1回分"
-                type="number"
-                value={methodForm.portionQuantity}
-                onChange={(event) => updateMethodForm({ portionQuantity: event.target.value })}
+                placeholder="例：鶏むね肉"
+                value={methodForm.ingredientName}
+                onChange={(event) => updateMethodForm({ ingredientName: event.target.value })}
               />
+            </label>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>保存名</span>
+              <input
+                className={styles.input}
+                placeholder="例：そぎ切り冷凍"
+                value={methodForm.methodName}
+                onChange={(event) => updateMethodForm({ methodName: event.target.value })}
+              />
+            </label>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>保存場所</span>
               <select
                 className={styles.input}
-                value={methodForm.portionUnit}
-                onChange={(event) => updateMethodForm({ portionUnit: event.target.value })}
+                value={methodForm.location}
+                onChange={(event) =>
+                  updateMethodForm({ location: event.target.value as StorageLocation })
+                }
               >
-                {units.map((unit) => (
-                  <option key={unit}>{unit}</option>
+                {locations.map((location) => (
+                  <option key={location}>{location}</option>
                 ))}
               </select>
+            </label>
+            <div className={styles.formRow}>
+              <label className={styles.fieldStack}>
+                <span className={styles.inputLabel}>1回分</span>
+                <input
+                  className={styles.input}
+                  placeholder="例：150"
+                  type="number"
+                  value={methodForm.portionQuantity}
+                  onChange={(event) => updateMethodForm({ portionQuantity: event.target.value })}
+                />
+              </label>
+              <label className={styles.fieldStack}>
+                <span className={styles.inputLabel}>単位</span>
+                <select
+                  className={styles.input}
+                  value={methodForm.portionUnit}
+                  onChange={(event) => updateMethodForm({ portionUnit: event.target.value })}
+                >
+                  {units.map((unit) => (
+                    <option key={unit}>{unit}</option>
+                  ))}
+                </select>
+              </label>
             </div>
-            <input
-              className={styles.input}
-              placeholder="保存目安（日数）"
-              type="number"
-              value={methodForm.shelfLifeDays}
-              onChange={(event) => updateMethodForm({ shelfLifeDays: event.target.value })}
-            />
-            <textarea
-              className={`${styles.input} ${styles.textarea}`}
-              placeholder="下処理・切り方"
-              value={methodForm.preparation}
-              onChange={(event) => updateMethodForm({ preparation: event.target.value })}
-            />
-            <input
-              className={styles.input}
-              placeholder="下味（例：醤油・酒・しょうが）"
-              value={methodForm.seasoning}
-              onChange={(event) => updateMethodForm({ seasoning: event.target.value })}
-            />
-            <textarea
-              className={`${styles.input} ${styles.textarea}`}
-              placeholder="解凍方法"
-              value={methodForm.thawing}
-              onChange={(event) => updateMethodForm({ thawing: event.target.value })}
-            />
-            <input
-              className={styles.input}
-              placeholder="向いている料理"
-              value={methodForm.suitedDishes}
-              onChange={(event) => updateMethodForm({ suitedDishes: event.target.value })}
-            />
-            <textarea
-              className={`${styles.input} ${styles.textarea}`}
-              placeholder="メモ"
-              value={methodForm.memo}
-              onChange={(event) => updateMethodForm({ memo: event.target.value })}
-            />
-            <button className={styles.btnPrimary} type="button" onClick={addMethod}>
-              追加する
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>保存目安（日数）</span>
+              <input
+                className={styles.input}
+                placeholder="例：21"
+                type="number"
+                value={methodForm.shelfLifeDays}
+                onChange={(event) => updateMethodForm({ shelfLifeDays: event.target.value })}
+              />
+            </label>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>下処理・切り方</span>
+              <textarea
+                className={`${styles.input} ${styles.textarea}`}
+                placeholder="例：そぎ切りにして1回分ずつ平たく包む"
+                value={methodForm.preparation}
+                onChange={(event) => updateMethodForm({ preparation: event.target.value })}
+              />
+            </label>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>下味</span>
+              <input
+                className={styles.input}
+                placeholder="例：醤油・酒・しょうが"
+                value={methodForm.seasoning}
+                onChange={(event) => updateMethodForm({ seasoning: event.target.value })}
+              />
+            </label>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>解凍方法</span>
+              <textarea
+                className={`${styles.input} ${styles.textarea}`}
+                placeholder="例：冷蔵庫で半日。急ぐ時は流水で解凍する"
+                value={methodForm.thawing}
+                onChange={(event) => updateMethodForm({ thawing: event.target.value })}
+              />
+            </label>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>向いている料理</span>
+              <input
+                className={styles.input}
+                placeholder="例：炒め物、照り焼き、スープ"
+                value={methodForm.suitedDishes}
+                onChange={(event) => updateMethodForm({ suitedDishes: event.target.value })}
+              />
+            </label>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>メモ</span>
+              <textarea
+                className={`${styles.input} ${styles.textarea}`}
+                placeholder="例：平たくすると解凍が早い"
+                value={methodForm.memo}
+                onChange={(event) => updateMethodForm({ memo: event.target.value })}
+              />
+            </label>
+            <button className={styles.btnPrimary} type="button" onClick={saveMethod}>
+              {editingMethodId ? '更新する' : '追加する'}
             </button>
+            {editingMethodId && (
+              <button
+                className={pageStyles.deleteButton}
+                type="button"
+                onClick={deleteEditingMethod}
+              >
+                保存方法を削除
+              </button>
+            )}
           </div>
         </BottomSheet>
       )}
@@ -528,58 +620,76 @@ function PreservationPage({
           onClose={() => setIsStockOpen(false)}
         >
           <div className={styles.formStack}>
-            <select
-              className={styles.input}
-              value={stockForm.methodId}
-              onChange={(event) => handleMethodSelect(event.target.value)}
-            >
-              <option value="">保存方法を選ばない</option>
-              {preservationMethods.map((method) => (
-                <option key={method.id} value={method.id}>
-                  {method.ingredientName} / {method.methodName}
-                </option>
-              ))}
-            </select>
-            <input
-              className={styles.input}
-              placeholder="食材名"
-              value={stockForm.ingredientName}
-              onChange={(event) => updateStockForm({ ingredientName: event.target.value })}
-            />
-            <input
-              className={styles.input}
-              placeholder="状態（例：そぎ切り冷凍）"
-              value={stockForm.label}
-              onChange={(event) => updateStockForm({ label: event.target.value })}
-            />
-            <select
-              className={styles.input}
-              value={stockForm.location}
-              onChange={(event) =>
-                updateStockForm({ location: event.target.value as StorageLocation })
-              }
-            >
-              {locations.map((location) => (
-                <option key={location}>{location}</option>
-              ))}
-            </select>
-            <div className={styles.formRow}>
-              <input
-                className={styles.input}
-                placeholder="量"
-                type="number"
-                value={stockForm.quantity}
-                onChange={(event) => updateStockForm({ quantity: event.target.value })}
-              />
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>保存方法</span>
               <select
                 className={styles.input}
-                value={stockForm.unit}
-                onChange={(event) => updateStockForm({ unit: event.target.value })}
+                value={stockForm.methodId}
+                onChange={(event) => handleMethodSelect(event.target.value)}
               >
-                {units.map((unit) => (
-                  <option key={unit}>{unit}</option>
+                <option value="">保存方法を選ばない</option>
+                {preservationMethods.map((method) => (
+                  <option key={method.id} value={method.id}>
+                    {method.ingredientName} / {method.methodName}
+                  </option>
                 ))}
               </select>
+            </label>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>食材名</span>
+              <input
+                className={styles.input}
+                placeholder="例：鶏むね肉"
+                value={stockForm.ingredientName}
+                onChange={(event) => updateStockForm({ ingredientName: event.target.value })}
+              />
+            </label>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>状態・切り方</span>
+              <input
+                className={styles.input}
+                placeholder="例：そぎ切り冷凍"
+                value={stockForm.label}
+                onChange={(event) => updateStockForm({ label: event.target.value })}
+              />
+            </label>
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>保存場所</span>
+              <select
+                className={styles.input}
+                value={stockForm.location}
+                onChange={(event) =>
+                  updateStockForm({ location: event.target.value as StorageLocation })
+                }
+              >
+                {locations.map((location) => (
+                  <option key={location}>{location}</option>
+                ))}
+              </select>
+            </label>
+            <div className={styles.formRow}>
+              <label className={styles.fieldStack}>
+                <span className={styles.inputLabel}>量</span>
+                <input
+                  className={styles.input}
+                  placeholder="例：150"
+                  type="number"
+                  value={stockForm.quantity}
+                  onChange={(event) => updateStockForm({ quantity: event.target.value })}
+                />
+              </label>
+              <label className={styles.fieldStack}>
+                <span className={styles.inputLabel}>単位</span>
+                <select
+                  className={styles.input}
+                  value={stockForm.unit}
+                  onChange={(event) => updateStockForm({ unit: event.target.value })}
+                >
+                  {units.map((unit) => (
+                    <option key={unit}>{unit}</option>
+                  ))}
+                </select>
+              </label>
             </div>
             <label className={styles.fieldStack}>
               <span className={styles.inputLabel}>保存日</span>
@@ -599,12 +709,15 @@ function PreservationPage({
                 onChange={(event) => updateStockForm({ expiresAt: event.target.value })}
               />
             </label>
-            <textarea
-              className={`${styles.input} ${styles.textarea}`}
-              placeholder="メモ"
-              value={stockForm.memo}
-              onChange={(event) => updateStockForm({ memo: event.target.value })}
-            />
+            <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>メモ</span>
+              <textarea
+                className={`${styles.input} ${styles.textarea}`}
+                placeholder="例：1袋分、下味は薄め"
+                value={stockForm.memo}
+                onChange={(event) => updateStockForm({ memo: event.target.value })}
+              />
+            </label>
             <button className={styles.btnPrimary} type="button" onClick={saveStock}>
               {editingStockId ? '更新する' : '追加する'}
             </button>

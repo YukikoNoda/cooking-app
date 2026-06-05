@@ -34,6 +34,61 @@
   カード
  ============================================ */
 
+/* 保存方法カード全体をストック追加の入口にする。 */
+.methodCard {
+  cursor: pointer;
+}
+
+.methodCard:hover {
+  border-color: rgb(var(--accent-rgb) / 28%);
+}
+
+/* 保存方法の編集は削除より軽い右上アイコンとして置く。 */
+.methodEditButton {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--accent);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+}
+
+.methodEditButton:hover {
+  background: rgb(var(--accent-rgb) / 7%);
+}
+
+.methodEditButton:focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb) / 55%);
+  outline-offset: 2px;
+}
+
+/* 更新の下に置く破壊的操作なので、主ボタンより控えめに分離して見せる。 */
+.deleteButton {
+  width: 100%;
+  padding: 12px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: #ef4444;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid rgb(239 68 68 / 28%);
+  border-radius: 10px;
+}
+
+.deleteButton:hover {
+  background: rgb(239 68 68 / 6%);
+}
+
+.deleteButton:focus-visible {
+  outline: 2px solid rgb(239 68 68 / 45%);
+  outline-offset: 2px;
+}
+
 /* タイトルと操作を左右に分け、長い食材名でもボタンを押しやすくする。 */
 .cardHeader {
   display: flex;
@@ -103,22 +158,4 @@
   font-size: 13px;
   line-height: 1.6;
   color: var(--text);
-}
-
-/* 保存方法から続けてストック化するためのカード内アクション。 */
-.inlineAction {
-  width: 100%;
-  padding: 9px 10px;
-  margin-top: 12px;
-  font-family: var(--sans);
-  font-size: 13px;
-  color: var(--accent);
-  cursor: pointer;
-  background: rgb(var(--accent-rgb) / 6%);
-  border: 1px solid rgb(var(--accent-rgb) / 18%);
-  border-radius: 8px;
-}
-
-.inlineAction:hover {
-  background: rgb(var(--accent-rgb) / 10%);
 }
