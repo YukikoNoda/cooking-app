@@ -1,17 +1,15 @@
-import type { FridgeItem, Recipe, RecipeIngredient, ShoppingItem } from '../types/domain';
+import type { Recipe, RecipeIngredient, ShoppingItem, StockItem } from '../types/domain';
 
 // 比較用に食材名の空白をならす。
 function normalizeName(name: string) {
   return name.trim().toLowerCase();
 }
 
-// 冷蔵庫にないレシピ食材だけを返す。
-export function findMissingIngredients(recipe: Recipe, fridgeItems: FridgeItem[]) {
-  const fridgeNames = new Set(fridgeItems.map((item) => normalizeName(item.name)));
+// ストックにないレシピ食材だけを返す。
+export function findMissingIngredients(recipe: Recipe, stockItems: StockItem[]) {
+  const stockNames = new Set(stockItems.map((item) => normalizeName(item.ingredientName)));
 
-  return recipe.ingredients.filter(
-    (ingredient) => !fridgeNames.has(normalizeName(ingredient.name))
-  );
+  return recipe.ingredients.filter((ingredient) => !stockNames.has(normalizeName(ingredient.name)));
 }
 
 // 人数調整後の端数を、買い物メモとして読みやすい桁数に丸める。
@@ -69,10 +67,10 @@ export function addIngredientToShopping(
 export function addMissingIngredientsToShopping(
   shoppingItems: ShoppingItem[],
   recipe: Recipe,
-  fridgeItems: FridgeItem[]
+  stockItems: StockItem[]
 ) {
   const shoppingNames = new Set(shoppingItems.map((item) => normalizeName(item.name)));
-  const missingIngredients = findMissingIngredients(recipe, fridgeItems);
+  const missingIngredients = findMissingIngredients(recipe, stockItems);
   const newItems: ShoppingItem[] = missingIngredients
     .filter((ingredient) => !shoppingNames.has(normalizeName(ingredient.name)))
     .map((ingredient) => ({
@@ -94,14 +92,14 @@ export function addMissingIngredientsToShopping(
 export function addMissingIngredientsForRecipes(
   shoppingItems: ShoppingItem[],
   recipes: Recipe[],
-  fridgeItems: FridgeItem[]
+  stockItems: StockItem[]
 ) {
   return recipes.reduce(
     (result, recipe) => {
       const nextResult = addMissingIngredientsToShopping(
         result.nextShoppingItems,
         recipe,
-        fridgeItems
+        stockItems
       );
 
       return {

@@ -1,20 +1,15 @@
 import type { Dispatch, SetStateAction } from 'react';
-import type { FridgeItem, MealPlanItem, Recipe, ShoppingItem } from './domain';
+import type { MealPlanItem, PreservationMethod, Recipe, ShoppingItem, StockItem } from './domain';
 
 export type TodayMealPageProps = {
-  fridgeItems: FridgeItem[];
+  stockItems: StockItem[];
   recipes: Recipe[];
   setShoppingItems: Dispatch<SetStateAction<ShoppingItem[]>>;
   shoppingItems: ShoppingItem[];
 };
 
-export type FridgePageProps = {
-  fridgeItems: FridgeItem[];
-  setFridgeItems: Dispatch<SetStateAction<FridgeItem[]>>;
-};
-
 export type RecipesPageProps = {
-  fridgeItems: FridgeItem[];
+  stockItems: StockItem[];
   recipes: Recipe[];
   reloadRecipes: () => Promise<void>;
   setShoppingItems: Dispatch<SetStateAction<ShoppingItem[]>>;
@@ -26,8 +21,15 @@ export type ShoppingPageProps = {
   setShoppingItems: Dispatch<SetStateAction<ShoppingItem[]>>;
 };
 
+export type PreservationPageProps = {
+  preservationMethods: PreservationMethod[];
+  setPreservationMethods: Dispatch<SetStateAction<PreservationMethod[]>>;
+  setStockItems: Dispatch<SetStateAction<StockItem[]>>;
+  stockItems: StockItem[];
+};
+
 export type MealPlanPageProps = {
-  fridgeItems: FridgeItem[];
+  stockItems: StockItem[];
   mealPlans: MealPlanItem[];
   recipes: Recipe[];
   setMealPlans: Dispatch<SetStateAction<MealPlanItem[]>>;

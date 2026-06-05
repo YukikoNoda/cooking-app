@@ -28,13 +28,34 @@ export type Recipe = {
   tools: string[];
 };
 
-export type FridgeItem = {
+export type StorageLocation = '冷蔵' | '冷凍' | '常温';
+
+export type PreservationMethod = {
   id: string;
-  name: string;
+  ingredientName: string;
+  methodName: string;
+  location: StorageLocation;
+  preparation: string;
+  seasoning: string;
+  portionQuantity?: number;
+  portionUnit?: string;
+  shelfLifeDays?: number;
+  thawing: string;
+  suitedDishes: string;
+  memo: string;
+};
+
+export type StockItem = {
+  id: string;
+  methodId?: string;
+  ingredientName: string;
+  label: string;
+  location: StorageLocation;
   quantity: number;
   unit: string;
-  category: string;
+  storedAt: string;
   expiresAt?: string;
+  memo: string;
 };
 
 export type ShoppingItem = {

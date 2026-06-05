@@ -1,25 +1,25 @@
 import recipeStyles from '../Recipes.module.css';
 import { IconCheck } from '@tabler/icons-react';
-import type { FridgeItem, Recipe, RecipeIngredient, ShoppingItem } from '../../../types/domain';
+import type { StockItem, Recipe, RecipeIngredient, ShoppingItem } from '../../../types/domain';
 import {
   findMissingIngredients,
   formatIngredientText,
   hasShoppingItem,
 } from '../../../utils/shoppingUtils';
 
-// 材料ごとに冷蔵庫の有無と買い出し追加操作を横並びで表示する。
-export default function RecipeFridgeCheck({
-  fridgeItems,
+// 材料ごとにストックの有無と買い出し追加操作を横並びで表示する。
+export default function RecipeStockCheck({
+  stockItems,
   onAddIngredient,
   recipe,
   shoppingItems,
 }: {
-  fridgeItems: FridgeItem[];
+  stockItems: StockItem[];
   onAddIngredient: (ingredient: RecipeIngredient) => void;
   recipe: Recipe;
   shoppingItems: ShoppingItem[];
 }) {
-  const missingIngredients = findMissingIngredients(recipe, fridgeItems);
+  const missingIngredients = findMissingIngredients(recipe, stockItems);
   const missingNames = new Set(missingIngredients.map((ingredient) => ingredient.name));
 
   return (
@@ -29,7 +29,7 @@ export default function RecipeFridgeCheck({
         <span
           className={`${recipeStyles.ingredientTableHeading} ${recipeStyles.ingredientTableCenter}`}
         >
-          冷蔵庫
+          ストック
         </span>
         <span
           className={`${recipeStyles.ingredientTableHeading} ${recipeStyles.ingredientTableCenter}`}
@@ -50,7 +50,7 @@ export default function RecipeFridgeCheck({
               className={`${recipeStyles.ingredientTableStatus} ${
                 isMissing ? recipeStyles.missingStatus : recipeStyles.availableStatus
               }`}
-              aria-label={isMissing ? '冷蔵庫にない' : '冷蔵庫にある'}
+              aria-label={isMissing ? 'ストックにない' : 'ストックにある'}
             >
               {isMissing ? (
                 '不足'

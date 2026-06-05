@@ -4,7 +4,7 @@ import { IconClock, IconCopy, IconUser } from '@tabler/icons-react';
 import styles from '../App.module.css';
 import pageStyles from './TodayMeal.module.css';
 import BottomSheet from '../components/BottomSheet';
-import RecipeFridgeCheck from './Recipes/components/RecipeFridgeCheck';
+import RecipeStockCheck from './Recipes/components/RecipeStockCheck';
 import RecipePrepNotes from './Recipes/components/RecipePrepNotes';
 import RecipeSeasoningMemo from './Recipes/components/RecipeSeasoningMemo';
 import recipeStyles from './Recipes/Recipes.module.css';
@@ -32,7 +32,7 @@ type ActionStatus = {
   text: string;
 };
 
-// おすすめ理由を、今あるレシピ・冷蔵庫情報だけで短く作る。
+// おすすめ理由を、今あるレシピ・ストック情報だけで短く作る。
 function buildRecommendationReasons(
   recipe: Recipe,
   urgentMatchCount: number,
@@ -52,11 +52,11 @@ function buildRecommendationReasons(
 // 今日画面では絞り込みをせず、今あるレシピから作りやすそうな3品を並べる。
 function suggestRecipes(
   recipes: Recipe[],
-  fridgeItems: TodayMealPageProps['fridgeItems'],
+  stockItems: TodayMealPageProps['stockItems'],
   urgentIngredientNames: string[]
 ) {
   const scoredRecipes: SuggestedRecipe[] = recipes.map((recipe) => {
-    const missingCount = findMissingIngredients(recipe, fridgeItems).length;
+    const missingCount = findMissingIngredients(recipe, stockItems).length;
     const urgentMatchCount = recipe.needs.filter((name) =>
       urgentIngredientNames.includes(name)
     ).length;
@@ -96,10 +96,10 @@ function recommendationReasons(recipe: SuggestedRecipe) {
 // 今日のおすすめをそのままLINEなどに貼れる短い文へ整える。
 function buildTodayShareText(
   recipe: Recipe,
-  fridgeItems: TodayMealPageProps['fridgeItems'],
+  stockItems: TodayMealPageProps['stockItems'],
   targetPeople: number
 ) {
-  const missingText = findMissingIngredients(recipe, fridgeItems)
+  const missingText = findMissingIngredients(recipe, stockItems)
     .map(formatIngredientText)
     .join('、');
   const burdenText = recipe.burdenTags.slice(0, 4).join(' / ');
@@ -117,7 +117,7 @@ function buildTodayShareText(
 }
 
 function TodayMealPage({
-  fridgeItems,
+  stockItems,
   recipes,
   setShoppingItems,
   shoppingItems,
@@ -130,15 +130,15 @@ function TodayMealPage({
 
   const urgentIngredientNames = useMemo(
     () =>
-      fridgeItems
+      stockItems
         .filter((item) => item.expiresAt && daysUntilExpiry(item.expiresAt) <= 2)
-        .map((item) => item.name),
-    [fridgeItems]
+        .map((item) => item.ingredientName),
+    [stockItems]
   );
 
   const suggestedRecipes = useMemo(
-    () => suggestRecipes(recipes, fridgeItems, urgentIngredientNames),
-    [fridgeItems, recipes, urgentIngredientNames]
+    () => suggestRecipes(recipes, stockItems, urgentIngredientNames),
+    [stockItems, recipes, urgentIngredientNames]
   );
 
   const adjustedSelectedRecipe = useMemo(
@@ -205,7 +205,7 @@ function TodayMealPage({
     const adjustedRecipe = adjustRecipeForPeople(recipe, people);
 
     try {
-      await navigator.clipboard.writeText(buildTodayShareText(adjustedRecipe, fridgeItems, people));
+      await navigator.clipboard.writeText(buildTodayShareText(adjustedRecipe, stockItems, people));
       setCopyStatus({ recipeId: recipe.id, text: 'コピーしました' });
     } catch {
       setCopyStatus({ recipeId: recipe.id, text: 'コピーできませんでした' });
@@ -328,8 +328,8 @@ function TodayMealPage({
             </p>
           </div>
           <div className={styles.sheetSection}>
-            <RecipeFridgeCheck
-              fridgeItems={fridgeItems}
+            <RecipeStockCheck
+              stockItems={stockItems}
               onAddIngredient={addIngredientFromSuggestedToShopping}
               recipe={adjustedSelectedRecipe}
               shoppingItems={shoppingItems}

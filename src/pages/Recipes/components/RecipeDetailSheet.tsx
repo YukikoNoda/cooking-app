@@ -1,17 +1,17 @@
 import { IconClock, IconPencil, IconUser } from '@tabler/icons-react';
 import styles from '../../../App.module.css';
 import BottomSheet from '../../../components/BottomSheet';
-import type { FridgeItem, Recipe, RecipeIngredient, ShoppingItem } from '../../../types/domain';
+import type { StockItem, Recipe, RecipeIngredient, ShoppingItem } from '../../../types/domain';
 import { formatServingNumber, RECIPE_SERVING_OPTIONS } from '../recipesUtils';
 import recipeStyles from '../Recipes.module.css';
 import type { RecipeServingMultiplier } from '../types';
-import RecipeFridgeCheck from './RecipeFridgeCheck';
+import RecipeStockCheck from './RecipeStockCheck';
 import RecipePrepNotes from './RecipePrepNotes';
 import RecipeSeasoningMemo from './RecipeSeasoningMemo';
 
 type Props = {
   adjustedRecipe: Recipe;
-  fridgeItems: FridgeItem[];
+  stockItems: StockItem[];
   recipe: Recipe;
   selectedServingMultiplier: RecipeServingMultiplier;
   shoppingItems: ShoppingItem[];
@@ -22,10 +22,10 @@ type Props = {
   onServingMultiplierChange: (multiplier: RecipeServingMultiplier) => void;
 };
 
-// レシピ詳細のボトムシート。冷蔵庫照合・買い出し追加・手順確認を行う。
+// レシピ詳細のボトムシート。ストック照合・買い出し追加・手順確認を行う。
 export default function RecipeDetailSheet({
   adjustedRecipe,
-  fridgeItems,
+  stockItems,
   recipe,
   selectedServingMultiplier,
   shoppingItems,
@@ -88,8 +88,8 @@ export default function RecipeDetailSheet({
         </p>
       </div>
       <div className={styles.sheetSection}>
-        <RecipeFridgeCheck
-          fridgeItems={fridgeItems}
+        <RecipeStockCheck
+          stockItems={stockItems}
           onAddIngredient={onAddIngredient}
           recipe={adjustedRecipe}
           shoppingItems={shoppingItems}

@@ -3,7 +3,7 @@ import styles from '../App.module.css';
 import pageStyles from './MealPlan.module.css';
 import BottomSheet from '../components/BottomSheet';
 import type {
-  FridgeItem,
+  StockItem,
   MealAudience,
   MealPlanItem,
   MealPlanStatus,
@@ -38,7 +38,7 @@ const statusOptions: MealPlanStatus[] = ['候補', '予定'];
 function buildShareText(
   plans: MealPlanItem[],
   recipeMap: Map<string, Recipe>,
-  fridgeItems: FridgeItem[]
+  stockItems: StockItem[]
 ) {
   const planned = plans.filter((plan) => plan.status === '予定');
   const candidates = plans.filter((plan) => plan.status === '候補');
@@ -51,7 +51,7 @@ function buildShareText(
       return;
     }
 
-    const missingText = findMissingIngredients(recipe, fridgeItems)
+    const missingText = findMissingIngredients(recipe, stockItems)
       .map(formatIngredientText)
       .join('、');
     const burdenText = recipe.burdenTags.slice(0, 3).join(' / ');
@@ -77,7 +77,7 @@ function buildShareText(
 }
 
 function MealPlanPage({
-  fridgeItems,
+  stockItems,
   mealPlans,
   recipes,
   setMealPlans,
@@ -95,7 +95,7 @@ function MealPlanPage({
   const recipeMap = useMemo(() => new Map(recipes.map((recipe) => [recipe.id, recipe])), [recipes]);
   const plannedMeals = mealPlans.filter((plan) => plan.status === '予定');
   const candidateMeals = mealPlans.filter((plan) => plan.status === '候補');
-  const shareText = buildShareText(mealPlans, recipeMap, fridgeItems);
+  const shareText = buildShareText(mealPlans, recipeMap, stockItems);
 
   function updateForm(value: Partial<PlanForm>) {
     setForm((current) => ({ ...current, ...value }));
@@ -148,7 +148,7 @@ function MealPlanPage({
   function addPlansToShopping() {
     const plannedRecipeIds = new Set(mealPlans.map((plan) => plan.recipeId));
     const targetRecipes = recipes.filter((recipe) => plannedRecipeIds.has(recipe.id));
-    const result = addMissingIngredientsForRecipes(shoppingItems, targetRecipes, fridgeItems);
+    const result = addMissingIngredientsForRecipes(shoppingItems, targetRecipes, stockItems);
 
     setShoppingItems(result.nextShoppingItems);
     setShoppingStatus(

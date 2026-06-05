@@ -19,7 +19,7 @@ import type { RecipeServingMultiplier } from './types';
 //
 // 処理の流れ:
 //   1. レシピ一覧を表示し、タップで詳細シートを開く
-//   2. 詳細シートでは冷蔵庫との食材照合・買い出しリスト追加を行う
+//   2. 詳細シートではストックとの食材照合・買い出しリスト追加を行う
 //   3. 登録ボタンからフォームシートを開き、APIへ保存する
 //
 // 注意:
@@ -27,7 +27,7 @@ import type { RecipeServingMultiplier } from './types';
 // Spreadsheetの最新データを再取得する。
 // ============================================
 function RecipesPage({
-  fridgeItems,
+  stockItems,
   reloadRecipes,
   recipes,
   setShoppingItems,
@@ -49,11 +49,11 @@ function RecipesPage({
     [selectedRecipe, selectedServingMultiplier]
   );
 
-  // 冷蔵庫の食材と登録済みレシピの食材を合わせてサジェスト候補を作る。
+  // ストックの食材と登録済みレシピの食材を合わせてサジェスト候補を作る。
   const ingredientSuggestions = useMemo(() => {
-    const fridgeSuggestions: PrefixSuggestion[] = fridgeItems.map((item) => ({
+    const stockSuggestions: PrefixSuggestion[] = stockItems.map((item) => ({
       kana: '',
-      name: item.name,
+      name: item.ingredientName,
     }));
     const recipeSuggestions: PrefixSuggestion[] = recipes.flatMap((recipe) =>
       recipe.ingredients.map((ingredient) => ({
@@ -62,8 +62,8 @@ function RecipesPage({
       }))
     );
 
-    return uniqueSuggestionsByName([...fridgeSuggestions, ...recipeSuggestions]);
-  }, [fridgeItems, recipes]);
+    return uniqueSuggestionsByName([...stockSuggestions, ...recipeSuggestions]);
+  }, [stockItems, recipes]);
 
   // レシピ詳細シートを開く前に前回の買い出しステータスをリセットする。
   function openRecipe(recipe: Recipe) {
@@ -109,7 +109,7 @@ function RecipesPage({
 
       <section className={styles.section}>
         {recipeFilter.filteredRecipes.map((recipe) => {
-          const missingCount = findMissingIngredients(recipe, fridgeItems).length;
+          const missingCount = findMissingIngredients(recipe, stockItems).length;
 
           return (
             <button
@@ -153,7 +153,7 @@ function RecipesPage({
       {selectedRecipe && adjustedSelectedRecipe && (
         <RecipeDetailSheet
           adjustedRecipe={adjustedSelectedRecipe}
-          fridgeItems={fridgeItems}
+          stockItems={stockItems}
           recipe={selectedRecipe}
           selectedServingMultiplier={selectedServingMultiplier}
           shoppingItems={shoppingItems}

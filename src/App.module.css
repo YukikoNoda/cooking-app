@@ -236,7 +236,7 @@
   border-color: rgb(var(--accent-rgb) / 35%);
 }
 
-/* アイコンボタン。Fridge の削除ボタンと Recipes の食材削除ボタンで使う。 */
+/* アイコンボタン。ストックと Recipes の食材削除ボタンで使う。 */
 .iconButton {
   padding: 0 2px;
   font-size: 16px;
@@ -363,7 +363,7 @@
   アイテムレイアウト
  ============================================ */
 
-/* Fridge と Shopping で食材名・アイコンをグループ化する横並びレイアウト。 */
+/* ストックと Shopping で食材名・アイコンをグループ化する横並びレイアウト。 */
 .itemIdentity {
   display: flex;
   gap: 10px;
