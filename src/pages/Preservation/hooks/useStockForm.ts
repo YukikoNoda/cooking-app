@@ -34,7 +34,6 @@ export function useStockForm(
   function saveStock() {
     if (!stockForm.ingredientName || !stockForm.label || !stockForm.storedAt) return;
 
-    const nextCount = Number(stockForm.count) || 1;
     const nextStock: StockItem = {
       id: editingStockId || crypto.randomUUID(),
       methodId: stockForm.methodId || undefined,
@@ -43,7 +42,7 @@ export function useStockForm(
       location: stockForm.location,
       quantity: Number(stockForm.quantity) || 1,
       unit: stockForm.unit,
-      count: nextCount > 1 ? nextCount : undefined,
+      count: stockForm.useCount ? Number(stockForm.count) || 1 : undefined,
       storedAt: stockForm.storedAt,
       expiresAt: stockForm.expiresAt || undefined,
       memo: stockForm.memo,
@@ -63,14 +62,26 @@ export function useStockForm(
     setStockItems((current) => current.filter((item) => item.id !== id));
   }
 
-  // 個数を1減らす。1個以下になったら削除する。
+  // 量を減らす。0以下になったら削除する。
+  function reduceStockQuantity(id: string, used: number) {
+    setStockItems((current) =>
+      current.flatMap((item) => {
+        if (item.id !== id) return [item];
+        const nextQuantity = item.quantity - used;
+        if (nextQuantity <= 0) return [];
+        return [{ ...item, quantity: Math.round(nextQuantity * 100) / 100 }];
+      })
+    );
+  }
+
+  // 個数を1減らす。0になったら削除する。count=1のまま保持してモードを維持する。
   function decrementStockCount(id: string) {
     setStockItems((current) =>
       current.flatMap((item) => {
         if (item.id !== id) return [item];
         const nextCount = (item.count ?? 1) - 1;
         if (nextCount <= 0) return [];
-        return [{ ...item, count: nextCount === 1 ? undefined : nextCount }];
+        return [{ ...item, count: nextCount }];
       })
     );
   }
@@ -122,6 +133,7 @@ export function useStockForm(
     handleStoredAtChange,
     saveStock,
     removeStock,
+    reduceStockQuantity,
     decrementStockCount,
     openStockSheet,
     openStockSheetFromMethod,

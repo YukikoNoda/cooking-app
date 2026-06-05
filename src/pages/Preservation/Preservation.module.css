@@ -273,6 +273,25 @@
   text-decoration: underline;
 }
 
+/* 個数管理モードのトグルチェックボックス。 */
+.stockCountToggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.stockCountToggle input[type='checkbox'] {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
 /* 保存方法から追加するとき、食材名・方法・場所を固定情報として見せる。 */
 .stockLockedInfo {
   display: grid;

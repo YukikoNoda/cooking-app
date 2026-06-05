@@ -121,6 +121,7 @@ function PreservationPage({
               onEdit={stockForm.openStockEditSheet}
               onRemove={stockForm.removeStock}
               onDecrement={stockForm.decrementStockCount}
+              onReduceQuantity={stockForm.reduceStockQuantity}
             />
           ))}
         </section>

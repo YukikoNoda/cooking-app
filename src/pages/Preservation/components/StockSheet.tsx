@@ -97,7 +97,9 @@ function StockSheet({
         )}
         <div className={styles.formRow}>
           <label className={styles.fieldStack}>
-            <span className={styles.inputLabel}>量（1個あたり）</span>
+            <span className={styles.inputLabel}>
+              {stockForm.useCount ? '量（1個あたり）' : '量'}
+            </span>
             <input
               className={styles.input}
               placeholder="例：150"
@@ -119,17 +121,27 @@ function StockSheet({
             </select>
           </label>
         </div>
-        <label className={styles.fieldStack}>
-          <span className={styles.inputLabel}>個数（袋・回分など）</span>
+        <label className={pageStyles.stockCountToggle}>
           <input
-            className={styles.input}
-            placeholder="例：3"
-            type="number"
-            min="1"
-            value={stockForm.count}
-            onChange={(event) => onStockFormChange({ count: event.target.value })}
+            type="checkbox"
+            checked={stockForm.useCount}
+            onChange={(event) => onStockFormChange({ useCount: event.target.checked })}
           />
+          <span>個数で管理する（袋・パックを1個ずつ使う）</span>
         </label>
+        {stockForm.useCount && (
+          <label className={styles.fieldStack}>
+            <span className={styles.inputLabel}>個数</span>
+            <input
+              className={styles.input}
+              placeholder="例：3"
+              type="number"
+              min="1"
+              value={stockForm.count}
+              onChange={(event) => onStockFormChange({ count: event.target.value })}
+            />
+          </label>
+        )}
         <label className={styles.fieldStack}>
           <span className={styles.inputLabel}>保存日</span>
           <input
