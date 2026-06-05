@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import type { KeyboardEvent, MouseEvent } from 'react';
-import { IconPencil } from '@tabler/icons-react';
+import type { MouseEvent } from 'react';
+import { IconArrowDown, IconArrowUp, IconChevronDown, IconPencil } from '@tabler/icons-react';
 import styles from '../App.module.css';
 import pageStyles from './Preservation.module.css';
 import BottomSheet from '../components/BottomSheet';
@@ -12,6 +12,50 @@ const locations: StorageLocation[] = ['冷凍', '冷蔵', '常温'];
 const units = ['個', '本', '枚', 'g', 'kg', 'ml', '袋', '丁', 'パック'];
 
 type ActiveView = 'methods' | 'stocks';
+
+type MethodKind = '冷蔵保存' | '冷凍保存' | '下味冷凍' | '常温保存';
+
+const methodKinds: MethodKind[] = ['冷蔵保存', '冷凍保存', '下味冷凍', '常温保存'];
+
+const methodFormCopy: Record<
+  MethodKind,
+  {
+    methodPlaceholder: string;
+    preparationLabel: string;
+    preparationPlaceholder: string;
+    thawingLabel: string;
+    thawingPlaceholder: string;
+  }
+> = {
+  冷蔵保存: {
+    methodPlaceholder: '例：茹でて冷蔵',
+    preparationLabel: '冷蔵前の下処理',
+    preparationPlaceholder: '例：茹でて裂く、洗って水気を切る',
+    thawingLabel: '使い方',
+    thawingPlaceholder: '例：そのまま加熱する、汁物に入れる',
+  },
+  冷凍保存: {
+    methodPlaceholder: '例：そぎ切り冷凍',
+    preparationLabel: '冷凍前の切り方・包み方',
+    preparationPlaceholder: '例：そぎ切りにして1回分ずつ平たく包む',
+    thawingLabel: '解凍方法',
+    thawingPlaceholder: '例：冷蔵庫で半日。急ぐ時は流水で解凍する',
+  },
+  下味冷凍: {
+    methodPlaceholder: '例：しょうが醤油の下味冷凍',
+    preparationLabel: '切り方・漬け方',
+    preparationPlaceholder: '例：1食分に分けて調味料を揉み込む',
+    thawingLabel: '解凍・加熱方法',
+    thawingPlaceholder: '例：冷蔵庫で半日。凍ったままなら弱火でほぐす',
+  },
+  常温保存: {
+    methodPlaceholder: '例：乾物の小分け保存',
+    preparationLabel: '保存前の下処理',
+    preparationPlaceholder: '例：密閉袋に小分けする',
+    thawingLabel: '使い方',
+    thawingPlaceholder: '例：水で戻してから加熱する',
+  },
+};
 
 type MethodForm = {
   ingredientName: string;
@@ -37,6 +81,17 @@ type StockForm = {
   storedAt: string;
   expiresAt: string;
   memo: string;
+};
+
+type MethodGroup = {
+  ingredientName: string;
+  methods: PreservationMethod[];
+};
+
+type MethodEntryForm = MethodForm & {
+  id: string;
+  kind: MethodKind;
+  uiId: string;
 };
 
 const initialMethodForm: MethodForm = {
@@ -70,6 +125,16 @@ function expiryTone(days: number) {
   if (days <= 1) return 'danger';
   if (days <= 3) return 'warning';
   return 'fresh';
+}
+
+// 新しい保存方法フォーム行を作る。uiIdは未保存行の開閉や並び替えに使う。
+function createMethodEntry(): MethodEntryForm {
+  return {
+    ...initialMethodForm,
+    id: '',
+    kind: '冷凍保存',
+    uiId: crypto.randomUUID(),
+  };
 }
 
 // 数値入力が空のときはundefinedへ寄せ、任意項目として保存する。
@@ -126,6 +191,68 @@ function methodFormFromMethod(method: PreservationMethod): MethodForm {
   };
 }
 
+// 保存方法を複数編集用のフォーム行へ変換する。
+function methodEntryFromMethod(method: PreservationMethod): MethodEntryForm {
+  return {
+    ...methodFormFromMethod(method),
+    id: method.id,
+    kind: methodKindFromMethod(method),
+    uiId: method.id,
+  };
+}
+
+// フォーム行から保存方法データを作る。
+function methodFromEntry(entry: MethodEntryForm, ingredientName: string): PreservationMethod {
+  return {
+    id: entry.id || crypto.randomUUID(),
+    ingredientName,
+    methodName: entry.methodName,
+    location: locationFromMethodKind(entry.kind),
+    preparation: entry.preparation,
+    seasoning: entry.kind === '下味冷凍' ? entry.seasoning : 'なし',
+    portionQuantity: optionalNumber(entry.portionQuantity),
+    portionUnit: entry.portionUnit,
+    shelfLifeDays: optionalNumber(entry.shelfLifeDays),
+    thawing: entry.thawing,
+    suitedDishes: entry.suitedDishes,
+    memo: entry.memo,
+  };
+}
+
+// 保存方法の内容から、フォームで選ぶ保存タイプを推定する。
+function methodKindFromMethod(method: PreservationMethod): MethodKind {
+  if (method.location === '冷蔵') return '冷蔵保存';
+  if (method.location === '常温') return '常温保存';
+  if (method.seasoning && method.seasoning !== 'なし') return '下味冷凍';
+  return '冷凍保存';
+}
+
+// 保存タイプを保存場所へ変換する。
+function locationFromMethodKind(kind: MethodKind): StorageLocation {
+  if (kind === '冷蔵保存') return '冷蔵';
+  if (kind === '常温保存') return '常温';
+  return '冷凍';
+}
+
+// 保存方法を食材名ごとにまとめる。
+function groupMethodsByIngredient(methods: PreservationMethod[]) {
+  const groups = new Map<string, PreservationMethod[]>();
+
+  methods.forEach((method) => {
+    const currentMethods = groups.get(method.ingredientName) || [];
+    groups.set(method.ingredientName, [...currentMethods, method]);
+  });
+
+  return [...groups.entries()]
+    .map(
+      ([ingredientName, groupedMethods]): MethodGroup => ({
+        ingredientName,
+        methods: groupedMethods,
+      })
+    )
+    .sort((a, b) => a.ingredientName.localeCompare(b.ingredientName));
+}
+
 // ============================================
 // PreservationPage: 保存方法テンプレートと実ストックを管理する
 //
@@ -144,18 +271,19 @@ function PreservationPage({
   stockItems,
 }: PreservationPageProps) {
   const [activeView, setActiveView] = useState<ActiveView>('stocks');
-  const [isMethodOpen, setIsMethodOpen] = useState(false);
+  const [isMethodGroupOpen, setIsMethodGroupOpen] = useState(false);
   const [isStockOpen, setIsStockOpen] = useState(false);
-  const [editingMethodId, setEditingMethodId] = useState<string | null>(null);
+  const [editingIngredientName, setEditingIngredientName] = useState<string | null>(null);
   const [editingStockId, setEditingStockId] = useState<string | null>(null);
-  const [methodForm, setMethodForm] = useState(initialMethodForm);
+  const [groupIngredientName, setGroupIngredientName] = useState('');
+  const [methodEntries, setMethodEntries] = useState<MethodEntryForm[]>(() => [
+    createMethodEntry(),
+  ]);
+  const [expandedMethodEntryIds, setExpandedMethodEntryIds] = useState<string[]>([]);
   const [stockForm, setStockForm] = useState(initialStockForm);
 
-  const sortedMethods = useMemo(
-    () =>
-      [...preservationMethods].sort((a, b) =>
-        `${a.ingredientName}${a.methodName}`.localeCompare(`${b.ingredientName}${b.methodName}`)
-      ),
+  const methodGroups = useMemo(
+    () => groupMethodsByIngredient(preservationMethods),
     [preservationMethods]
   );
 
@@ -169,14 +297,67 @@ function PreservationPage({
     [stockItems]
   );
 
-  // 保存方法フォームの一部だけを更新する。
-  function updateMethodForm(value: Partial<MethodForm>) {
-    setMethodForm((current) => ({ ...current, ...value }));
-  }
-
   // ストックフォームの一部だけを更新する。
   function updateStockForm(value: Partial<StockForm>) {
     setStockForm((current) => ({ ...current, ...value }));
+  }
+
+  // 保存方法フォームの指定行を更新する。
+  function updateMethodEntry(index: number, value: Partial<MethodEntryForm>) {
+    setMethodEntries((current) =>
+      current.map((entry, entryIndex) => {
+        if (entryIndex !== index) return entry;
+
+        const nextEntry = { ...entry, ...value };
+        if (value.kind) {
+          nextEntry.location = locationFromMethodKind(value.kind);
+          nextEntry.seasoning =
+            value.kind === '下味冷凍' && nextEntry.seasoning === 'なし' ? '' : nextEntry.seasoning;
+        }
+
+        return nextEntry;
+      })
+    );
+  }
+
+  // 同じ食材に保存方法フォームを1件追加する。
+  function addMethodEntry() {
+    const nextEntry = createMethodEntry();
+    setMethodEntries((current) => [...current, nextEntry]);
+    setExpandedMethodEntryIds((current) => [...current, nextEntry.uiId]);
+  }
+
+  // 指定した保存方法フォームを削除する。最低1件は入力欄を残す。
+  function removeMethodEntry(index: number) {
+    setMethodEntries((current) => {
+      if (current.length <= 1) return current;
+      const removedEntry = current[index];
+      setExpandedMethodEntryIds((ids) => ids.filter((id) => id !== removedEntry.uiId));
+      return current.filter((_, entryIndex) => entryIndex !== index);
+    });
+  }
+
+  // 保存方法フォーム行を開閉する。
+  function toggleMethodEntry(uiId: string) {
+    setExpandedMethodEntryIds((current) => {
+      if (current.includes(uiId)) return current.filter((id) => id !== uiId);
+      return [...current, uiId];
+    });
+  }
+
+  // 保存方法フォーム行を上下へ移動する。
+  function moveMethodEntry(index: number, direction: -1 | 1) {
+    setMethodEntries((current) => {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= current.length) return current;
+
+      const nextEntries = [...current];
+      [nextEntries[index], nextEntries[targetIndex]] = [
+        nextEntries[targetIndex],
+        nextEntries[index],
+      ];
+      return nextEntries;
+    });
   }
 
   // 保存方法選択時に、ストック登録で忘れやすい切り方・量・単位を引き継ぐ。
@@ -189,47 +370,69 @@ function PreservationPage({
     setStockForm((current) => ({ ...current, ...stockFormFromMethod(method) }));
   }
 
-  // 保存方法テンプレートを追加または更新する。
-  function saveMethod() {
-    if (!methodForm.ingredientName || !methodForm.methodName) return;
+  // 食材ごとの保存方法をまとめて追加または更新する。
+  function saveMethodGroup() {
+    const nextIngredientName = groupIngredientName.trim();
+    if (!nextIngredientName) return;
 
-    const nextMethod: PreservationMethod = {
-      id: editingMethodId || crypto.randomUUID(),
-      ingredientName: methodForm.ingredientName,
-      methodName: methodForm.methodName,
-      location: methodForm.location,
-      preparation: methodForm.preparation,
-      seasoning: methodForm.seasoning,
-      portionQuantity: optionalNumber(methodForm.portionQuantity),
-      portionUnit: methodForm.portionUnit,
-      shelfLifeDays: optionalNumber(methodForm.shelfLifeDays),
-      thawing: methodForm.thawing,
-      suitedDishes: methodForm.suitedDishes,
-      memo: methodForm.memo,
-    };
+    const nextMethods = methodEntries
+      .filter((entry) => entry.methodName.trim())
+      .map((entry) => methodFromEntry(entry, nextIngredientName));
+    if (nextMethods.length === 0) return;
+
+    const nextMethodIds = new Set(nextMethods.map((method) => method.id));
 
     setPreservationMethods((current) => {
-      if (!editingMethodId) return [...current, nextMethod];
-      return current.map((method) => (method.id === editingMethodId ? nextMethod : method));
+      const methodsOutsideGroup = editingIngredientName
+        ? current.filter((method) => method.ingredientName !== editingIngredientName)
+        : current;
+
+      return [...methodsOutsideGroup, ...nextMethods];
     });
-    setMethodForm(initialMethodForm);
-    setEditingMethodId(null);
-    setIsMethodOpen(false);
+    setStockItems((current) =>
+      current.map((item) => {
+        if (!item.methodId) return item;
+        const wasInEditingGroup = preservationMethods.some(
+          (method) => method.id === item.methodId && method.ingredientName === editingIngredientName
+        );
+        if (!wasInEditingGroup || nextMethodIds.has(item.methodId)) return item;
+        return { ...item, methodId: undefined };
+      })
+    );
+    const nextEmptyEntry = createMethodEntry();
+    setGroupIngredientName('');
+    setMethodEntries([nextEmptyEntry]);
+    setExpandedMethodEntryIds([nextEmptyEntry.uiId]);
+    setEditingIngredientName(null);
+    setIsMethodGroupOpen(false);
   }
 
-  // 編集中の保存方法を削除する。既存ストックは実物記録として残す。
-  function deleteEditingMethod() {
-    if (!editingMethodId) return;
+  // 編集中の食材に紐づく保存方法をまとめて削除する。
+  function deleteEditingMethodGroup() {
+    if (!editingIngredientName) return;
 
-    setPreservationMethods((current) => current.filter((method) => method.id !== editingMethodId));
+    const deletingMethodIds = new Set(
+      preservationMethods
+        .filter((method) => method.ingredientName === editingIngredientName)
+        .map((method) => method.id)
+    );
+
+    setPreservationMethods((current) =>
+      current.filter((method) => method.ingredientName !== editingIngredientName)
+    );
     setStockItems((current) =>
       current.map((item) =>
-        item.methodId === editingMethodId ? { ...item, methodId: undefined } : item
+        item.methodId && deletingMethodIds.has(item.methodId)
+          ? { ...item, methodId: undefined }
+          : item
       )
     );
-    setMethodForm(initialMethodForm);
-    setEditingMethodId(null);
-    setIsMethodOpen(false);
+    const nextEmptyEntry = createMethodEntry();
+    setGroupIngredientName('');
+    setMethodEntries([nextEmptyEntry]);
+    setExpandedMethodEntryIds([nextEmptyEntry.uiId]);
+    setEditingIngredientName(null);
+    setIsMethodGroupOpen(false);
   }
 
   // ストックを追加または更新する。
@@ -265,9 +468,12 @@ function PreservationPage({
 
   // 空のフォームで保存方法追加シートを開く。
   function openMethodSheet() {
-    setEditingMethodId(null);
-    setMethodForm(initialMethodForm);
-    setIsMethodOpen(true);
+    const nextEmptyEntry = createMethodEntry();
+    setEditingIngredientName(null);
+    setGroupIngredientName('');
+    setMethodEntries([nextEmptyEntry]);
+    setExpandedMethodEntryIds([nextEmptyEntry.uiId]);
+    setIsMethodGroupOpen(true);
   }
 
   // 保存方法を選ばずにストック追加シートを開く。
@@ -284,12 +490,15 @@ function PreservationPage({
     setIsStockOpen(true);
   }
 
-  // 保存方法カード右上の編集ボタンから、テンプレート編集シートを開く。
-  function openMethodEditSheet(event: MouseEvent<HTMLButtonElement>, method: PreservationMethod) {
+  // 食材カード右上の編集ボタンから、その食材の保存方法編集シートを開く。
+  function openMethodGroupEditSheet(event: MouseEvent<HTMLButtonElement>, group: MethodGroup) {
     event.stopPropagation();
-    setEditingMethodId(method.id);
-    setMethodForm(methodFormFromMethod(method));
-    setIsMethodOpen(true);
+    const entries = group.methods.map(methodEntryFromMethod);
+    setEditingIngredientName(group.ingredientName);
+    setGroupIngredientName(group.ingredientName);
+    setMethodEntries(entries);
+    setExpandedMethodEntryIds(entries[0] ? [entries[0].uiId] : []);
+    setIsMethodGroupOpen(true);
   }
 
   // 既存ストックの日付・量・メモを変えるための編集シートを開く。
@@ -299,80 +508,43 @@ function PreservationPage({
     setIsStockOpen(true);
   }
 
-  // 保存方法カードをキーボード操作でもストック追加へ進められるようにする。
-  function handleMethodCardKeyDown(event: KeyboardEvent<HTMLElement>, method: PreservationMethod) {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-
-    event.preventDefault();
-    openStockSheetFromMethod(method);
-  }
-
-  // 保存方法カードを表示する。
-  function renderMethod(method: PreservationMethod) {
+  // 食材ごとの保存方法カードを表示する。
+  function renderMethodGroup(group: MethodGroup) {
     return (
       <article
         className={`${styles.card} ${styles.compactCard} ${pageStyles.methodCard}`}
-        key={method.id}
-        role="button"
-        tabIndex={0}
-        onClick={() => openStockSheetFromMethod(method)}
-        onKeyDown={(event) => handleMethodCardKeyDown(event, method)}
+        key={group.ingredientName}
       >
         <div className={pageStyles.cardHeader}>
           <div>
-            <div className={styles.cardTitle}>{method.ingredientName}</div>
-            <div className={styles.cardMeta}>
-              {method.methodName} ・ {method.location}
-            </div>
+            <div className={styles.cardTitle}>{group.ingredientName}</div>
+            <div className={styles.cardMeta}>保存方法 {group.methods.length}件</div>
           </div>
           <button
             className={pageStyles.methodEditButton}
             type="button"
-            aria-label={`${method.ingredientName} ${method.methodName}を編集`}
-            onClick={(event) => openMethodEditSheet(event, method)}
+            aria-label={`${group.ingredientName}の保存方法を編集`}
+            onClick={(event) => openMethodGroupEditSheet(event, group)}
           >
             <IconPencil size={22} stroke={1.7} aria-hidden="true" />
           </button>
         </div>
-        <div className={styles.chipRow}>
-          {method.portionQuantity && method.portionUnit && (
-            <span className={styles.chip}>
-              1回 {method.portionQuantity}
-              {method.portionUnit}
-            </span>
-          )}
-          {method.shelfLifeDays && (
-            <span className={styles.chip}>目安 {method.shelfLifeDays}日</span>
-          )}
-          {method.seasoning && method.seasoning !== 'なし' && (
-            <span className={styles.chip}>下味あり</span>
-          )}
-        </div>
-        <div className={pageStyles.detailGrid}>
-          {method.preparation && (
-            <div>
-              <span className={pageStyles.detailLabel}>下処理</span>
-              <p className={pageStyles.detailText}>{method.preparation}</p>
+        <div className={pageStyles.methodSummaryList}>
+          {group.methods.map((method) => (
+            <div className={pageStyles.methodSummaryRow} key={method.id}>
+              <div>
+                <span className={pageStyles.methodSummaryKind}>{methodKindFromMethod(method)}</span>
+                <span className={pageStyles.methodSummaryName}>{method.methodName}</span>
+              </div>
+              <button
+                className={pageStyles.methodStockButton}
+                type="button"
+                onClick={() => openStockSheetFromMethod(method)}
+              >
+                ストック追加
+              </button>
             </div>
-          )}
-          {method.thawing && (
-            <div>
-              <span className={pageStyles.detailLabel}>解凍</span>
-              <p className={pageStyles.detailText}>{method.thawing}</p>
-            </div>
-          )}
-          {method.suitedDishes && (
-            <div>
-              <span className={pageStyles.detailLabel}>向いている料理</span>
-              <p className={pageStyles.detailText}>{method.suitedDishes}</p>
-            </div>
-          )}
-          {method.memo && (
-            <div>
-              <span className={pageStyles.detailLabel}>メモ</span>
-              <p className={pageStyles.detailText}>{method.memo}</p>
-            </div>
-          )}
+          ))}
         </div>
       </article>
     );
@@ -457,7 +629,7 @@ function PreservationPage({
 
       <section className={styles.section}>
         <button
-          className={styles.btnPrimary}
+          className={activeView === 'methods' ? pageStyles.secondaryAddButton : styles.btnPrimary}
           type="button"
           onClick={activeView === 'methods' ? openMethodSheet : openStockSheet}
         >
@@ -467,8 +639,8 @@ function PreservationPage({
 
       {activeView === 'methods' && (
         <section className={styles.section}>
-          <div className={styles.sectionLabel}>保存方法 {sortedMethods.length}件</div>
-          {sortedMethods.map(renderMethod)}
+          <div className={styles.sectionLabel}>食材別の保存方法 {methodGroups.length}件</div>
+          {methodGroups.map(renderMethodGroup)}
         </section>
       )}
 
@@ -479,11 +651,11 @@ function PreservationPage({
         </section>
       )}
 
-      {isMethodOpen && (
+      {isMethodGroupOpen && (
         <BottomSheet
-          ariaLabel={editingMethodId ? '保存方法を編集' : '保存方法を追加'}
-          title={editingMethodId ? '保存方法を編集' : '保存方法を追加'}
-          onClose={() => setIsMethodOpen(false)}
+          ariaLabel={editingIngredientName ? '保存方法を編集' : '保存方法を追加'}
+          title={editingIngredientName ? '保存方法を編集' : '保存方法を追加'}
+          onClose={() => setIsMethodGroupOpen(false)}
         >
           <div className={styles.formStack}>
             <label className={styles.fieldStack}>
@@ -491,122 +663,215 @@ function PreservationPage({
               <input
                 className={styles.input}
                 placeholder="例：鶏むね肉"
-                value={methodForm.ingredientName}
-                onChange={(event) => updateMethodForm({ ingredientName: event.target.value })}
+                value={groupIngredientName}
+                onChange={(event) => setGroupIngredientName(event.target.value)}
               />
             </label>
-            <label className={styles.fieldStack}>
-              <span className={styles.inputLabel}>保存名</span>
-              <input
-                className={styles.input}
-                placeholder="例：そぎ切り冷凍"
-                value={methodForm.methodName}
-                onChange={(event) => updateMethodForm({ methodName: event.target.value })}
-              />
-            </label>
-            <label className={styles.fieldStack}>
-              <span className={styles.inputLabel}>保存場所</span>
-              <select
-                className={styles.input}
-                value={methodForm.location}
-                onChange={(event) =>
-                  updateMethodForm({ location: event.target.value as StorageLocation })
-                }
-              >
-                {locations.map((location) => (
-                  <option key={location}>{location}</option>
-                ))}
-              </select>
-            </label>
-            <div className={styles.formRow}>
-              <label className={styles.fieldStack}>
-                <span className={styles.inputLabel}>1回分</span>
-                <input
-                  className={styles.input}
-                  placeholder="例：150"
-                  type="number"
-                  value={methodForm.portionQuantity}
-                  onChange={(event) => updateMethodForm({ portionQuantity: event.target.value })}
-                />
-              </label>
-              <label className={styles.fieldStack}>
-                <span className={styles.inputLabel}>単位</span>
-                <select
-                  className={styles.input}
-                  value={methodForm.portionUnit}
-                  onChange={(event) => updateMethodForm({ portionUnit: event.target.value })}
-                >
-                  {units.map((unit) => (
-                    <option key={unit}>{unit}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <label className={styles.fieldStack}>
-              <span className={styles.inputLabel}>保存目安（日数）</span>
-              <input
-                className={styles.input}
-                placeholder="例：21"
-                type="number"
-                value={methodForm.shelfLifeDays}
-                onChange={(event) => updateMethodForm({ shelfLifeDays: event.target.value })}
-              />
-            </label>
-            <label className={styles.fieldStack}>
-              <span className={styles.inputLabel}>下処理・切り方</span>
-              <textarea
-                className={`${styles.input} ${styles.textarea}`}
-                placeholder="例：そぎ切りにして1回分ずつ平たく包む"
-                value={methodForm.preparation}
-                onChange={(event) => updateMethodForm({ preparation: event.target.value })}
-              />
-            </label>
-            <label className={styles.fieldStack}>
-              <span className={styles.inputLabel}>下味</span>
-              <input
-                className={styles.input}
-                placeholder="例：醤油・酒・しょうが"
-                value={methodForm.seasoning}
-                onChange={(event) => updateMethodForm({ seasoning: event.target.value })}
-              />
-            </label>
-            <label className={styles.fieldStack}>
-              <span className={styles.inputLabel}>解凍方法</span>
-              <textarea
-                className={`${styles.input} ${styles.textarea}`}
-                placeholder="例：冷蔵庫で半日。急ぐ時は流水で解凍する"
-                value={methodForm.thawing}
-                onChange={(event) => updateMethodForm({ thawing: event.target.value })}
-              />
-            </label>
-            <label className={styles.fieldStack}>
-              <span className={styles.inputLabel}>向いている料理</span>
-              <input
-                className={styles.input}
-                placeholder="例：炒め物、照り焼き、スープ"
-                value={methodForm.suitedDishes}
-                onChange={(event) => updateMethodForm({ suitedDishes: event.target.value })}
-              />
-            </label>
-            <label className={styles.fieldStack}>
-              <span className={styles.inputLabel}>メモ</span>
-              <textarea
-                className={`${styles.input} ${styles.textarea}`}
-                placeholder="例：平たくすると解凍が早い"
-                value={methodForm.memo}
-                onChange={(event) => updateMethodForm({ memo: event.target.value })}
-              />
-            </label>
-            <button className={styles.btnPrimary} type="button" onClick={saveMethod}>
-              {editingMethodId ? '更新する' : '追加する'}
+            {methodEntries.map((entry, index) => {
+              const copy = methodFormCopy[entry.kind];
+              const isExpanded = expandedMethodEntryIds.includes(entry.uiId);
+              const entryTitle = entry.methodName || '保存方法を入力';
+
+              return (
+                <div className={pageStyles.methodEditorBlock} key={entry.uiId}>
+                  <div className={pageStyles.methodEditorHeader}>
+                    <button
+                      className={pageStyles.methodEditorToggle}
+                      type="button"
+                      aria-expanded={isExpanded}
+                      onClick={() => toggleMethodEntry(entry.uiId)}
+                    >
+                      <span>
+                        <span className={pageStyles.methodEditorKind}>{entry.kind}</span>
+                        <span className={pageStyles.methodEditorTitle}>{entryTitle}</span>
+                      </span>
+                      <IconChevronDown
+                        className={
+                          isExpanded
+                            ? `${pageStyles.methodEditorChevron} ${pageStyles.open}`
+                            : pageStyles.methodEditorChevron
+                        }
+                        size={18}
+                        stroke={2}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    <div className={pageStyles.methodEditorActions}>
+                      <button
+                        className={pageStyles.methodEntryMoveButton}
+                        type="button"
+                        aria-label={`${entryTitle}を上へ移動`}
+                        disabled={index === 0}
+                        onClick={() => moveMethodEntry(index, -1)}
+                      >
+                        <IconArrowUp size={17} stroke={2} aria-hidden="true" />
+                      </button>
+                      <button
+                        className={pageStyles.methodEntryMoveButton}
+                        type="button"
+                        aria-label={`${entryTitle}を下へ移動`}
+                        disabled={index === methodEntries.length - 1}
+                        onClick={() => moveMethodEntry(index, 1)}
+                      >
+                        <IconArrowDown size={17} stroke={2} aria-hidden="true" />
+                      </button>
+                      {methodEntries.length > 1 && (
+                        <button
+                          className={pageStyles.methodEntryRemoveButton}
+                          type="button"
+                          onClick={() => removeMethodEntry(index)}
+                        >
+                          削除
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {isExpanded && (
+                    <div className={pageStyles.methodEditorBody}>
+                      <label className={styles.fieldStack}>
+                        <span className={styles.inputLabel}>保存タイプ</span>
+                        <select
+                          className={styles.input}
+                          value={entry.kind}
+                          onChange={(event) =>
+                            updateMethodEntry(index, { kind: event.target.value as MethodKind })
+                          }
+                        >
+                          {methodKinds.map((kind) => (
+                            <option key={kind}>{kind}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className={styles.fieldStack}>
+                        <span className={styles.inputLabel}>保存方法</span>
+                        <input
+                          className={styles.input}
+                          placeholder={copy.methodPlaceholder}
+                          value={entry.methodName}
+                          onChange={(event) =>
+                            updateMethodEntry(index, { methodName: event.target.value })
+                          }
+                        />
+                      </label>
+                      <div className={styles.formRow}>
+                        <label className={styles.fieldStack}>
+                          <span className={styles.inputLabel}>1回分の量</span>
+                          <input
+                            className={styles.input}
+                            placeholder="例：150"
+                            type="number"
+                            value={entry.portionQuantity}
+                            onChange={(event) =>
+                              updateMethodEntry(index, { portionQuantity: event.target.value })
+                            }
+                          />
+                        </label>
+                        <label className={styles.fieldStack}>
+                          <span className={styles.inputLabel}>単位</span>
+                          <select
+                            className={styles.input}
+                            value={entry.portionUnit}
+                            onChange={(event) =>
+                              updateMethodEntry(index, { portionUnit: event.target.value })
+                            }
+                          >
+                            {units.map((unit) => (
+                              <option key={unit}>{unit}</option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+                      <label className={styles.fieldStack}>
+                        <span className={styles.inputLabel}>保存目安（日数）</span>
+                        <input
+                          className={styles.input}
+                          placeholder="例：21"
+                          type="number"
+                          value={entry.shelfLifeDays}
+                          onChange={(event) =>
+                            updateMethodEntry(index, { shelfLifeDays: event.target.value })
+                          }
+                        />
+                      </label>
+                      <label className={styles.fieldStack}>
+                        <span className={styles.inputLabel}>{copy.preparationLabel}</span>
+                        <textarea
+                          className={`${styles.input} ${styles.textarea}`}
+                          placeholder={copy.preparationPlaceholder}
+                          value={entry.preparation}
+                          onChange={(event) =>
+                            updateMethodEntry(index, { preparation: event.target.value })
+                          }
+                        />
+                      </label>
+                      {entry.kind === '下味冷凍' && (
+                        <label className={styles.fieldStack}>
+                          <span className={styles.inputLabel}>下味の内容</span>
+                          <input
+                            className={styles.input}
+                            placeholder="例：醤油・酒・しょうが"
+                            value={entry.seasoning}
+                            onChange={(event) =>
+                              updateMethodEntry(index, { seasoning: event.target.value })
+                            }
+                          />
+                        </label>
+                      )}
+                      <label className={styles.fieldStack}>
+                        <span className={styles.inputLabel}>{copy.thawingLabel}</span>
+                        <textarea
+                          className={`${styles.input} ${styles.textarea}`}
+                          placeholder={copy.thawingPlaceholder}
+                          value={entry.thawing}
+                          onChange={(event) =>
+                            updateMethodEntry(index, { thawing: event.target.value })
+                          }
+                        />
+                      </label>
+                      <label className={styles.fieldStack}>
+                        <span className={styles.inputLabel}>向いている料理</span>
+                        <input
+                          className={styles.input}
+                          placeholder="例：炒め物、照り焼き、スープ"
+                          value={entry.suitedDishes}
+                          onChange={(event) =>
+                            updateMethodEntry(index, { suitedDishes: event.target.value })
+                          }
+                        />
+                      </label>
+                      <label className={styles.fieldStack}>
+                        <span className={styles.inputLabel}>メモ</span>
+                        <textarea
+                          className={`${styles.input} ${styles.textarea}`}
+                          placeholder="例：平たくすると解凍が早い"
+                          value={entry.memo}
+                          onChange={(event) =>
+                            updateMethodEntry(index, { memo: event.target.value })
+                          }
+                        />
+                      </label>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+            <button
+              className={pageStyles.secondaryAddButton}
+              type="button"
+              onClick={addMethodEntry}
+            >
+              + 保存方法を追加
             </button>
-            {editingMethodId && (
+            <button className={styles.btnPrimary} type="button" onClick={saveMethodGroup}>
+              {editingIngredientName ? '更新する' : '追加する'}
+            </button>
+            {editingIngredientName && (
               <button
                 className={pageStyles.deleteButton}
                 type="button"
-                onClick={deleteEditingMethod}
+                onClick={deleteEditingMethodGroup}
               >
-                保存方法を削除
+                この食材の保存方法を削除
               </button>
             )}
           </div>

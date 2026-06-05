@@ -30,17 +30,93 @@
   box-shadow: 0 1px 4px rgb(0 0 0 / 6%);
 }
 
+/* 保存方法の追加は低頻度なので、ストック追加より控えめにする。 */
+.secondaryAddButton {
+  width: 100%;
+  padding: 12px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent);
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid rgb(var(--accent-rgb) / 24%);
+  border-radius: 10px;
+}
+
+.secondaryAddButton:hover {
+  background: rgb(var(--accent-rgb) / 5%);
+}
+
+.secondaryAddButton:focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb) / 55%);
+  outline-offset: 2px;
+}
+
 /* ============================================
   カード
  ============================================ */
 
-/* 保存方法カード全体をストック追加の入口にする。 */
+/* 保存方法カードは読むための情報カードとして扱う。 */
 .methodCard {
-  cursor: pointer;
+  cursor: default;
 }
 
-.methodCard:hover {
-  border-color: rgb(var(--accent-rgb) / 28%);
+.methodCard:active {
+  opacity: 1;
+}
+
+/* 食材カード内に保存方法の種類だけを軽く並べる。 */
+.methodSummaryList {
+  display: grid;
+  gap: 8px;
+}
+
+.methodSummaryRow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.methodSummaryRow:first-child {
+  border-top: none;
+}
+
+.methodSummaryKind {
+  display: block;
+  font-size: 11px;
+  color: var(--text-subtle);
+}
+
+.methodSummaryName {
+  display: block;
+  font-size: 13px;
+  color: var(--text-h);
+}
+
+.methodStockButton {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--surface);
+  cursor: pointer;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+}
+
+.methodStockButton:hover {
+  background: var(--accent-strong);
+}
+
+.methodStockButton:focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb) / 55%);
+  outline-offset: 2px;
 }
 
 /* 保存方法の編集は削除より軽い右上アイコンとして置く。 */
@@ -87,6 +163,114 @@
 .deleteButton:focus-visible {
   outline: 2px solid rgb(239 68 68 / 45%);
   outline-offset: 2px;
+}
+
+/* 複数の保存方法を1つの食材内で編集するための区切り。 */
+.methodEditorBlock {
+  display: grid;
+  gap: 0;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.methodEditorHeader {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 10px 12px;
+}
+
+.methodEditorToggle {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 0;
+  font-family: var(--sans);
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+
+.methodEditorKind {
+  display: block;
+  font-size: 11px;
+  color: var(--text-subtle);
+}
+
+.methodEditorTitle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-h);
+  white-space: nowrap;
+}
+
+.methodEditorChevron {
+  flex-shrink: 0;
+  color: var(--text-light);
+  transition: transform 0.15s ease;
+}
+
+.methodEditorChevron.open {
+  transform: rotate(180deg);
+}
+
+.methodEditorActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  align-items: center;
+}
+
+.methodEntryMoveButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: var(--text-light);
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.methodEntryMoveButton:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.methodEntryMoveButton:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: rgb(var(--accent-rgb) / 24%);
+}
+
+.methodEditorBody {
+  display: grid;
+  gap: 12px;
+  padding: 0 12px 12px;
+}
+
+.methodEntryRemoveButton {
+  padding: 0;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: #ef4444;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+
+.methodEntryRemoveButton:hover {
+  text-decoration: underline;
 }
 
 /* タイトルと操作を左右に分け、長い食材名でもボタンを押しやすくする。 */
@@ -158,4 +342,28 @@
   font-size: 13px;
   line-height: 1.6;
   color: var(--text);
+}
+
+/* 保存方法から続けてストック化するためのカード内アクション。 */
+.inlineAction {
+  width: 100%;
+  padding: 12px;
+  margin-top: 12px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--surface);
+  cursor: pointer;
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+}
+
+.inlineAction:hover {
+  background: var(--accent-strong);
+}
+
+.inlineAction:focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb) / 55%);
+  outline-offset: 2px;
 }
