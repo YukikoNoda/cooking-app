@@ -116,17 +116,6 @@ function MethodGroupSheet({
                     aria-hidden="true"
                   />
                 </button>
-                {methodEntries.length > 1 && (
-                  <button
-                    className={pageStyles.methodEntryRemoveButton}
-                    type="button"
-                    onClick={() => {
-                      if (window.confirm(`${entryTitle}を削除しますか？`)) onRemoveEntry(index);
-                    }}
-                  >
-                    削除
-                  </button>
-                )}
               </div>
               {isExpanded && (
                 <div className={pageStyles.methodEditorBody}>
@@ -246,6 +235,17 @@ function MethodGroupSheet({
                       onChange={(event) => onUpdateEntry(index, { memo: event.target.value })}
                     />
                   </label>
+                  {methodEntries.length > 1 && (
+                    <button
+                      className={pageStyles.methodEntryRemoveButton}
+                      type="button"
+                      onClick={() => {
+                        if (window.confirm(`${entryTitle}を削除しますか？`)) onRemoveEntry(index);
+                      }}
+                    >
+                      この保存方法を削除
+                    </button>
+                  )}
                 </div>
               )}
             </div>
