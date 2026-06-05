@@ -1,15 +1,19 @@
 import { useMemo, useState } from 'react';
+import type { KeyboardEvent, MouseEvent } from 'react';
+import { IconClock, IconCopy, IconUser } from '@tabler/icons-react';
 import styles from '../App.module.css';
 import pageStyles from './TodayMeal.module.css';
 import BottomSheet from '../components/BottomSheet';
 import RecipeFridgeCheck from './Recipes/components/RecipeFridgeCheck';
+import RecipePrepNotes from './Recipes/components/RecipePrepNotes';
+import RecipeSeasoningMemo from './Recipes/components/RecipeSeasoningMemo';
+import recipeStyles from './Recipes/Recipes.module.css';
 import { formatServingNumber, scaleRecipeIngredients } from './Recipes/recipesUtils';
 import type { Recipe } from '../types/domain';
 import type { TodayMealPageProps } from '../types/pageProps';
 import { daysUntilExpiry } from '../utils/dateUtils';
 import {
   addIngredientToShopping,
-  addMissingIngredientsToShopping,
   findMissingIngredients,
   formatIngredientText,
 } from '../utils/shoppingUtils';
@@ -27,59 +31,6 @@ type ActionStatus = {
   recipeId: string;
   text: string;
 };
-
-function RecipeSupportDetails({ recipe }: { recipe: Recipe }) {
-  const tools = recipe.tools ?? [];
-
-  if (tools.length === 0) {
-    return null;
-  }
-
-  return (
-    <div className={styles.supportGrid}>
-      {tools.length > 0 && (
-        <section className={styles.supportBlock}>
-          <div className={styles.sectionLabel}>道具</div>
-          <div className={styles.chipRow}>
-            {tools.map((tool) => (
-              <span className={styles.chip} key={tool}>
-                {tool}
-              </span>
-            ))}
-          </div>
-        </section>
-      )}
-    </div>
-  );
-}
-
-function RecipeSeasoningMemo({ recipe }: { recipe: Recipe }) {
-  if (!recipe.seasoningTemplate) return null;
-
-  return (
-    <section className={styles.supportBlock}>
-      <div className={styles.sectionLabel}>味付けメモ</div>
-      <p className={styles.supportText}>{recipe.seasoningTemplate}</p>
-    </section>
-  );
-}
-
-function RecipePrepNotes({ recipe }: { recipe: Recipe }) {
-  const prepNotes = recipe.prepNotes ?? [];
-
-  if (prepNotes.length === 0) return null;
-
-  return (
-    <section className={styles.supportBlock}>
-      <div className={styles.sectionLabel}>下準備メモ</div>
-      <ul className={styles.miniList}>
-        {prepNotes.map((note) => (
-          <li key={note}>{note}</li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 
 // おすすめ理由を、今あるレシピ・冷蔵庫情報だけで短く作る。
 function buildRecommendationReasons(
@@ -172,6 +123,7 @@ function TodayMealPage({
   shoppingItems,
 }: TodayMealPageProps) {
   const [people, setPeople] = useState(1);
+  const [peopleInput, setPeopleInput] = useState('1');
   const [selectedRecipe, setSelectedRecipe] = useState<SuggestedRecipe | null>(null);
   const [copyStatus, setCopyStatus] = useState<ActionStatus | null>(null);
   const [shoppingStatus, setShoppingStatus] = useState<ActionStatus | null>(null);
@@ -196,25 +148,21 @@ function TodayMealPage({
 
   // 作る人数はフィルターではなく、提案後の材料量調整だけに使う。
   function updatePeople(value: string) {
-    const nextPeople = Number(value);
-    if (Number.isNaN(nextPeople)) return;
+    setPeopleInput(value);
 
-    setPeople(Math.max(1, nextPeople));
+    if (value === '') return;
+
+    const nextPeople = Number(value);
+    if (Number.isNaN(nextPeople) || nextPeople < 1) return;
+
+    setPeople(nextPeople);
   }
 
-  // おすすめカードの不足食材を、入力人数に合わせた量で買い出しリストへ追加する。
-  function addSuggestedToShopping(recipe: SuggestedRecipe) {
-    const adjustedRecipe = adjustRecipeForPeople(recipe, people);
-    const result = addMissingIngredientsToShopping(shoppingItems, adjustedRecipe, fridgeItems);
+  // 空欄のまま離れた場合は、直前の有効な人数を入力欄へ戻す。
+  function restorePeopleInput() {
+    if (peopleInput !== '') return;
 
-    setShoppingItems(result.nextShoppingItems);
-    setShoppingStatus({
-      recipeId: recipe.id,
-      text:
-        result.addedCount > 0
-          ? `不足食材を${result.addedCount}件追加しました`
-          : '追加できる不足食材はありません',
-    });
+    setPeopleInput(formatServingNumber(people));
   }
 
   // 詳細内の材料表から、人数調整済みの不足食材を1件だけ買い出しリストへ追加する。
@@ -238,8 +186,22 @@ function TodayMealPage({
     });
   }
 
+  // カード全体を詳細表示の入口にする。
+  function openRecipe(recipe: SuggestedRecipe) {
+    setSelectedRecipe(recipe);
+  }
+
+  // role="button" のカードをキーボードでも開けるようにする。
+  function handleRecommendationKeyDown(event: KeyboardEvent<HTMLElement>, recipe: SuggestedRecipe) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+
+    event.preventDefault();
+    openRecipe(recipe);
+  }
+
   // おすすめカードの共有文も、入力人数に合わせた材料量で作る。
-  async function copySuggestedText(recipe: SuggestedRecipe) {
+  async function copySuggestedText(event: MouseEvent<HTMLButtonElement>, recipe: SuggestedRecipe) {
+    event.stopPropagation();
     const adjustedRecipe = adjustRecipeForPeople(recipe, people);
 
     try {
@@ -276,8 +238,9 @@ function TodayMealPage({
             min="1"
             step="0.5"
             type="number"
-            value={people}
+            value={peopleInput}
             onChange={(event) => updatePeople(event.target.value)}
+            onBlur={restorePeopleInput}
           />
         </label>
       </section>
@@ -287,14 +250,28 @@ function TodayMealPage({
         <div className={pageStyles.recommendationList}>
           {suggestedRecipes.map((recipe) => (
             <article
-              className={`${styles.card} ${styles.recipeSummaryCard} ${styles.emphasized}`}
+              className={`${styles.card} ${styles.recipeSummaryCard}`}
               key={recipe.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => openRecipe(recipe)}
+              onKeyDown={(event) => handleRecommendationKeyDown(event, recipe)}
             >
               <div className={styles.cardRow}>
                 <div className={styles.cardTitle}>{recipe.title}</div>
-                <span className={styles.monoText}>
-                  {recipe.cookingTimeMinutes}min / {formatServingNumber(people)}人分
-                </span>
+                <div className={pageStyles.recommendationMeta}>
+                  <span className={styles.monoText}>
+                    {recipe.cookingTimeMinutes}min / {formatServingNumber(people)}人分
+                  </span>
+                  <button
+                    className={pageStyles.copyButton}
+                    type="button"
+                    aria-label={`${recipe.title}の共有文をコピー`}
+                    onClick={(event) => copySuggestedText(event, recipe)}
+                  >
+                    <IconCopy size={16} stroke={2} aria-hidden="true" />
+                  </button>
+                </div>
               </div>
               <div className={styles.cardDescription}>{recipe.description}</div>
               <ul className={pageStyles.reasonList}>
@@ -311,35 +288,9 @@ function TodayMealPage({
                   </span>
                 ))}
               </div>
-              <div className={styles.buttonStack}>
-                <button
-                  className={`${styles.btnPrimary} ${pageStyles.inlineAction}`}
-                  type="button"
-                  onClick={() => addSuggestedToShopping(recipe)}
-                >
-                  買い出しリストへ追加
-                </button>
-                <button
-                  className={`${styles.btnGhost} ${pageStyles.inlineAction}`}
-                  type="button"
-                  onClick={() => setSelectedRecipe(recipe)}
-                >
-                  詳細を見る
-                </button>
-                <button
-                  className={`${styles.btnGhost} ${pageStyles.inlineAction}`}
-                  type="button"
-                  onClick={() => copySuggestedText(recipe)}
-                >
-                  共有文をコピー
-                </button>
-                {shoppingStatus?.recipeId === recipe.id && (
-                  <span className={pageStyles.inlineStatus}>{shoppingStatus.text}</span>
-                )}
-                {copyStatus?.recipeId === recipe.id && (
-                  <span className={pageStyles.inlineStatus}>{copyStatus.text}</span>
-                )}
-              </div>
+              {copyStatus?.recipeId === recipe.id && (
+                <span className={pageStyles.inlineStatus}>{copyStatus.text}</span>
+              )}
             </article>
           ))}
         </div>
@@ -351,14 +302,16 @@ function TodayMealPage({
           ariaLabel={`${selectedRecipe.title}の詳細`}
           onClose={() => setSelectedRecipe(null)}
         >
-          <div className={styles.modalHeader}>
-            <div>
-              <h2 className={styles.modalTitle}>{selectedRecipe.title}</h2>
-              <p className={styles.modalDescription}>{selectedRecipe.description}</p>
-            </div>
-            <span className={styles.monoText}>
-              {selectedRecipe.cookingTimeMinutes}min / {formatServingNumber(people)}人分
-            </span>
+          <div className={`${recipeStyles.detailHeader} ${recipeStyles.detailHeaderPlain}`}>
+            <h2 className={styles.modalTitle}>{selectedRecipe.title}</h2>
+            <p className={styles.modalDescription}>{selectedRecipe.description}</p>
+            <p className={styles.recipeInfoText}>
+              <IconClock size={14} stroke={2} aria-hidden="true" />
+              <span>{selectedRecipe.cookingTimeMinutes}分</span>
+              <span aria-hidden="true">・</span>
+              <IconUser size={14} stroke={2} aria-hidden="true" />
+              <span>{formatServingNumber(people)}人分</span>
+            </p>
           </div>
           <div className={`${styles.chipRow} ${styles.sheetChips}`}>
             {[...selectedRecipe.tags, ...selectedRecipe.burdenTags].map((tag, index) => (
@@ -367,14 +320,14 @@ function TodayMealPage({
               </span>
             ))}
           </div>
-          <RecipeSupportDetails recipe={selectedRecipe} />
-          <RecipePrepNotes recipe={selectedRecipe} />
           <div className={styles.sheetSection}>
-            <div className={styles.sectionLabel}>材料</div>
-            <p className={pageStyles.servingNote}>
+            <div className={styles.sectionLabel}>材料量</div>
+            <p className={recipeStyles.servingNote}>
               基準{formatServingNumber(selectedRecipe.servings)}人分を
               {formatServingNumber(people)}人分に調整
             </p>
+          </div>
+          <div className={styles.sheetSection}>
             <RecipeFridgeCheck
               fridgeItems={fridgeItems}
               onAddIngredient={addIngredientFromSuggestedToShopping}
@@ -382,18 +335,31 @@ function TodayMealPage({
               shoppingItems={shoppingItems}
             />
           </div>
-          <div className={styles.sectionLabel}>手順</div>
-          <ol className={styles.stepList}>
-            {selectedRecipe.steps.map((step, index) => (
-              <li className={styles.stepItem} key={step}>
-                <span className={styles.stepNumber}>{index + 1}</span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
+          {selectedRecipe.tools.length > 0 && (
+            <div className={styles.toolTextRow}>
+              <span className={`${styles.sectionLabel} ${styles.toolTextLabel}`}>道具</span>
+              <span className={styles.toolText}>{selectedRecipe.tools.join('、')}</span>
+            </div>
+          )}
           {shoppingStatus?.recipeId === selectedRecipe.id && (
             <p className={styles.copyStatus}>{shoppingStatus.text}</p>
           )}
+          {selectedRecipe.prepNotes.length > 0 && (
+            <div className={styles.sheetSection}>
+              <RecipePrepNotes recipe={selectedRecipe} />
+            </div>
+          )}
+          <div className={styles.sheetSection}>
+            <div className={styles.sectionLabel}>手順</div>
+            <ol className={styles.stepList}>
+              {selectedRecipe.steps.map((step, index) => (
+                <li className={styles.stepItem} key={step}>
+                  <span className={styles.stepNumber}>{index + 1}</span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
           {selectedRecipe.seasoningTemplate && (
             <div className={styles.sheetSection}>
               <RecipeSeasoningMemo recipe={selectedRecipe} />

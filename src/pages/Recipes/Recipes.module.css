@@ -9,6 +9,11 @@
   margin-bottom: 16px;
 }
 
+/* 編集ボタンを出さない詳細シートでは、右上アイコン用の余白を持たせない。 */
+.detailHeaderPlain {
+  padding-right: 0;
+}
+
 /* タイトルの右上に固定する編集アイコンボタン。色だけでタップ可能と示す。 */
 .recipeEditButton {
   position: absolute;
@@ -467,11 +472,4 @@
   font-size: 12px;
   color: var(--text-subtle);
   text-align: center;
-}
-
-/* テーブル下部の追加メッセージ行。上に区切り線を引く。 */
-.ingredientTableMessage {
-  padding: 10px;
-  margin: 0;
-  border-top: 1px solid var(--border);
 }

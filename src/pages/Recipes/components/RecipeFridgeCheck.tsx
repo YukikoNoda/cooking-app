@@ -1,4 +1,3 @@
-import styles from '../../../App.module.css';
 import recipeStyles from '../Recipes.module.css';
 import { IconCheck } from '@tabler/icons-react';
 import type { FridgeItem, Recipe, RecipeIngredient, ShoppingItem } from '../../../types/domain';
@@ -79,11 +78,6 @@ export default function RecipeFridgeCheck({
           </div>
         );
       })}
-      {missingIngredients.length === 0 && (
-        <p className={`${styles.supportText} ${recipeStyles.ingredientTableMessage}`}>
-          冷蔵庫にある食材で作れそうです。
-        </p>
-      )}
     </div>
   );
 }

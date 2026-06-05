@@ -7,13 +7,6 @@
   max-width: 140px;
 }
 
-/* 基準人数からの調整内容を、材料表の直前で小さく補足する。 */
-.servingNote {
-  margin: -4px 0 10px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
 /* ============================================
   おすすめリスト
  ============================================ */
@@ -22,6 +15,33 @@
 .recommendationList {
   display: grid;
   gap: 12px;
+}
+
+/* 時間表示とコピー操作を右側に小さくまとめる。 */
+.recommendationMeta {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 8px;
+  align-items: center;
+}
+
+/* 共有は補助操作なので、カード内の小さなアイコンボタンにする。 */
+.copyButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  color: var(--text-subtle);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.copyButton:hover {
+  color: var(--accent);
+  border-color: rgb(var(--accent-rgb) / 35%);
 }
 
 /* 理由はカード内で目立ちすぎないよう、小さな箇条書きにする。 */
@@ -52,36 +72,11 @@
 }
 
 /* ============================================
-  緊急バッジ
- ============================================ */
-
-/* 期限近い食材が使えるレシピにだけ表示するバッジ。justify-self: start で左詰めにする。 */
-.urgentBadge {
-  justify-self: start;
-  padding: 2px 7px;
-  font-size: 11px;
-  font-weight: 500;
-  color: #ef4444;
-  background: #fff0f0;
-  border: 1px solid #fecaca;
-  border-radius: 6px;
-}
-
-/* ============================================
   インラインアクション
  ============================================ */
 
-/* 提案カード内のアクション・ステータスボタンの高さと文字サイズを統一する。 */
-.inlineAction {
-  min-height: 38px;
-  padding: 9px 10px;
-  font-size: 13px;
-  text-align: center;
-}
-
-/* 購入済み・コピー完了などの一時メッセージ。buttonStack の 2 カラムグリッドで全幅表示する。 */
+/* コピー完了などの一時メッセージ。カード内で控えめに表示する。 */
 .inlineStatus {
-  grid-column: 1 / -1;
   font-size: 12px;
   color: var(--accent);
 }
