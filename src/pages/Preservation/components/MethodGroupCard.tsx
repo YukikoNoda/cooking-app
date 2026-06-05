@@ -19,7 +19,6 @@ function MethodGroupCard({ group, onEdit, onAddStock }: Props) {
       <div className={pageStyles.cardHeader}>
         <div>
           <div className={styles.cardTitle}>{group.ingredientName}</div>
-          <div className={styles.cardMeta}>保存方法 {group.methods.length}件</div>
         </div>
         <button
           className={pageStyles.methodEditButton}
