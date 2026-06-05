@@ -34,6 +34,7 @@ export function useStockForm(
   function saveStock() {
     if (!stockForm.ingredientName || !stockForm.label || !stockForm.storedAt) return;
 
+    const nextCount = Number(stockForm.count) || 1;
     const nextStock: StockItem = {
       id: editingStockId || crypto.randomUUID(),
       methodId: stockForm.methodId || undefined,
@@ -42,6 +43,7 @@ export function useStockForm(
       location: stockForm.location,
       quantity: Number(stockForm.quantity) || 1,
       unit: stockForm.unit,
+      count: nextCount > 1 ? nextCount : undefined,
       storedAt: stockForm.storedAt,
       expiresAt: stockForm.expiresAt || undefined,
       memo: stockForm.memo,
@@ -59,6 +61,18 @@ export function useStockForm(
   // ストックを削除する。
   function removeStock(id: string) {
     setStockItems((current) => current.filter((item) => item.id !== id));
+  }
+
+  // 個数を1減らす。1個以下になったら削除する。
+  function decrementStockCount(id: string) {
+    setStockItems((current) =>
+      current.flatMap((item) => {
+        if (item.id !== id) return [item];
+        const nextCount = (item.count ?? 1) - 1;
+        if (nextCount <= 0) return [];
+        return [{ ...item, count: nextCount === 1 ? undefined : nextCount }];
+      })
+    );
   }
 
   // 保存日変更時に、保存方法の賞味期限日数があれば自動で期限を計算する。
@@ -108,6 +122,7 @@ export function useStockForm(
     handleStoredAtChange,
     saveStock,
     removeStock,
+    decrementStockCount,
     openStockSheet,
     openStockSheetFromMethod,
     openStockEditSheet,

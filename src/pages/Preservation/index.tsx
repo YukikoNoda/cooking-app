@@ -120,6 +120,7 @@ function PreservationPage({
               item={item}
               onEdit={stockForm.openStockEditSheet}
               onRemove={stockForm.removeStock}
+              onDecrement={stockForm.decrementStockCount}
             />
           ))}
         </section>

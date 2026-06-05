@@ -70,6 +70,7 @@ export type StockForm = {
   location: StorageLocation;
   quantity: string;
   unit: string;
+  count: string;
   storedAt: string;
   expiresAt: string;
   memo: string;
@@ -107,6 +108,7 @@ export const initialStockForm: StockForm = {
   location: '冷凍',
   quantity: '',
   unit: 'g',
+  count: '1',
   storedAt: '',
   expiresAt: '',
   memo: '',

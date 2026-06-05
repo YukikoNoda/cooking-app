@@ -53,6 +53,7 @@ export type StockItem = {
   location: StorageLocation;
   quantity: number;
   unit: string;
+  count?: number;
   storedAt: string;
   expiresAt?: string;
   memo: string;

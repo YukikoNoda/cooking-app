@@ -97,7 +97,7 @@ function StockSheet({
         )}
         <div className={styles.formRow}>
           <label className={styles.fieldStack}>
-            <span className={styles.inputLabel}>量</span>
+            <span className={styles.inputLabel}>量（1個あたり）</span>
             <input
               className={styles.input}
               placeholder="例：150"
@@ -119,6 +119,17 @@ function StockSheet({
             </select>
           </label>
         </div>
+        <label className={styles.fieldStack}>
+          <span className={styles.inputLabel}>個数（袋・回分など）</span>
+          <input
+            className={styles.input}
+            placeholder="例：3"
+            type="number"
+            min="1"
+            value={stockForm.count}
+            onChange={(event) => onStockFormChange({ count: event.target.value })}
+          />
+        </label>
         <label className={styles.fieldStack}>
           <span className={styles.inputLabel}>保存日</span>
           <input

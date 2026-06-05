@@ -8,12 +8,14 @@ type Props = {
   item: StockItem;
   onEdit: (item: StockItem) => void;
   onRemove: (id: string) => void;
+  onDecrement: (id: string) => void;
 };
 
 // ストックカードを表示する。
-function StockCard({ item, onEdit, onRemove }: Props) {
+function StockCard({ item, onEdit, onRemove, onDecrement }: Props) {
   const days = item.expiresAt ? daysUntilExpiry(item.expiresAt) : 999;
   const tone = expiryTone(days);
+  const count = item.count ?? 1;
 
   return (
     <article className={`${styles.card} ${styles.compactCard}`}>
@@ -23,9 +25,24 @@ function StockCard({ item, onEdit, onRemove }: Props) {
           <div className={styles.cardMeta}>
             {item.label} ・ {item.location} ・ {item.quantity}
             {item.unit}
+            {count > 1 ? ` × ${count}個` : ''}
           </div>
         </div>
         <div className={pageStyles.stockActions}>
+          <button
+            className={styles.btnGhost}
+            type="button"
+            onClick={() => {
+              if (count <= 1) {
+                if (window.confirm(`${item.ingredientName} ${item.label}を削除しますか？`))
+                  onRemove(item.id);
+              } else {
+                onDecrement(item.id);
+              }
+            }}
+          >
+            使った
+          </button>
           <button className={styles.btnGhost} type="button" onClick={() => onEdit(item)}>
             日付変更
           </button>
