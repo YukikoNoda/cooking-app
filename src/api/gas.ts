@@ -5,6 +5,7 @@ const TOKEN = import.meta.env.VITE_GAS_TOKEN;
 const CACHE_TTL_MS = 1000 * 60 * 30;
 const CACHE_PREFIX = 'cache_';
 const GAS_CONFIG_ERROR = 'GAS_URLまたはGAS_TOKENが設定されていません';
+const WRITE_TIMEOUT_MS = 15000;
 
 type GasParams = Record<string, string | number | boolean | null | undefined>;
 
@@ -86,7 +87,7 @@ function getCacheStorageKey(key: string) {
 //   3. 通信失敗時はnullにして画面側でフォールバックできるようにする
 //
 // 注意:
-// GAS Webアプリの都合に合わせ、読み取り・書き込みともGETで扱う方針。
+// 読み取りはGETで扱う。長文レシピの書き込みはURL長を避けるためPOSTに分ける。
 // ============================================
 async function gasGet<T>(action: string, params: GasParams = {}) {
   if (!GAS_URL || !TOKEN) return null;
@@ -146,21 +147,53 @@ function invalidateCache() {
 }
 
 // ============================================
-// gasWrite: 書き込み系のGETリクエスト
+// gasWrite: 書き込み系のPOSTリクエスト
 //
-// addTransaction・deleteTransaction・updateTransaction・addRecurring
-// などの書き込み操作に使用する
+// addRecipe・updateRecipe・deleteRecipe などの書き込み操作に使用する。
 //
-// dataオブジェクトをJSON文字列に変換して
-// URLパラメータのdataに乗せて送る:
-//   ?action=addTransaction&data={"date":"2026-05-27",...}&token=xxx
+// 注意:
+// レシピの手順・参考元が長くなってもURL長制限に当たらないよう、bodyへJSONとして送る。
+// GAS側では doPost(e) で e.postData.contents をJSON.parseする前提。
 // ============================================
 async function gasWrite(action: string, data: WriteBody = {}): Promise<ApiWriteResult> {
   if (!GAS_URL || !TOKEN) return { success: false, error: GAS_CONFIG_ERROR };
 
-  const res = await fetch(buildGasUrl(action, { data: JSON.stringify(data) }));
-  const text = await res.text();
-  return parseJsonText(text);
+  const abortController = new AbortController();
+  const timeoutId = window.setTimeout(() => abortController.abort(), WRITE_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(GAS_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      signal: abortController.signal,
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8',
+      },
+      body: JSON.stringify({
+        action,
+        token: TOKEN,
+        data,
+      }),
+    });
+    const text = await res.text();
+    return parseJsonText(text);
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      return {
+        success: false,
+        error:
+          'GASの応答が遅いため保存待ちを中止しました。Spreadsheetに反映済みなら再読み込みしてください。',
+      };
+    }
+
+    return {
+      success: false,
+      error:
+        'GASへの保存リクエストに失敗しました。doPostのデプロイ状態やアクセス権を確認してください。',
+    };
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 }
 
 // ============================================

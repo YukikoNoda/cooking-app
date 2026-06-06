@@ -84,7 +84,10 @@ src/
 - GAS / Spreadsheetを導入した場合は、以下の方針に従う。
 - GAS通信は必ず `src/api/` のAPI層経由で行う。
 - コンポーネントから `gasGet` / `gasWrite` を直接呼ばない。
-- GAS Webアプリの都合で、読み取り・書き込みともGETリクエストを使う。POSTへ変更しない。
+- GAS通信は読み取りをGET、書き込みをPOSTで使い分ける。
+  - 読み取りは `doGet` / `api.getRecipes()` を使う。
+  - 書き込みは長文レシピのURL長制限を避けるため `doPost` を使い、`Content-Type: text/plain;charset=utf-8` のJSON bodyで `action`, `token`, `data` を送る。
+  - GAS側の `doPost` は `e.postData.contents` をJSON.parseし、必ず `respond({ success: true })` または `respond({ success: false, error })` を返す。
 - 書き込み後のキャッシュ削除は `gasWriteDirect` / `invalidateCache` の既存設計に合わせる。
 - キャッシュ付きAPIは「cachedを先に表示し、freshで上書き」する方針。
 - 現在のGAS入口は `src/api/gas.ts`。レシピ取得は `api.getRecipes()` を使う。

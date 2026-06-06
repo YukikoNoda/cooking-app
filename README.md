@@ -24,7 +24,7 @@ VITE_GAS_URL=https://script.google.com/macros/s/xxxxx/exec
 VITE_GAS_TOKEN=your-token
 ```
 
-レシピはGASの `getRecipes` から取得します。
+レシピはGASの `getRecipes` から取得します。読み取りはGET、追加・更新・削除はGASの `doPost` へJSON bodyで送信します。
 
 ## 検証
 
