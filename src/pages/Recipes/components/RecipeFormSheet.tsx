@@ -302,7 +302,7 @@ export default function RecipeFormSheet({ controller, ingredientSuggestions, onC
           </div>
         </div>
         <label className={styles.fieldStack}>
-          <span className={styles.inputLabel}>下準備メモ（任意）</span>
+          <span className={styles.inputLabel}>下準備（任意）</span>
           <textarea
             className={`${styles.input} ${styles.textarea}`}
             placeholder={'玉ねぎはスライサーで薄切り\n鶏肉はキッチンバサミで切ってOK'}

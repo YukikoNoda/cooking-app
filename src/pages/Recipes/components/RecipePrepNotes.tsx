@@ -8,7 +8,7 @@ export default function RecipePrepNotes({ recipe }: { recipe: Recipe }) {
 
   return (
     <section className={styles.plainMemoSection}>
-      <div className={styles.sectionLabel}>下準備メモ</div>
+      <div className={styles.sectionLabel}>下準備</div>
       <ul className={styles.miniList}>
         {prepNotes.map((note) => (
           <li key={note}>{note}</li>

@@ -22,7 +22,7 @@ export function splitCommaText(text: string) {
     .filter(Boolean);
 }
 
-// 複数行メモを1行ずつの配列に変換する。下準備メモは箇条書き表示するため配列にする。
+// 複数行メモを1行ずつの配列に変換する。下準備は箇条書き表示するため配列にする。
 function splitMultilineText(text: string) {
   return text
     .split('\n')
