@@ -62,7 +62,7 @@ function parseIngredientLine(line: string): RecipeIngredient | null {
     ...(rawMemo ? { memo: rawMemo } : {}),
     name: rawName,
     quantity: quantityText,
-    unit: rawUnit || '個',
+    unit: rawUnit ?? '',
   };
 }
 

@@ -36,7 +36,7 @@ export function formatIngredientText({
   unit?: string;
 }) {
   if (quantity === undefined || unit === undefined) return name;
-  return `${name} ${formatQuantity(quantity)}${unit}`;
+  return `${name} ${formatQuantity(quantity)}${unit ? unit : ''}`;
 }
 
 // 買い出しリストに同名の食材があるかを返す。

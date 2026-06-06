@@ -38,7 +38,7 @@ function buildIngredientsCell(ingredients: RecipeIngredientForm[]) {
       memo: ingredient.memo.trim(),
       name: ingredient.name.trim(),
       quantity: ingredient.quantity.trim() || '1',
-      unit: ingredient.unit.trim() || '個',
+      unit: ingredient.unit.trim(),
     }))
     .filter((ingredient) => ingredient.name)
     .map((ingredient) => {
