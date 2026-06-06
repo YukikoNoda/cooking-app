@@ -12,6 +12,7 @@ export type RecipeForm = {
   burdenTags: string;
   ingredients: RecipeIngredientForm[];
   prepNotes: string;
+  referenceSources: string;
   seasoningTemplate: string;
   steps: string;
   tools: string;
@@ -59,6 +60,7 @@ export function createRecipeForm(): RecipeForm {
     burdenTags: '',
     ingredients: [createIngredientForm()],
     prepNotes: '',
+    referenceSources: '',
     seasoningTemplate: '',
     steps: '',
     tools: '',

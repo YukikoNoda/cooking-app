@@ -1,6 +1,7 @@
 import { IconClock, IconPencil, IconUser } from '@tabler/icons-react';
 import styles from '../../../App.module.css';
 import BottomSheet from '../../../components/BottomSheet';
+import RecipeReferences from '../../../components/RecipeReferences';
 import StepText from '../../../components/StepText';
 import type { StockItem, Recipe, RecipeIngredient, ShoppingItem } from '../../../types/domain';
 import { formatServingNumber, RECIPE_SERVING_OPTIONS } from '../recipesUtils';
@@ -115,6 +116,12 @@ export default function RecipeDetailSheet({
       {recipe.seasoningTemplate && (
         <div className={styles.sheetSection}>
           <RecipeSeasoningMemo recipe={recipe} />
+        </div>
+      )}
+      {recipe.referenceSources.length > 0 && (
+        <div className={styles.sheetSection}>
+          <div className={styles.sectionLabel}>参考</div>
+          <RecipeReferences references={recipe.referenceSources} />
         </div>
       )}
     </BottomSheet>

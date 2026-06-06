@@ -101,6 +101,7 @@ export function recipeSheetRowToRecipe(row: RecipeSheetRow): Recipe {
     needs: ingredients.map((ingredient) => ingredient.name),
     burdenTags: parseBurdenTags(row.burden_tags),
     prepNotes: splitMultilineCell(row.prep_notes),
+    referenceSources: splitMultilineCell(row.reference_sources),
     seasoningTemplate: seasoningTemplate || undefined,
     tools: splitCommaCell(row.tools),
   };

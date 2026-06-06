@@ -332,6 +332,16 @@ export default function RecipeFormSheet({ controller, ingredientSuggestions, onC
             onChange={(event) => updateForm({ seasoningTemplate: event.target.value })}
           />
         </label>
+        <label className={styles.fieldStack}>
+          <span className={styles.inputLabel}>参考元（任意）</span>
+          <textarea
+            className={`${styles.input} ${styles.textarea}`}
+            placeholder={'https://example.com/recipe\n料理本名 p.42\n雑誌名 2026年6月号'}
+            rows={3}
+            value={form.referenceSources}
+            onChange={(event) => updateForm({ referenceSources: event.target.value })}
+          />
+        </label>
         <button
           className={styles.btnPrimary}
           type="button"

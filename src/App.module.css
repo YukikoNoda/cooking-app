@@ -524,6 +524,25 @@
   color: var(--text-h);
 }
 
+/* 参考URLや本の場所は複数行で控えめに並べる。 */
+.referenceList {
+  display: grid;
+  gap: 6px;
+}
+
+.referenceItem {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-light);
+  overflow-wrap: anywhere;
+}
+
+a.referenceItem {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ============================================
   手順・リスト
  ============================================ */

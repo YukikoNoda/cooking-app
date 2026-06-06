@@ -4,6 +4,7 @@ import { IconClock, IconCopy, IconUser } from '@tabler/icons-react';
 import styles from '../App.module.css';
 import pageStyles from './TodayMeal.module.css';
 import BottomSheet from '../components/BottomSheet';
+import RecipeReferences from '../components/RecipeReferences';
 import StepText from '../components/StepText';
 import RecipeStockCheck from './Recipes/components/RecipeStockCheck';
 import RecipePrepNotes from './Recipes/components/RecipePrepNotes';
@@ -357,6 +358,12 @@ function TodayMealPage({
           {selectedRecipe.seasoningTemplate && (
             <div className={styles.sheetSection}>
               <RecipeSeasoningMemo recipe={selectedRecipe} />
+            </div>
+          )}
+          {selectedRecipe.referenceSources.length > 0 && (
+            <div className={styles.sheetSection}>
+              <div className={styles.sectionLabel}>参考</div>
+              <RecipeReferences references={selectedRecipe.referenceSources} />
             </div>
           )}
         </BottomSheet>

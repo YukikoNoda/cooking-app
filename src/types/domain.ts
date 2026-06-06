@@ -28,6 +28,7 @@ export type Recipe = {
   needs: string[];
   burdenTags: BurdenTag[];
   prepNotes: string[];
+  referenceSources: string[];
   seasoningTemplate?: string;
   tools: string[];
 };

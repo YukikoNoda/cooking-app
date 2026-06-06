@@ -11,6 +11,7 @@ export type RecipeSheetRow = {
   tags?: SpreadsheetCellValue;
   burden_tags?: SpreadsheetCellValue;
   prep_notes?: SpreadsheetCellValue;
+  reference_sources?: SpreadsheetCellValue;
   seasoning_template?: SpreadsheetCellValue;
   tools?: SpreadsheetCellValue;
   image_url?: SpreadsheetCellValue;

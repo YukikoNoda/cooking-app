@@ -110,6 +110,7 @@ export function buildRecipeSheetRow(form: RecipeForm): RecipeSheetRow {
     tags: splitCommaText(form.tags).join(', '),
     burden_tags: splitBurdenTags(form.burdenTags).join(', '),
     prep_notes: splitMultilineText(form.prepNotes).join('\n'),
+    reference_sources: splitMultilineText(form.referenceSources).join('\n'),
     seasoning_template: form.seasoningTemplate.trim(),
     tools: splitCommaText(form.tools).join(', '),
   };
@@ -163,6 +164,7 @@ export function recipeToForm(recipe: Recipe): RecipeForm {
           }))
         : [createIngredientForm()],
     prepNotes: recipe.prepNotes.join('\n'),
+    referenceSources: recipe.referenceSources.join('\n'),
     seasoningTemplate: recipe.seasoningTemplate ?? '',
     steps: recipe.steps,
     tools: recipe.tools.join(', '),
