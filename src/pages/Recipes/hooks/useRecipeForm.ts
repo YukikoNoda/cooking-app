@@ -33,7 +33,7 @@ type UseRecipeFormOptions = {
 // 処理の流れ:
 //   1. フォームの各フィールド・保存状態・編集対象レシピを state で保持する
 //   2. 材料行はポインターイベントでゴースト要素を使ったドラッグ並び替えを行う
-//   3. saveRecipe で API へ保存し、成功後にレシピ一覧を再取得してフォームを閉じる
+//   3. saveRecipe で API へ保存し、成功後にフォームを閉じてレシピ一覧を再取得する
 //
 // 注意:
 // IngredientDragState.ghost は body に直接追加するため、必ず cleanup で remove する。
@@ -258,7 +258,7 @@ export function useRecipeForm({ reloadRecipes }: UseRecipeFormOptions) {
   // 処理の流れ:
   //   1. タイトル未入力なら早期リターン
   //   2. editingRecipe が設定されていれば updateRecipe、なければ addRecipe を呼ぶ
-  //   3. 成功後はレシピ一覧を再取得し、フォームをリセットしてシートを閉じる
+  //   3. 成功後はフォームをリセットしてシートを閉じ、レシピ一覧は裏で再取得する
   //
   // 注意:
   // 新規追加時は ID を送らない（GAS 側で採番）。
@@ -281,11 +281,11 @@ export function useRecipeForm({ reloadRecipes }: UseRecipeFormOptions) {
       return;
     }
 
-    await reloadRecipes();
     setForm(createRecipeForm());
     setEditingRecipe(null);
     setIsSavingRecipe(false);
     setIsFormOpen(false);
+    void reloadRecipes();
   }
 
   // ============================================
@@ -294,7 +294,7 @@ export function useRecipeForm({ reloadRecipes }: UseRecipeFormOptions) {
   // 処理の流れ:
   //   1. 編集中レシピがなければ何もしない
   //   2. confirmで意図しない削除を防ぐ
-  //   3. 成功後はレシピ一覧を再取得し、フォームを閉じる
+  //   3. 成功後はフォームを閉じ、レシピ一覧は裏で再取得する
   //
   // 注意:
   // 削除は元に戻せないため、保存ボタンとは別の削除中状態を持つ。
@@ -316,11 +316,11 @@ export function useRecipeForm({ reloadRecipes }: UseRecipeFormOptions) {
       return;
     }
 
-    await reloadRecipes();
     setForm(createRecipeForm());
     setEditingRecipe(null);
     setIsDeletingRecipe(false);
     setIsFormOpen(false);
+    void reloadRecipes();
   }
 
   return {
