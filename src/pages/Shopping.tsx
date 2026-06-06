@@ -2,10 +2,9 @@ import { useState } from 'react';
 import styles from '../App.module.css';
 import pageStyles from './Shopping.module.css';
 import BottomSheet from '../components/BottomSheet';
+import { INGREDIENT_UNITS } from '../constants/ingredientOptions';
 import type { ShoppingItem } from '../types/domain';
 import type { ShoppingPageProps } from '../types/pageProps';
-
-const units = ['個', '本', '枚', 'g', 'kg', '袋', '丁', 'パック'];
 
 type ShoppingForm = {
   name: string;
@@ -42,7 +41,7 @@ function ShoppingPage({ shoppingItems, setShoppingItems }: ShoppingPageProps) {
     const newItem: ShoppingItem = {
       id: crypto.randomUUID(),
       name: form.name,
-      quantity: Number(form.quantity) || 1,
+      quantity: form.quantity.trim() || '1',
       unit: form.unit,
       checked: false,
     };
@@ -130,7 +129,7 @@ function ShoppingPage({ shoppingItems, setShoppingItems }: ShoppingPageProps) {
               <input
                 className={styles.input}
                 placeholder="量"
-                type="number"
+                inputMode="text"
                 value={form.quantity}
                 onChange={(event) => updateForm({ quantity: event.target.value })}
               />
@@ -139,7 +138,7 @@ function ShoppingPage({ shoppingItems, setShoppingItems }: ShoppingPageProps) {
                 value={form.unit}
                 onChange={(event) => updateForm({ unit: event.target.value })}
               >
-                {units.map((unit) => (
+                {INGREDIENT_UNITS.map((unit) => (
                   <option key={unit}>{unit}</option>
                 ))}
               </select>

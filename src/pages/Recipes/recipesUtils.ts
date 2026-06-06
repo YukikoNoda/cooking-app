@@ -35,6 +35,7 @@ function buildIngredientsCell(ingredients: RecipeIngredientForm[]) {
   return ingredients
     .map((ingredient) => ({
       groupName: ingredient.groupName.trim(),
+      memo: ingredient.memo.trim(),
       name: ingredient.name.trim(),
       quantity: ingredient.quantity.trim() || '1',
       unit: ingredient.unit.trim() || '個',
@@ -42,6 +43,7 @@ function buildIngredientsCell(ingredients: RecipeIngredientForm[]) {
     .filter((ingredient) => ingredient.name)
     .map((ingredient) => {
       const ingredientText = `${ingredient.name}|${ingredient.quantity}|${ingredient.unit}`;
+      if (ingredient.memo) return `${ingredient.groupName}|${ingredientText}|${ingredient.memo}`;
       return ingredient.groupName ? `${ingredient.groupName}|${ingredientText}` : ingredientText;
     })
     .join('\n');
@@ -154,6 +156,7 @@ export function recipeToForm(recipe: Recipe): RecipeForm {
         ? recipe.ingredients.map((ingredient) => ({
             formId: crypto.randomUUID(),
             groupName: ingredient.groupName ?? '',
+            memo: ingredient.memo ?? '',
             name: ingredient.name,
             quantity: String(ingredient.quantity),
             unit: ingredient.unit,

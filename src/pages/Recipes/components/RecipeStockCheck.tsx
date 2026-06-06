@@ -58,7 +58,10 @@ export default function RecipeStockCheck({
                   groupName ? recipeStyles.ingredientGroupedName : ''
                 }`}
               >
-                {formatIngredientText(ingredient)}
+                <span>{formatIngredientText(ingredient)}</span>
+                {ingredient.memo && (
+                  <span className={recipeStyles.ingredientMemo}>{ingredient.memo}</span>
+                )}
               </span>
               <span
                 className={`${recipeStyles.ingredientTableStatus} ${

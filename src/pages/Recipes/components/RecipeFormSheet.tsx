@@ -1,9 +1,9 @@
 import { IconGripVertical } from '@tabler/icons-react';
 import styles from '../../../App.module.css';
 import BottomSheet from '../../../components/BottomSheet';
+import { INGREDIENT_UNIT_SUGGESTIONS } from '../../../constants/ingredientOptions';
 import {
   BURDEN_TAG_OPTIONS,
-  INGREDIENT_UNIT_SUGGESTIONS,
   RECIPE_TAG_GROUPS,
   TOOL_OPTIONS,
 } from '../../../constants/recipeOptions';
@@ -259,6 +259,12 @@ export default function RecipeFormSheet({ controller, ingredientSuggestions, onC
                       </div>
                     </label>
                   </div>
+                  <input
+                    className={`${styles.input} ${recipeStyles.ingredientMemoInput}`}
+                    placeholder="メモ（例：小さめの一口大、脂肪を取る）"
+                    value={ingredient.memo}
+                    onChange={(event) => updateIngredient(index, { memo: event.target.value })}
+                  />
                   <button
                     className={`${styles.iconButton} ${recipeStyles.ingredientRemoveButton}`}
                     type="button"

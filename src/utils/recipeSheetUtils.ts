@@ -48,15 +48,18 @@ export function parseBurdenTags(value: SpreadsheetCellValue) {
 // ingredientsセルの1行を RecipeIngredient に変換する。
 function parseIngredientLine(line: string): RecipeIngredient | null {
   const parts = line.split('|').map((item) => item.trim());
-  const hasGroupName = parts.length >= 4;
-  const [rawName, rawQuantity, rawUnit] = hasGroupName ? parts.slice(1) : parts;
+  const hasMemo = parts.length >= 5;
+  const hasGroupName = parts.length === 4 || hasMemo;
+  const [rawName, rawQuantity, rawUnit] = hasGroupName ? parts.slice(1, 4) : parts;
   const rawGroupName = hasGroupName ? parts[0] : '';
+  const rawMemo = hasMemo ? parts.slice(4).join('|').trim() : '';
   if (!rawName) return null;
 
   const quantityText = rawQuantity || '1';
 
   return {
     ...(rawGroupName ? { groupName: rawGroupName } : {}),
+    ...(rawMemo ? { memo: rawMemo } : {}),
     name: rawName,
     quantity: quantityText,
     unit: rawUnit || '個',

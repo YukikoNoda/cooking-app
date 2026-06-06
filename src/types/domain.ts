@@ -10,6 +10,7 @@ export type IngredientQuantity = number | string;
 
 export type RecipeIngredient = {
   groupName?: string;
+  memo?: string;
   name: string;
   quantity: IngredientQuantity;
   unit: string;

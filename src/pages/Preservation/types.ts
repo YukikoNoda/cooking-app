@@ -1,7 +1,8 @@
 import type { PreservationMethod, StorageLocation } from '../../types/domain';
+import { INGREDIENT_UNITS } from '../../constants/ingredientOptions';
 
 export const locations: StorageLocation[] = ['冷凍', '冷蔵', '常温'];
-export const units = ['個', '本', '枚', 'g', 'kg', 'ml', '袋', '丁', 'パック'];
+export const units = INGREDIENT_UNITS;
 
 export type ActiveView = 'methods' | 'stocks';
 
