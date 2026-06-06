@@ -381,9 +381,9 @@
 
 .detailText {
   margin: 0;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.6;
-  color: var(--text);
+  color: var(--text-subtle);
 }
 
 /* 保存方法から続けてストック化するためのカード内アクション。 */

@@ -11,6 +11,7 @@ export type TodayMealPageProps = {
 export type RecipesPageProps = {
   stockItems: StockItem[];
   recipes: Recipe[];
+  isLoadingRecipes: boolean;
   reloadRecipes: () => Promise<void>;
   setShoppingItems: Dispatch<SetStateAction<ShoppingItem[]>>;
   shoppingItems: ShoppingItem[];

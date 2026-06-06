@@ -30,6 +30,7 @@ function RecipesPage({
   stockItems,
   reloadRecipes,
   recipes,
+  isLoadingRecipes,
   setShoppingItems,
   shoppingItems,
 }: RecipesPageProps) {
@@ -40,7 +41,7 @@ function RecipesPage({
 
   const recipeFilter = useRecipeFilter(recipes);
   const recipeForm = useRecipeForm({ reloadRecipes });
-  const hasNoRecipes = recipes.length === 0;
+  const hasNoRecipes = recipes.length === 0 && !isLoadingRecipes;
 
   // 詳細シートでは選んだ倍率に合わせて、材料量だけを調整したレシピを使う。
   const adjustedSelectedRecipe = useMemo(
@@ -142,6 +143,9 @@ function RecipesPage({
             </button>
           );
         })}
+        {isLoadingRecipes && recipes.length === 0 && (
+          <p className={styles.cardMeta}>レシピを読み込み中...</p>
+        )}
         {hasNoRecipes && <p className={styles.cardMeta}>レシピがまだありません</p>}
         {!hasNoRecipes &&
           recipeFilter.filteredRecipes.length === 0 &&

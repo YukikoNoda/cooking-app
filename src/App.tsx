@@ -112,6 +112,7 @@ function App() {
     storageKey: storageKeys.stockItems,
   });
   const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [isLoadingRecipes, setIsLoadingRecipes] = useState(true);
   const [shoppingItems, setShoppingItems] = usePersistentState({
     fallbackValue: sampleShoppingItems,
     storageKey: storageKeys.shoppingItems,
@@ -144,6 +145,7 @@ function App() {
     async function loadInitialRecipes() {
       if (canceled) return;
       await loadRecipes();
+      if (!canceled) setIsLoadingRecipes(false);
     }
 
     loadInitialRecipes();
@@ -219,6 +221,7 @@ function App() {
                 <RecipesPage
                   stockItems={stockItems}
                   recipes={recipes}
+                  isLoadingRecipes={isLoadingRecipes}
                   reloadRecipes={loadRecipes}
                   setShoppingItems={setShoppingItems}
                   shoppingItems={shoppingItems}

@@ -54,7 +54,7 @@ function StockCard({ item, onEdit, onRemove, onDecrement, onReduceQuantity }: Pr
           <div className={styles.cardMeta}>
             {item.label} ・ {item.location} ・ {item.quantity}
             {item.unit}
-            {count !== undefined ? ` × ${count}個` : ''}
+            {count !== undefined && count > 1 ? ` × ${count}個` : ''}
           </div>
         </div>
         <div className={pageStyles.stockActions}>
