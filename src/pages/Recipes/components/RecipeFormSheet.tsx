@@ -174,6 +174,12 @@ export default function RecipeFormSheet({ controller, ingredientSuggestions, onC
                   >
                     <IconGripVertical size={18} aria-hidden="true" />
                   </button>
+                  <input
+                    className={`${styles.input} ${recipeStyles.ingredientGroupInput}`}
+                    placeholder="グループ（例：丼つゆ、A）"
+                    value={ingredient.groupName}
+                    onChange={(event) => updateIngredient(index, { groupName: event.target.value })}
+                  />
                   <div className={`${recipeStyles.inputWrap} ${recipeStyles.ingredientNameWrap}`}>
                     <input
                       className={`${styles.input} ${recipeStyles.ingredientNameInput}`}
@@ -210,9 +216,8 @@ export default function RecipeFormSheet({ controller, ingredientSuggestions, onC
                       <span className={recipeStyles.compactLabel}>量</span>
                       <input
                         className={`${styles.input} ${recipeStyles.ingredientQuantityInput}`}
-                        inputMode="decimal"
-                        placeholder="1"
-                        type="number"
+                        inputMode="text"
+                        placeholder="1/2"
                         value={ingredient.quantity}
                         onChange={(event) =>
                           updateIngredient(index, { quantity: event.target.value })
@@ -305,7 +310,7 @@ export default function RecipeFormSheet({ controller, ingredientSuggestions, onC
           <textarea
             className={`${styles.input} ${styles.textarea}`}
             placeholder={
-              '1. 玉ねぎをスライサーで薄切りにする\n2. 鶏肉をキッチンバサミで切る\n3. 油を熱して炒める\n4. 味付けして完成'
+              '2人分の具をつゆで煮る\n直径約20cmのフライパンに材料を入れて混ぜ、中火にかける。\n煮立ったら玉ねぎ、鶏肉を加える。'
             }
             rows={5}
             value={form.steps}

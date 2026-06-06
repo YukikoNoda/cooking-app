@@ -19,6 +19,7 @@ export type RecipeForm = {
 
 export type RecipeIngredientForm = {
   formId: string;
+  groupName: string;
   name: string;
   quantity: string;
   unit: string;
@@ -38,6 +39,7 @@ function createIngredientFormId() {
 export function createIngredientForm(): RecipeIngredientForm {
   return {
     formId: createIngredientFormId(),
+    groupName: '',
     name: '',
     quantity: '1',
     unit: '個',

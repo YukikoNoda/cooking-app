@@ -1,5 +1,5 @@
 import { BURDEN_TAG_OPTIONS } from '../../constants/recipeOptions';
-import type { BurdenTag, Recipe, RecipeIngredient } from '../../types/domain';
+import type { BurdenTag, IngredientQuantity, Recipe, RecipeIngredient } from '../../types/domain';
 import type { RecipeSheetRow } from '../../types/spreadsheet';
 import { createIngredientForm } from './types';
 import type { RecipeForm, RecipeIngredientForm, RecipeServingMultiplier } from './types';
@@ -22,25 +22,58 @@ export function splitCommaText(text: string) {
     .filter(Boolean);
 }
 
-// 手順入力を1行ずつの配列に変換する。先頭の番号付きプレフィックスは除去する。
-function splitStepText(text: string) {
+// 複数行メモを1行ずつの配列に変換する。下準備メモは箇条書き表示するため配列にする。
+function splitMultilineText(text: string) {
   return text
     .split('\n')
-    .map((value) => value.replace(/^\d+\.\s*/, '').trim())
+    .map((value) => value.trim())
     .filter(Boolean);
 }
 
-// 材料フォームをSpreadsheetのingredientsセル形式（name|quantity|unit 改行区切り）へ変換する。
+// 材料フォームをSpreadsheetのingredientsセル形式へ変換する。グループなしは既存形式を保つ。
 function buildIngredientsCell(ingredients: RecipeIngredientForm[]) {
   return ingredients
     .map((ingredient) => ({
+      groupName: ingredient.groupName.trim(),
       name: ingredient.name.trim(),
-      quantity: Number(ingredient.quantity) || 1,
+      quantity: ingredient.quantity.trim() || '1',
       unit: ingredient.unit.trim() || '個',
     }))
     .filter((ingredient) => ingredient.name)
-    .map((ingredient) => `${ingredient.name}|${ingredient.quantity}|${ingredient.unit}`)
+    .map((ingredient) => {
+      const ingredientText = `${ingredient.name}|${ingredient.quantity}|${ingredient.unit}`;
+      return ingredient.groupName ? `${ingredient.groupName}|${ingredientText}` : ingredientText;
+    })
     .join('\n');
+}
+
+// 分数や数値文字列を倍率計算できる数値へ変換する。読めない量は null にして元の表記を保つ。
+function parseQuantityNumber(quantity: IngredientQuantity) {
+  if (typeof quantity === 'number') return Number.isFinite(quantity) ? quantity : null;
+
+  const trimmedQuantity = quantity.trim();
+  const fractionMatch = trimmedQuantity.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+  if (fractionMatch) {
+    const numerator = Number(fractionMatch[1]);
+    const denominator = Number(fractionMatch[2]);
+    if (Number.isFinite(numerator) && Number.isFinite(denominator) && denominator !== 0) {
+      return numerator / denominator;
+    }
+  }
+
+  const numberValue = Number(trimmedQuantity);
+  return trimmedQuantity && Number.isFinite(numberValue) ? numberValue : null;
+}
+
+// 人数倍率を掛けた量を作る。数値化できない「適量」などはそのまま残す。
+function scaleIngredientQuantity(quantity: IngredientQuantity, multiplier: number) {
+  if (multiplier === 1) return quantity;
+
+  const quantityNumber = parseQuantityNumber(quantity);
+  if (quantityNumber === null) return quantity;
+
+  const scaledQuantity = quantityNumber * multiplier;
+  return Math.round(scaledQuantity * 100) / 100;
 }
 
 // 整数なら小数なし、小数ならそのまま見せる。
@@ -53,7 +86,7 @@ export function formatServingNumber(value: number) {
 export function scaleRecipeIngredients(recipe: Recipe, multiplier: number): Recipe {
   const ingredients: RecipeIngredient[] = recipe.ingredients.map((ingredient) => ({
     ...ingredient,
-    quantity: ingredient.quantity * multiplier,
+    quantity: scaleIngredientQuantity(ingredient.quantity, multiplier),
   }));
 
   return {
@@ -71,12 +104,10 @@ export function buildRecipeSheetRow(form: RecipeForm): RecipeSheetRow {
     servings: Number(form.servings) || 2,
     cooking_time_minutes: Number(form.cookingTimeMinutes) || 20,
     ingredients: buildIngredientsCell(form.ingredients),
-    steps: splitStepText(form.steps)
-      .map((step, index) => `${index + 1}. ${step}`)
-      .join('\n'),
+    steps: form.steps.trim(),
     tags: splitCommaText(form.tags).join(', '),
     burden_tags: splitBurdenTags(form.burdenTags).join(', '),
-    prep_notes: splitStepText(form.prepNotes).join('\n'),
+    prep_notes: splitMultilineText(form.prepNotes).join('\n'),
     seasoning_template: form.seasoningTemplate.trim(),
     tools: splitCommaText(form.tools).join(', '),
   };
@@ -108,8 +139,7 @@ export function toggleBurdenTagText(text: string, tag: BurdenTag) {
 //   3. ingredients は formId を新たに採番した RecipeIngredientForm[] にする
 //
 // 注意:
-// steps は "1. ..." の番号付き形式で返す。
-// buildRecipeSheetRow 内の splitStepText が番号を取り除いて保存する前提。
+// steps は入力した改行をそのまま編集できるよう、単一テキストで返す。
 // ============================================
 export function recipeToForm(recipe: Recipe): RecipeForm {
   return {
@@ -123,6 +153,7 @@ export function recipeToForm(recipe: Recipe): RecipeForm {
       recipe.ingredients.length > 0
         ? recipe.ingredients.map((ingredient) => ({
             formId: crypto.randomUUID(),
+            groupName: ingredient.groupName ?? '',
             name: ingredient.name,
             quantity: String(ingredient.quantity),
             unit: ingredient.unit,
@@ -130,7 +161,7 @@ export function recipeToForm(recipe: Recipe): RecipeForm {
         : [createIngredientForm()],
     prepNotes: recipe.prepNotes.join('\n'),
     seasoningTemplate: recipe.seasoningTemplate ?? '',
-    steps: recipe.steps.map((step, index) => `${index + 1}. ${step}`).join('\n'),
+    steps: recipe.steps,
     tools: recipe.tools.join(', '),
   };
 }

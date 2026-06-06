@@ -528,27 +528,33 @@
   手順・リスト
  ============================================ */
 
-/* 手順リストのデフォルトの list-style を消して独自番号バッジを使う。 */
-.stepList {
+/* 手順はレシピ本の文章を転記しやすいよう、入力した行ごとに表示を分ける。 */
+.stepText {
   display: grid;
-  gap: 0;
-  padding: 0;
-  margin: 0;
-  list-style: none;
+  gap: 8px;
+  font-size: 14px;
+  color: #333;
 }
 
-/* 手順の 1 行。番号バッジとテキストを横並びにする。 */
+.stepLine {
+  margin: 0;
+  line-height: 1.7;
+}
+
+/* 明示的に番号を書いた行だけ、番号バッジとテキストを横並びにする。 */
 .stepItem {
   display: flex;
   gap: 10px;
   padding: 6px 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: #333;
+  line-height: 1.6;
   border-bottom: 1px solid #f0f0f0;
 }
 
-/* アクセントカラーの丸バッジに手順番号を表示する。 */
+.stepItemText {
+  font-weight: 700;
+}
+
+/* アクセントカラーの丸バッジに入力された手順番号を表示する。 */
 .stepNumber {
   display: flex;
   flex-shrink: 0;

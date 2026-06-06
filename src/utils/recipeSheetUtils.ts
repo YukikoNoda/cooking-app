@@ -33,9 +33,9 @@ export function splitMultilineCell(value: SpreadsheetCellValue) {
     .filter(Boolean);
 }
 
-// 手順セルは「1. 」のような番号が混ざっていても、アプリ側の表示番号と重複させない。
+// 手順セルは、入力された改行や明示番号をそのまま表示できる自由テキストとして扱う。
 export function splitStepCell(value: SpreadsheetCellValue) {
-  return splitMultilineCell(value).map((item) => item.replace(/^\d+[.)、．]\s*/, '').trim());
+  return toCellText(value);
 }
 
 // burden_tagsは既知のタグだけを採用し、入力ゆれでアプリ側の型を壊さないようにする。
@@ -47,15 +47,18 @@ export function parseBurdenTags(value: SpreadsheetCellValue) {
 
 // ingredientsセルの1行を RecipeIngredient に変換する。
 function parseIngredientLine(line: string): RecipeIngredient | null {
-  const [rawName, rawQuantity, rawUnit] = line.split('|').map((item) => item.trim());
+  const parts = line.split('|').map((item) => item.trim());
+  const hasGroupName = parts.length >= 4;
+  const [rawName, rawQuantity, rawUnit] = hasGroupName ? parts.slice(1) : parts;
+  const rawGroupName = hasGroupName ? parts[0] : '';
   if (!rawName) return null;
 
-  const quantityText = rawQuantity ?? '';
-  const quantity = Number(quantityText);
+  const quantityText = rawQuantity || '1';
 
   return {
+    ...(rawGroupName ? { groupName: rawGroupName } : {}),
     name: rawName,
-    quantity: quantityText && Number.isFinite(quantity) ? quantity : 1,
+    quantity: quantityText,
     unit: rawUnit || '個',
   };
 }

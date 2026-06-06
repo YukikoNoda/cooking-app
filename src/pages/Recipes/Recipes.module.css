@@ -219,11 +219,11 @@
   ドラッグハンドル
  ============================================ */
 
-/* grid-row: 1/3 で食材名・数量の2行にまたがり、カード左端全体をタップできる領域にする。
+/* grid-row: 1/4 でグループ・食材名・数量の3行にまたがり、カード左端全体をタップできる領域にする。
    margin の負値は親 padding 分を打ち消してカード端まで背景を伸ばすため。 */
 .ingredientDragHandle {
   display: flex;
-  grid-row: 1 / 3;
+  grid-row: 1 / 4;
   align-items: center;
   align-self: stretch;
   justify-content: center;
@@ -259,9 +259,15 @@
 
 /* グリッド子要素はデフォルトで min-width が auto になり内容次第で溢れるため、0 を明示する。 */
 .ingredientNameInput,
+.ingredientGroupInput,
 .ingredientQuantityInput,
 .ingredientUnitInput {
   min-width: 0;
+}
+
+.ingredientGroupInput {
+  grid-column: 2;
+  min-height: 42px;
 }
 
 .ingredientNameWrap {
@@ -346,9 +352,9 @@
   削除ボタン
  ============================================ */
 
-/* grid-row: 1/3 でドラッグハンドルと同様に2行分にまたがり、カード右端中央に固定する。 */
+/* grid-row: 1/4 でドラッグハンドルと同様に3行分にまたがり、カード右端中央に固定する。 */
 .ingredientRemoveButton {
-  grid-row: 1 / 3;
+  grid-row: 1 / 4;
   grid-column: 3;
   place-self: center;
   width: 30px;
@@ -421,10 +427,24 @@
   text-align: center;
 }
 
+.ingredientGroupName {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-strong);
+  background: rgb(var(--accent-rgb) / 8%);
+  border-bottom: 1px solid var(--border);
+}
+
 .ingredientTableRow {
   min-height: 46px;
   padding: 9px 10px;
   border-bottom: 1px solid var(--border);
+}
+
+.ingredientGroupedRow {
+  padding-left: 22px;
+  background: rgb(var(--accent-rgb) / 2%);
 }
 
 /* 最終行の区切り線は不要なため消す。 */
@@ -438,6 +458,11 @@
   font-size: 13px;
   line-height: 1.4;
   color: var(--text-h);
+}
+
+.ingredientGroupedName {
+  padding-left: 10px;
+  border-left: 2px solid rgb(var(--accent-rgb) / 22%);
 }
 
 /* 在庫状態は操作対象ではないため、枠を付けず文字だけで表示する。 */

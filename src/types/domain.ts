@@ -6,9 +6,12 @@ export type MealAudience = '自分' | '彼と一緒' | '未定';
 
 export type MealPlanStatus = '候補' | '予定';
 
+export type IngredientQuantity = number | string;
+
 export type RecipeIngredient = {
+  groupName?: string;
   name: string;
-  quantity: number;
+  quantity: IngredientQuantity;
   unit: string;
 };
 
@@ -19,7 +22,7 @@ export type Recipe = {
   servings: number;
   cookingTimeMinutes: number;
   ingredients: RecipeIngredient[];
-  steps: string[];
+  steps: string;
   tags: string[];
   needs: string[];
   burdenTags: BurdenTag[];
@@ -62,7 +65,7 @@ export type StockItem = {
 export type ShoppingItem = {
   id: string;
   name: string;
-  quantity?: number;
+  quantity?: IngredientQuantity;
   unit?: string;
   checked: boolean;
 };

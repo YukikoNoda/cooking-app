@@ -4,6 +4,7 @@ import { IconClock, IconCopy, IconUser } from '@tabler/icons-react';
 import styles from '../App.module.css';
 import pageStyles from './TodayMeal.module.css';
 import BottomSheet from '../components/BottomSheet';
+import StepText from '../components/StepText';
 import RecipeStockCheck from './Recipes/components/RecipeStockCheck';
 import RecipePrepNotes from './Recipes/components/RecipePrepNotes';
 import RecipeSeasoningMemo from './Recipes/components/RecipeSeasoningMemo';
@@ -351,14 +352,7 @@ function TodayMealPage({
           )}
           <div className={styles.sheetSection}>
             <div className={styles.sectionLabel}>手順</div>
-            <ol className={styles.stepList}>
-              {selectedRecipe.steps.map((step, index) => (
-                <li className={styles.stepItem} key={step}>
-                  <span className={styles.stepNumber}>{index + 1}</span>
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ol>
+            <StepText text={selectedRecipe.steps} />
           </div>
           {selectedRecipe.seasoningTemplate && (
             <div className={styles.sheetSection}>

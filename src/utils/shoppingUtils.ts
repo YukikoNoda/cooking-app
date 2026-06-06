@@ -1,4 +1,10 @@
-import type { Recipe, RecipeIngredient, ShoppingItem, StockItem } from '../types/domain';
+import type {
+  IngredientQuantity,
+  Recipe,
+  RecipeIngredient,
+  ShoppingItem,
+  StockItem,
+} from '../types/domain';
 
 // 比較用に食材名の空白をならす。
 function normalizeName(name: string) {
@@ -13,7 +19,9 @@ export function findMissingIngredients(recipe: Recipe, stockItems: StockItem[]) 
 }
 
 // 人数調整後の端数を、買い物メモとして読みやすい桁数に丸める。
-function formatQuantity(quantity: number) {
+function formatQuantity(quantity: IngredientQuantity) {
+  if (typeof quantity === 'string') return quantity;
+
   return Number.isInteger(quantity) ? String(quantity) : String(Math.round(quantity * 100) / 100);
 }
 
@@ -24,7 +32,7 @@ export function formatIngredientText({
   unit,
 }: {
   name: string;
-  quantity?: number;
+  quantity?: IngredientQuantity;
   unit?: string;
 }) {
   if (quantity === undefined || unit === undefined) return name;

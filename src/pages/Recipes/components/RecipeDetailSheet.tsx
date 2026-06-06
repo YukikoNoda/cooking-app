@@ -1,6 +1,7 @@
 import { IconClock, IconPencil, IconUser } from '@tabler/icons-react';
 import styles from '../../../App.module.css';
 import BottomSheet from '../../../components/BottomSheet';
+import StepText from '../../../components/StepText';
 import type { StockItem, Recipe, RecipeIngredient, ShoppingItem } from '../../../types/domain';
 import { formatServingNumber, RECIPE_SERVING_OPTIONS } from '../recipesUtils';
 import recipeStyles from '../Recipes.module.css';
@@ -109,14 +110,7 @@ export default function RecipeDetailSheet({
       )}
       <div className={styles.sheetSection}>
         <div className={styles.sectionLabel}>手順</div>
-        <ol className={styles.stepList}>
-          {recipe.steps.map((step, index) => (
-            <li className={styles.stepItem} key={step}>
-              <span className={styles.stepNumber}>{index + 1}</span>
-              <span>{step}</span>
-            </li>
-          ))}
-        </ol>
+        <StepText text={recipe.steps} />
       </div>
       {recipe.seasoningTemplate && (
         <div className={styles.sheetSection}>
