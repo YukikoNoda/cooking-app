@@ -588,6 +588,17 @@ a.referenceItem {
   border-radius: 50%;
 }
 
+.strikeText {
+  color: var(--text-light);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.boldText {
+  font-weight: 700;
+  color: var(--text-h);
+}
+
 /* 下準備などの箇条書きリスト。padding-left でブラウザの行頭マーカーを表示領域内に収める。 */
 .miniList {
   display: grid;

@@ -1,4 +1,5 @@
 import styles from '../App.module.css';
+import InlineMarkedText from './InlineMarkedText';
 
 type StepLine =
   | {
@@ -41,11 +42,13 @@ export default function StepText({ text }: Props) {
         line.type === 'numbered' ? (
           <div className={styles.stepItem} key={`${line.number}-${line.body}-${index}`}>
             <span className={styles.stepNumber}>{line.number}</span>
-            <span className={styles.stepItemText}>{line.body}</span>
+            <span className={styles.stepItemText}>
+              <InlineMarkedText text={line.body} />
+            </span>
           </div>
         ) : (
           <p className={styles.stepLine} key={`${line.body}-${index}`}>
-            {line.body}
+            <InlineMarkedText text={line.body} />
           </p>
         )
       )}
