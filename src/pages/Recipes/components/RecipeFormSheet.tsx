@@ -18,6 +18,13 @@ type Props = {
   onClose: () => void;
 };
 
+const qualitativeQuantities = new Set(['適量', '適宜', '少々']);
+
+// 「適量」など単位を伴わない量かどうかを判定する。
+function isQualitativeQuantity(quantity: string) {
+  return qualitativeQuantities.has(quantity.trim());
+}
+
 // レシピ登録・編集のボトムシート。材料ドラッグ並び替えとタグ選択を含む。
 export default function RecipeFormSheet({ controller, ingredientSuggestions, onClose }: Props) {
   const {
@@ -217,11 +224,15 @@ export default function RecipeFormSheet({ controller, ingredientSuggestions, onC
                       <input
                         className={`${styles.input} ${recipeStyles.ingredientQuantityInput}`}
                         inputMode="text"
-                        placeholder="1/2"
+                        placeholder="1/2、適量"
                         value={ingredient.quantity}
-                        onChange={(event) =>
-                          updateIngredient(index, { quantity: event.target.value })
-                        }
+                        onChange={(event) => {
+                          const quantity = event.target.value;
+                          updateIngredient(
+                            index,
+                            isQualitativeQuantity(quantity) ? { quantity, unit: '' } : { quantity }
+                          );
+                        }}
                       />
                     </label>
                     <label className={recipeStyles.compactField}>
@@ -229,7 +240,7 @@ export default function RecipeFormSheet({ controller, ingredientSuggestions, onC
                       <div className={recipeStyles.inputWrap}>
                         <input
                           className={`${styles.input} ${recipeStyles.ingredientUnitInput}`}
-                          placeholder="個"
+                          placeholder="個（適量なら空）"
                           value={ingredient.unit}
                           onChange={(event) => {
                             updateIngredient(index, { unit: event.target.value });

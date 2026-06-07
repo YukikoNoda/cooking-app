@@ -14,7 +14,5 @@ export const INGREDIENT_UNIT_SUGGESTIONS: PrefixSuggestion[] = [
   { name: 'パック', kana: 'ぱっく' },
   { name: '大さじ', kana: 'おおさじ' },
   { name: '小さじ', kana: 'こさじ' },
-  { name: '少々', kana: 'しょうしょう' },
-  { name: '適量', kana: 'てきりょう' },
   { name: 'カップ', kana: 'かっぷ' },
 ];
