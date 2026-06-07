@@ -464,6 +464,23 @@
   color: var(--text-h);
 }
 
+.ingredientMainText {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  column-gap: 10px;
+  align-items: baseline;
+}
+
+.ingredientNameText,
+.ingredientAmountText {
+  min-width: 0;
+}
+
+.ingredientAmountText {
+  flex-shrink: 0;
+  justify-self: end;
+}
+
 .ingredientMemo {
   font-size: 11px;
   line-height: 1.4;

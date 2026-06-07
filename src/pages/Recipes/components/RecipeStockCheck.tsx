@@ -1,12 +1,29 @@
 import { Fragment } from 'react';
 import recipeStyles from '../Recipes.module.css';
 import { IconCheck } from '@tabler/icons-react';
-import type { StockItem, Recipe, RecipeIngredient, ShoppingItem } from '../../../types/domain';
-import {
-  findMissingIngredients,
-  formatIngredientText,
-  hasShoppingItem,
-} from '../../../utils/shoppingUtils';
+import type {
+  IngredientQuantity,
+  StockItem,
+  Recipe,
+  RecipeIngredient,
+  ShoppingItem,
+} from '../../../types/domain';
+import { findMissingIngredients, hasShoppingItem } from '../../../utils/shoppingUtils';
+
+// 表示用の量は、人数調整で小数になった場合だけ丸める。
+function formatQuantity(quantity: IngredientQuantity) {
+  if (typeof quantity === 'string') return quantity;
+
+  return Number.isInteger(quantity) ? String(quantity) : String(Math.round(quantity * 100) / 100);
+}
+
+// 材料名とは別要素で表示できるよう、量と単位だけをまとめる。
+function formatIngredientAmount({ quantity, unit }: RecipeIngredient) {
+  const quantityText = formatQuantity(quantity);
+  if (unit === '大さじ' || unit === '小さじ') return `${unit}${quantityText}`;
+
+  return `${quantityText}${unit}`;
+}
 
 // 材料ごとにストックの有無と買い出し追加操作を横並びで表示する。
 export default function RecipeStockCheck({
@@ -58,7 +75,12 @@ export default function RecipeStockCheck({
                   groupName ? recipeStyles.ingredientGroupedName : ''
                 }`}
               >
-                <span>{formatIngredientText(ingredient)}</span>
+                <span className={recipeStyles.ingredientMainText}>
+                  <span className={recipeStyles.ingredientNameText}>{ingredient.name}</span>
+                  <span className={recipeStyles.ingredientAmountText}>
+                    {formatIngredientAmount(ingredient)}
+                  </span>
+                </span>
                 {ingredient.memo && (
                   <span className={recipeStyles.ingredientMemo}>{ingredient.memo}</span>
                 )}
