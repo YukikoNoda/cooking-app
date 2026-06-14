@@ -43,6 +43,7 @@ export type StockCategory = '野菜' | '肉' | '魚' | '卵・乳' | '調味料'
 export type PreservationMethod = {
   id: string;
   ingredientName: string;
+  category?: StockCategory;
   methodName: string;
   location: StorageLocation;
   preparation: string;

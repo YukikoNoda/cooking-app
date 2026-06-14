@@ -3,17 +3,20 @@ import { IconChevronDown, IconGripVertical } from '@tabler/icons-react';
 import styles from '../../../App.module.css';
 import pageStyles from '../Preservation.module.css';
 import BottomSheet from '../../../components/BottomSheet';
-import { methodFormCopy, methodKinds, units } from '../types';
+import { methodFormCopy, methodKinds, stockCategories, units } from '../types';
+import type { StockCategory } from '../../../types/domain';
 import type { MethodEntryForm, MethodKind } from '../types';
 
 type Props = {
   editingIngredientName: string | null;
   groupIngredientName: string;
+  groupCategory: StockCategory;
   methodEntries: MethodEntryForm[];
   expandedMethodEntryIds: string[];
   draggingEntryId: string | null;
   dragOverEntryId: string | null;
   onIngredientNameChange: (name: string) => void;
+  onCategoryChange: (category: StockCategory) => void;
   onToggleEntry: (uiId: string) => void;
   onRemoveEntry: (index: number) => void;
   onUpdateEntry: (index: number, value: Partial<MethodEntryForm>) => void;
@@ -30,11 +33,13 @@ type Props = {
 function MethodGroupSheet({
   editingIngredientName,
   groupIngredientName,
+  groupCategory,
   methodEntries,
   expandedMethodEntryIds,
   draggingEntryId,
   dragOverEntryId,
   onIngredientNameChange,
+  onCategoryChange,
   onToggleEntry,
   onRemoveEntry,
   onUpdateEntry,
@@ -61,6 +66,18 @@ function MethodGroupSheet({
             value={groupIngredientName}
             onChange={(event) => onIngredientNameChange(event.target.value)}
           />
+        </label>
+        <label className={styles.fieldStack}>
+          <span className={styles.inputLabel}>種類</span>
+          <select
+            className={styles.input}
+            value={groupCategory}
+            onChange={(event) => onCategoryChange(event.target.value as StockCategory)}
+          >
+            {stockCategories.map((category) => (
+              <option key={category}>{category}</option>
+            ))}
+          </select>
         </label>
         {methodEntries.map((entry, index) => {
           const copy = methodFormCopy[entry.kind];

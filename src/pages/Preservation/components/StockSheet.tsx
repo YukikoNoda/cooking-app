@@ -97,23 +97,9 @@ function StockSheet({
                     {lockedToMethod.ingredientName}
                   </span>
                   <span className={pageStyles.stockLockedMeta}>
-                    {lockedToMethod.methodName} ・ {lockedToMethod.location}
+                    {lockedToMethod.methodName} ・ {lockedToMethod.location} ・ {stockForm.category}
                   </span>
                 </div>
-                <label className={styles.fieldStack}>
-                  <span className={styles.inputLabel}>種類</span>
-                  <select
-                    className={styles.input}
-                    value={stockForm.category}
-                    onChange={(event) =>
-                      onStockFormChange({ category: event.target.value as StockForm['category'] })
-                    }
-                  >
-                    {stockCategories.map((category) => (
-                      <option key={category}>{category}</option>
-                    ))}
-                  </select>
-                </label>
               </>
             ) : (
               <>

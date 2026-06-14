@@ -12,6 +12,7 @@ export const samplePreservationMethods: PreservationMethod[] = [
   {
     id: 'chicken-freeze-sliced',
     ingredientName: '鶏むね肉',
+    category: '肉',
     methodName: 'そぎ切り冷凍',
     location: '冷凍',
     preparation: 'そぎ切りにして1回分ずつ平たく包む',
@@ -26,6 +27,7 @@ export const samplePreservationMethods: PreservationMethod[] = [
   {
     id: 'pork-freeze-seasoned',
     ingredientName: '豚こま肉',
+    category: '肉',
     methodName: 'しょうが醤油の下味冷凍',
     location: '冷凍',
     preparation: '1食分に分けて調味料を揉み込む',

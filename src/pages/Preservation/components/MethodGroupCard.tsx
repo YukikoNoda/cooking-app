@@ -19,6 +19,7 @@ function MethodGroupCard({ group, onEdit, onAddStock }: Props) {
       <div className={pageStyles.cardHeader}>
         <div>
           <div className={styles.cardTitle}>{group.ingredientName}</div>
+          <div className={styles.cardMeta}>{group.category}</div>
         </div>
         <button
           className={pageStyles.methodEditButton}

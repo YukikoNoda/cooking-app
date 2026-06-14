@@ -61,6 +61,7 @@ export const methodFormCopy: Record<
 
 export type MethodForm = {
   ingredientName: string;
+  category: StockCategory;
   methodName: string;
   location: StorageLocation;
   preparation: string;
@@ -89,6 +90,7 @@ export type StockForm = {
 };
 
 export type MethodGroup = {
+  category: StockCategory;
   ingredientName: string;
   methods: PreservationMethod[];
 };
@@ -101,6 +103,7 @@ export type MethodEntryForm = MethodForm & {
 
 export const initialMethodForm: MethodForm = {
   ingredientName: '',
+  category: 'その他',
   methodName: '',
   location: '冷凍',
   preparation: '',

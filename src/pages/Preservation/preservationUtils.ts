@@ -18,6 +18,7 @@ export function expiryTone(days: number) {
 export function createMethodEntry(): MethodEntryForm {
   return {
     ingredientName: '',
+    category: 'その他',
     methodName: '',
     location: '冷凍',
     preparation: '',
@@ -67,7 +68,7 @@ export function stockFormFromMethod(method: PreservationMethod): StockForm {
     location: method.location,
     quantity: method.portionQuantity ? String(method.portionQuantity) : '',
     unit: method.portionUnit || 'g',
-    category: resolveStockCategory(undefined, method.ingredientName),
+    category: resolveStockCategory(method.category, method.ingredientName),
     useCount: false,
     count: '1',
     storedAt: '',
@@ -98,6 +99,7 @@ export function stockFormFromItem(item: StockItem): StockForm {
 export function methodFormFromMethod(method: PreservationMethod): MethodForm {
   return {
     ingredientName: method.ingredientName,
+    category: resolveStockCategory(method.category, method.ingredientName),
     methodName: method.methodName,
     location: method.location,
     preparation: method.preparation,
@@ -124,11 +126,13 @@ export function methodEntryFromMethod(method: PreservationMethod): MethodEntryFo
 // フォーム行から保存方法データを作る。
 export function methodFromEntry(
   entry: MethodEntryForm,
-  ingredientName: string
+  ingredientName: string,
+  category: StockCategory
 ): PreservationMethod {
   return {
     id: entry.id || crypto.randomUUID(),
     ingredientName,
+    category,
     methodName: entry.methodName,
     location: locationFromMethodKind(entry.kind),
     preparation: entry.preparation,
@@ -169,6 +173,7 @@ export function groupMethodsByIngredient(methods: PreservationMethod[]) {
   return [...groups.entries()]
     .map(
       ([ingredientName, groupedMethods]): MethodGroup => ({
+        category: resolveStockCategory(groupedMethods[0]?.category, ingredientName),
         ingredientName,
         methods: groupedMethods,
       })

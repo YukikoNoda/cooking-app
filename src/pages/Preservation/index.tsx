@@ -39,6 +39,15 @@ function PreservationPage({
     冷凍: true,
     常温: true,
   });
+  const [openMethodCategories, setOpenMethodCategories] = useState<Record<StockCategory, boolean>>({
+    野菜: true,
+    肉: true,
+    魚: true,
+    '卵・乳': true,
+    調味料: true,
+    常備菜: true,
+    その他: true,
+  });
   const [activeStockCategory, setActiveStockCategory] = useState<StockCategoryFilter>('すべて');
 
   const methodGroupForm = useMethodGroupForm(
@@ -52,6 +61,16 @@ function PreservationPage({
     () => groupMethodsByIngredient(preservationMethods),
     [preservationMethods]
   );
+
+  // 保存方法は種類ごとにまとめ、探したい食材カテゴリから開けるようにする。
+  const methodGroupsByCategory = useMemo(() => {
+    return Object.fromEntries(
+      stockCategories.map((category) => [
+        category,
+        methodGroups.filter((group) => group.category === category),
+      ])
+    ) as Record<StockCategory, typeof methodGroups>;
+  }, [methodGroups]);
 
   // 種類フィルターを適用した上で、保存場所ごとに期限が近い順でまとめる。
   const stocksByLocation = useMemo(() => {
@@ -86,6 +105,11 @@ function PreservationPage({
   // 保存場所セクションの開閉を切り替える。
   function toggleStockLocation(location: StorageLocation) {
     setOpenStockLocations((current) => ({ ...current, [location]: !current[location] }));
+  }
+
+  // 保存方法の種類別セクションを開閉する。
+  function toggleMethodCategory(category: StockCategory) {
+    setOpenMethodCategories((current) => ({ ...current, [category]: !current[category] }));
   }
 
   return (
@@ -135,15 +159,51 @@ function PreservationPage({
 
       {activeView === 'methods' && (
         <section className={styles.section}>
-          <div className={styles.sectionLabel}>食材別の保存方法 {methodGroups.length}件</div>
-          {methodGroups.map((group) => (
-            <MethodGroupCard
-              key={group.ingredientName}
-              group={group}
-              onEdit={methodGroupForm.openMethodGroupEditSheet}
-              onAddStock={stockForm.openStockSheetFromMethod}
-            />
-          ))}
+          <div className={pageStyles.stockAccordionList}>
+            {stockCategories.map((category) => {
+              const categoryGroups = methodGroupsByCategory[category];
+              const isOpen = openMethodCategories[category];
+
+              return (
+                <div className={pageStyles.stockAccordionGroup} key={category}>
+                  <button
+                    className={pageStyles.stockAccordionHeader}
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => toggleMethodCategory(category)}
+                  >
+                    <span className={pageStyles.stockAccordionTitle}>{category}</span>
+                    <span className={pageStyles.stockAccordionMeta}>{categoryGroups.length}件</span>
+                    <IconChevronDown
+                      className={
+                        isOpen
+                          ? `${pageStyles.stockAccordionChevron} ${pageStyles.open}`
+                          : pageStyles.stockAccordionChevron
+                      }
+                      size={18}
+                      stroke={2}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className={pageStyles.stockAccordionBody}>
+                      {categoryGroups.map((group) => (
+                        <MethodGroupCard
+                          key={group.ingredientName}
+                          group={group}
+                          onEdit={methodGroupForm.openMethodGroupEditSheet}
+                          onAddStock={stockForm.openStockSheetFromMethod}
+                        />
+                      ))}
+                      {categoryGroups.length === 0 && (
+                        <p className={styles.cardMeta}>この種類の保存方法はありません</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </section>
       )}
 
@@ -220,11 +280,13 @@ function PreservationPage({
         <MethodGroupSheet
           editingIngredientName={methodGroupForm.editingIngredientName}
           groupIngredientName={methodGroupForm.groupIngredientName}
+          groupCategory={methodGroupForm.groupCategory}
           methodEntries={methodGroupForm.methodEntries}
           expandedMethodEntryIds={methodGroupForm.expandedMethodEntryIds}
           draggingEntryId={methodGroupForm.draggingEntryId}
           dragOverEntryId={methodGroupForm.dragOverEntryId}
           onIngredientNameChange={methodGroupForm.setGroupIngredientName}
+          onCategoryChange={methodGroupForm.setGroupCategory}
           onToggleEntry={methodGroupForm.toggleMethodEntry}
           onRemoveEntry={methodGroupForm.removeMethodEntry}
           onUpdateEntry={methodGroupForm.updateMethodEntry}

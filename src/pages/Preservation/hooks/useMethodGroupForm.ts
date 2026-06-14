@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { Dispatch, MouseEvent, PointerEvent, SetStateAction } from 'react';
-import type { PreservationMethod, StockItem } from '../../../types/domain';
+import type { PreservationMethod, StockCategory, StockItem } from '../../../types/domain';
 import type { MethodEntryForm, MethodGroup } from '../types';
 import {
   createMethodEntry,
@@ -35,6 +35,7 @@ export function useMethodGroupForm(
   const [isOpen, setIsOpen] = useState(false);
   const [editingIngredientName, setEditingIngredientName] = useState<string | null>(null);
   const [groupIngredientName, setGroupIngredientName] = useState('');
+  const [groupCategory, setGroupCategory] = useState<StockCategory>('その他');
   const [methodEntries, setMethodEntries] = useState<MethodEntryForm[]>(() => [
     createMethodEntry(),
   ]);
@@ -47,6 +48,7 @@ export function useMethodGroupForm(
   function resetAndClose() {
     const nextEmptyEntry = createMethodEntry();
     setGroupIngredientName('');
+    setGroupCategory('その他');
     setMethodEntries([nextEmptyEntry]);
     setExpandedMethodEntryIds([nextEmptyEntry.uiId]);
     setEditingIngredientName(null);
@@ -215,7 +217,7 @@ export function useMethodGroupForm(
 
     const nextMethods = methodEntries
       .filter((entry) => entry.methodName.trim())
-      .map((entry) => methodFromEntry(entry, nextIngredientName));
+      .map((entry) => methodFromEntry(entry, nextIngredientName, groupCategory));
     if (nextMethods.length === 0) return;
 
     const nextMethodIds = new Set(nextMethods.map((method) => method.id));
@@ -267,6 +269,7 @@ export function useMethodGroupForm(
     const nextEmptyEntry = createMethodEntry();
     setEditingIngredientName(null);
     setGroupIngredientName('');
+    setGroupCategory('その他');
     setMethodEntries([nextEmptyEntry]);
     setExpandedMethodEntryIds([nextEmptyEntry.uiId]);
     setIsOpen(true);
@@ -278,6 +281,7 @@ export function useMethodGroupForm(
     const entries = group.methods.map(methodEntryFromMethod);
     setEditingIngredientName(group.ingredientName);
     setGroupIngredientName(group.ingredientName);
+    setGroupCategory(group.category);
     setMethodEntries(entries);
     setExpandedMethodEntryIds(entries[0] ? [entries[0].uiId] : []);
     setIsOpen(true);
@@ -288,7 +292,9 @@ export function useMethodGroupForm(
     close: () => setIsOpen(false),
     editingIngredientName,
     groupIngredientName,
+    groupCategory,
     setGroupIngredientName,
+    setGroupCategory,
     methodEntries,
     expandedMethodEntryIds,
     draggingEntryId,
