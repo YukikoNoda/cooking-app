@@ -191,11 +191,16 @@ export function toCookedDateInputValue(value: string | undefined) {
 
 // フォームの値をrecipesシートへ保存できる行に変換する。
 export function buildRecipeSheetRow(form: RecipeForm): RecipeSheetRow {
+  const cookingTimeMinutes = Number(form.cookingTimeMinutes);
+
   return {
     title: form.title.trim(),
     description: form.description.trim(),
     servings: Number(form.servings) || 2,
-    cooking_time_minutes: Number(form.cookingTimeMinutes) || 20,
+    cooking_time_minutes:
+      form.cookingTimeMinutes.trim() && Number.isFinite(cookingTimeMinutes)
+        ? cookingTimeMinutes
+        : '',
     ingredients: buildIngredientsCell(form.ingredients),
     steps: form.steps.trim(),
     tags: splitCommaText(form.tags).join(', '),
@@ -239,7 +244,8 @@ export function recipeToForm(recipe: Recipe): RecipeForm {
   return {
     title: recipe.title,
     description: recipe.description,
-    cookingTimeMinutes: String(recipe.cookingTimeMinutes),
+    cookingTimeMinutes:
+      recipe.cookingTimeMinutes === undefined ? '' : String(recipe.cookingTimeMinutes),
     servings: String(recipe.servings),
     tags: recipe.tags.join(', '),
     burdenTags: recipe.burdenTags.join(', '),

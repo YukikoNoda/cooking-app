@@ -43,7 +43,7 @@ Google Spreadsheetを使ったDBの構造と、各カラムがアプリ内の型
 | `title`                | string  | `小松菜と卵の炒め物`               | `Recipe.title`              | レシピ名。                                                                                              |
 | `description`          | string  | `5分でできる栄養おかず`            | `Recipe.description`        | 一覧や詳細に表示する短い説明。                                                                          |
 | `servings`             | integer | `2`                                | `Recipe.servings`           | 基準人数。                                                                                              |
-| `cooking_time_minutes` | integer | `8`                                | `Recipe.cookingTimeMinutes` | 調理時間の目安。                                                                                        |
+| `cooking_time_minutes` | integer | `8`                                | `Recipe.cookingTimeMinutes` | 調理時間の目安。分からない場合は空欄可。                                                                |
 | `ingredients`          | string  | `小松菜\|1\|袋`                    | `Recipe.ingredients`        | 材料。1行1材料で、通常は `名前\|数量\|単位`、グループ付きは `グループ名\|名前\|数量\|単位` の形で書く。 |
 | `steps`                | string  | `小松菜を3cm幅に切る`              | `Recipe.steps`              | 手順。改行を含む自由テキストとして扱う。                                                                |
 | `tags`                 | string  | `和食, 炒め物, 卵`                 | `Recipe.tags`               | レシピ分類タグ。カンマ区切り。                                                                          |
@@ -180,7 +180,8 @@ Spreadsheet由来の行データは、以下のファイルでアプリ内の `R
 
 - `id` はGAS側で自動生成する。形式は `yyyyMMddHHmmssSSS` を基本にする。
 - アプリへ返す時点では、`id` を必ず入れる。
-- `servings` と `cooking_time_minutes` は数値として扱う。空欄の場合はGASまたはフロント側で既定値を入れる。
+- `servings` は数値として扱う。空欄の場合はGASまたはフロント側で既定値を入れる。
+- `cooking_time_minutes` は任意。空欄の場合は一覧・詳細で調理時間を表示しない。
 - `ingredients` の区切りには `|` を使う。グループ名・材料名・単位・メモに `|` は含めない。
 - `image_url` は将来用。今は空欄でよい。
 - Spreadsheetの列名はこのドキュメントと完全一致させる。

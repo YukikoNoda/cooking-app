@@ -54,7 +54,7 @@ export function createRecipeForm(): RecipeForm {
   return {
     title: '',
     description: '',
-    cookingTimeMinutes: '20',
+    cookingTimeMinutes: '',
     servings: '2',
     tags: '',
     burdenTags: '',

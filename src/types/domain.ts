@@ -21,7 +21,7 @@ export type Recipe = {
   title: string;
   description: string;
   servings: number;
-  cookingTimeMinutes: number;
+  cookingTimeMinutes?: number;
   ingredients: RecipeIngredient[];
   steps: string;
   tags: string[];

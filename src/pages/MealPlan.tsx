@@ -55,9 +55,11 @@ function buildShareText(
       .map(formatIngredientText)
       .join('、');
     const burdenText = recipe.burdenTags.slice(0, 3).join(' / ');
+    const timeText =
+      recipe.cookingTimeMinutes === undefined ? '' : `${recipe.cookingTimeMinutes}分 / `;
 
     lines.push(`・${plan.label}: ${recipe.title}（${plan.audience}）`);
-    lines.push(`  目安: ${recipe.cookingTimeMinutes}分 / ${recipe.servings}人分`);
+    lines.push(`  目安: ${timeText}${recipe.servings}人分`);
     if (burdenText) lines.push(`  負担: ${burdenText}`);
     lines.push(`  足りないもの: ${missingText || 'なし'}`);
   }

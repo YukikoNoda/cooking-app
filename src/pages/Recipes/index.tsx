@@ -151,10 +151,12 @@ function RecipesPage({
             >
               <span className={styles.cardRow}>
                 <span className={styles.cardTitle}>{recipe.title}</span>
-                <span className={recipeStyles.recipeTime}>
-                  <IconClock size={12} stroke={2} aria-hidden="true" />
-                  {recipe.cookingTimeMinutes}min
-                </span>
+                {recipe.cookingTimeMinutes !== undefined && (
+                  <span className={recipeStyles.recipeTime}>
+                    <IconClock size={12} stroke={2} aria-hidden="true" />
+                    {recipe.cookingTimeMinutes}min
+                  </span>
+                )}
               </span>
               <span className={styles.cardDescription}>{recipe.description}</span>
               <span className={styles.cardMeta}>

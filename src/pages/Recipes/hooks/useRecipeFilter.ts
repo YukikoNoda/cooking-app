@@ -60,7 +60,10 @@ export function useRecipeFilter(recipes: Recipe[]) {
       ) {
         return false;
       }
-      if (filterMaxTime !== null && recipe.cookingTimeMinutes > filterMaxTime) {
+      if (
+        filterMaxTime !== null &&
+        (recipe.cookingTimeMinutes === undefined || recipe.cookingTimeMinutes > filterMaxTime)
+      ) {
         return false;
       }
       if (

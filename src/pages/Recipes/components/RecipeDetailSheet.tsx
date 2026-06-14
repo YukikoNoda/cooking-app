@@ -68,9 +68,13 @@ export default function RecipeDetailSheet({
         <h2 className={styles.modalTitle}>{recipe.title}</h2>
         <p className={styles.modalDescription}>{recipe.description}</p>
         <p className={styles.recipeInfoText}>
-          <IconClock size={14} stroke={2} aria-hidden="true" />
-          <span>{recipe.cookingTimeMinutes}分</span>
-          <span aria-hidden="true">・</span>
+          {recipe.cookingTimeMinutes !== undefined && (
+            <>
+              <IconClock size={14} stroke={2} aria-hidden="true" />
+              <span>{recipe.cookingTimeMinutes}分</span>
+              <span aria-hidden="true">・</span>
+            </>
+          )}
           <IconUser size={14} stroke={2} aria-hidden="true" />
           <span>{recipe.servings}人分</span>
         </p>

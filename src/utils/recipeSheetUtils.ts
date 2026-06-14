@@ -17,6 +17,15 @@ function toNumberValue(value: SpreadsheetCellValue, fallbackValue: number) {
   return Number.isFinite(numberValue) ? numberValue : fallbackValue;
 }
 
+// 任意の数値セルは、空欄や不正値ならundefinedへ寄せる。
+function toOptionalNumberValue(value: SpreadsheetCellValue) {
+  const text = toCellText(value);
+  if (!text) return undefined;
+
+  const numberValue = Number(text);
+  return Number.isFinite(numberValue) ? numberValue : undefined;
+}
+
 // カンマ区切りのセルを空要素なしの配列にする。
 export function splitCommaCell(value: SpreadsheetCellValue) {
   return toCellText(value)
@@ -97,7 +106,7 @@ export function recipeSheetRowToRecipe(row: RecipeSheetRow): Recipe {
     title,
     description: toCellText(row.description),
     servings: toNumberValue(row.servings, 1),
-    cookingTimeMinutes: toNumberValue(row.cooking_time_minutes, 20),
+    cookingTimeMinutes: toOptionalNumberValue(row.cooking_time_minutes),
     ingredients,
     steps: splitStepCell(row.steps),
     tags: splitCommaCell(row.tags),

@@ -45,7 +45,8 @@ function buildRecommendationReasons(
   if (urgentMatchCount > 0) reasons.push('期限近い食材を使えます');
   if (missingCount === 0) reasons.push('買い足しなしで作れそう');
   if (missingCount > 0 && missingCount <= 2) reasons.push('買い足し少なめ');
-  if (recipe.cookingTimeMinutes <= 15) reasons.push('短時間で作れます');
+  if (recipe.cookingTimeMinutes !== undefined && recipe.cookingTimeMinutes <= 15)
+    reasons.push('短時間で作れます');
   if (recipe.burdenTags.length > 0) reasons.push(recipe.burdenTags.slice(0, 2).join(' / '));
 
   return reasons.slice(0, 3);
@@ -63,7 +64,13 @@ function suggestRecipes(
       urgentIngredientNames.includes(name)
     ).length;
     const quickBonus =
-      recipe.cookingTimeMinutes <= 15 ? 2 : recipe.cookingTimeMinutes <= 30 ? 1 : 0;
+      recipe.cookingTimeMinutes === undefined
+        ? 0
+        : recipe.cookingTimeMinutes <= 15
+          ? 2
+          : recipe.cookingTimeMinutes <= 30
+            ? 1
+            : 0;
     const easyBonus = recipe.burdenTags.length > 0 ? 1 : 0;
 
     return {
@@ -77,7 +84,10 @@ function suggestRecipes(
 
   scoredRecipes.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
-    return a.cookingTimeMinutes - b.cookingTimeMinutes;
+    return (
+      (a.cookingTimeMinutes ?? Number.MAX_SAFE_INTEGER) -
+      (b.cookingTimeMinutes ?? Number.MAX_SAFE_INTEGER)
+    );
   });
 
   return scoredRecipes.slice(0, recommendationLimit);
@@ -110,7 +120,9 @@ function buildTodayShareText(
     '今日のごはん候補',
     '',
     `・${recipe.title}`,
-    `目安: ${recipe.cookingTimeMinutes}分 / ${formatServingNumber(targetPeople)}人分`,
+    `目安: ${
+      recipe.cookingTimeMinutes === undefined ? '' : `${recipe.cookingTimeMinutes}分 / `
+    }${formatServingNumber(targetPeople)}人分`,
     burdenText ? `負担: ${burdenText}` : '',
     `足りないもの: ${missingText || 'なし'}`,
   ]
@@ -263,7 +275,9 @@ function TodayMealPage({
                 <div className={styles.cardTitle}>{recipe.title}</div>
                 <div className={pageStyles.recommendationMeta}>
                   <span className={styles.monoText}>
-                    {recipe.cookingTimeMinutes}min / {formatServingNumber(people)}人分
+                    {recipe.cookingTimeMinutes === undefined
+                      ? `${formatServingNumber(people)}人分`
+                      : `${recipe.cookingTimeMinutes}min / ${formatServingNumber(people)}人分`}
                   </span>
                   <button
                     className={pageStyles.copyButton}
@@ -308,9 +322,13 @@ function TodayMealPage({
             <h2 className={styles.modalTitle}>{selectedRecipe.title}</h2>
             <p className={styles.modalDescription}>{selectedRecipe.description}</p>
             <p className={styles.recipeInfoText}>
-              <IconClock size={14} stroke={2} aria-hidden="true" />
-              <span>{selectedRecipe.cookingTimeMinutes}分</span>
-              <span aria-hidden="true">・</span>
+              {selectedRecipe.cookingTimeMinutes !== undefined && (
+                <>
+                  <IconClock size={14} stroke={2} aria-hidden="true" />
+                  <span>{selectedRecipe.cookingTimeMinutes}分</span>
+                  <span aria-hidden="true">・</span>
+                </>
+              )}
               <IconUser size={14} stroke={2} aria-hidden="true" />
               <span>{formatServingNumber(people)}人分</span>
             </p>

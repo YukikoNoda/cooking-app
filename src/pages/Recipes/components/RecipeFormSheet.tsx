@@ -181,12 +181,6 @@ export default function RecipeFormSheet({ controller, ingredientSuggestions, onC
                   >
                     <IconGripVertical size={18} aria-hidden="true" />
                   </button>
-                  <input
-                    className={`${styles.input} ${recipeStyles.ingredientGroupInput}`}
-                    placeholder="グループ（例：丼つゆ、A）"
-                    value={ingredient.groupName}
-                    onChange={(event) => updateIngredient(index, { groupName: event.target.value })}
-                  />
                   <div className={`${recipeStyles.inputWrap} ${recipeStyles.ingredientNameWrap}`}>
                     <input
                       className={`${styles.input} ${recipeStyles.ingredientNameInput}`}
@@ -275,6 +269,12 @@ export default function RecipeFormSheet({ controller, ingredientSuggestions, onC
                     placeholder="メモ（例：小さめの一口大、脂肪を取る）"
                     value={ingredient.memo}
                     onChange={(event) => updateIngredient(index, { memo: event.target.value })}
+                  />
+                  <input
+                    className={`${styles.input} ${recipeStyles.ingredientGroupInput}`}
+                    placeholder="グループ（例：丼つゆ、A）"
+                    value={ingredient.groupName}
+                    onChange={(event) => updateIngredient(index, { groupName: event.target.value })}
                   />
                   <button
                     className={`${styles.iconButton} ${recipeStyles.ingredientRemoveButton}`}
