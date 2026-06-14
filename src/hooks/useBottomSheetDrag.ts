@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent } from 'react';
 
 type UseBottomSheetDragArgs = {
-  onClose: () => void;
+  onClose: () => boolean | void;
   getTransform?: (offsetY: number) => string;
 };
 
@@ -80,8 +80,8 @@ export function useBottomSheetDrag({
     }
 
     if (offsetYRef.current >= closeDistance) {
-      onClose();
-      return;
+      const closeCanceled = onClose() === false;
+      if (!closeCanceled) return;
     }
 
     setDragging(false);

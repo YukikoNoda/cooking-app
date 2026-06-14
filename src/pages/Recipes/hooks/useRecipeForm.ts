@@ -43,9 +43,11 @@ type UseRecipeFormOptions = {
 // IngredientDragState.ghost は body に直接追加するため、必ず cleanup で remove する。
 // ============================================
 export function useRecipeForm({ reloadRecipes }: UseRecipeFormOptions) {
+  const initialForm = createRecipeForm();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null);
-  const [form, setForm] = useState(createRecipeForm);
+  const [form, setForm] = useState(initialForm);
+  const [baselineForm, setBaselineForm] = useState(initialForm);
   const [recipeFormStatus, setRecipeFormStatus] = useState('');
   const [isSavingRecipe, setIsSavingRecipe] = useState(false);
   const [isDeletingRecipe, setIsDeletingRecipe] = useState(false);
@@ -298,8 +300,10 @@ export function useRecipeForm({ reloadRecipes }: UseRecipeFormOptions) {
 
   // 新規登録フォームシートを開く。前回のエラーとフォームをリセットする。
   function openAddSheet() {
+    const nextForm = createRecipeForm();
     setRecipeFormStatus('');
-    setForm(createRecipeForm());
+    setForm(nextForm);
+    setBaselineForm(nextForm);
     setEditingRecipe(null);
     setIsFormOpen(true);
   }
@@ -307,8 +311,10 @@ export function useRecipeForm({ reloadRecipes }: UseRecipeFormOptions) {
   // 編集フォームシートを開く。フォームに既存データを流し込む。
   // 詳細シートを閉じる処理は呼び出し元が担う。
   function openEditSheet(recipe: Recipe) {
+    const nextForm = recipeToForm(recipe);
     setRecipeFormStatus('');
-    setForm(recipeToForm(recipe));
+    setForm(nextForm);
+    setBaselineForm(nextForm);
     setEditingRecipe(recipe);
     setIsFormOpen(true);
   }
@@ -348,7 +354,9 @@ export function useRecipeForm({ reloadRecipes }: UseRecipeFormOptions) {
       return;
     }
 
-    setForm(createRecipeForm());
+    const nextForm = createRecipeForm();
+    setForm(nextForm);
+    setBaselineForm(nextForm);
     setEditingRecipe(null);
     setIsSavingRecipe(false);
     setIsFormOpen(false);
@@ -396,6 +404,7 @@ export function useRecipeForm({ reloadRecipes }: UseRecipeFormOptions) {
     draggingIngredientId,
     editingRecipe,
     form,
+    hasFormChanges: JSON.stringify(form) !== JSON.stringify(baselineForm),
     isDeletingRecipe,
     isFormOpen,
     isSavingRecipe,

@@ -15,7 +15,7 @@ import { splitBurdenTags, splitCommaText } from '../recipesUtils';
 type Props = {
   controller: RecipeFormController;
   ingredientSuggestions: PrefixSuggestion[];
-  onClose: () => void;
+  onClose: () => boolean | void;
 };
 
 const qualitativeQuantities = new Set(['適量', '適宜', '少々']);
@@ -34,6 +34,7 @@ export default function RecipeFormSheet({ controller, ingredientSuggestions, onC
     draggingIngredientId,
     editingRecipe,
     form,
+    hasFormChanges,
     isDeletingRecipe,
     isSavingRecipe,
     recipeFormStatus,
@@ -52,11 +53,22 @@ export default function RecipeFormSheet({ controller, ingredientSuggestions, onC
     updateIngredient,
   } = controller;
 
+  // 入力途中のフォームを誤操作で閉じないよう、閉じる前に確認する。
+  function handleClose() {
+    if (isSavingRecipe || isDeletingRecipe) return false;
+    if (hasFormChanges && !window.confirm('入力中の内容を破棄して閉じますか？')) {
+      return false;
+    }
+
+    onClose();
+    return true;
+  }
+
   return (
     <BottomSheet
       ariaLabel={editingRecipe ? 'レシピを編集' : 'レシピを登録'}
       title={editingRecipe ? 'レシピを編集' : 'レシピを登録'}
-      onClose={onClose}
+      onClose={handleClose}
     >
       <div className={styles.formStack}>
         <input

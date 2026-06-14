@@ -5,7 +5,7 @@ import styles from './BottomSheet.module.css';
 type BottomSheetProps = {
   ariaLabel: string;
   children: ReactNode;
-  onClose: () => void;
+  onClose: () => boolean | void;
   title?: string;
 };
 
