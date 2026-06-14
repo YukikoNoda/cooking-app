@@ -20,7 +20,11 @@ type IngredientDragState = {
   currentOverId: string | null;
   ghost: HTMLElement;
   ingredientId: string;
+  lastClientX: number;
+  lastClientY: number;
   offsetY: number;
+  scrollContainer: HTMLElement | null;
+  scrollFrameId: number | null;
 };
 
 type UseRecipeFormOptions = {
@@ -129,6 +133,20 @@ export function useRecipeForm({ reloadRecipes }: UseRecipeFormOptions) {
     setActiveIngredientSuggestion(null);
   }
 
+  // ドラッグ中に動かすスクロール領域を、材料カードの親から探す。
+  function findScrollableParent(element: HTMLElement) {
+    let current: HTMLElement | null = element.parentElement;
+
+    while (current) {
+      const style = window.getComputedStyle(current);
+      const canScroll = /(auto|scroll)/.test(style.overflowY);
+      if (canScroll && current.scrollHeight > current.clientHeight) return current;
+      current = current.parentElement;
+    }
+
+    return null;
+  }
+
   // 現在のポインタ位置の下にある材料カードを、ドロップ候補として記録する。
   function updateIngredientDropTarget(clientX: number, clientY: number) {
     const dragState = ingredientDragRef.current;
@@ -146,6 +164,46 @@ export function useRecipeForm({ reloadRecipes }: UseRecipeFormOptions) {
       dragState.currentOverId = nextOverId;
       setDragOverIngredientId(nextOverId);
     }
+  }
+
+  // シート端までドラッグした時、指を置いたまま材料リストをスクロールさせる。
+  function updateIngredientAutoScroll() {
+    const dragState = ingredientDragRef.current;
+    if (!dragState?.scrollContainer) return;
+    if (dragState.scrollFrameId !== null) return;
+
+    const scrollStep = () => {
+      const currentState = ingredientDragRef.current;
+      if (!currentState?.scrollContainer) return;
+
+      const { scrollContainer, lastClientX, lastClientY } = currentState;
+      const rect = scrollContainer.getBoundingClientRect();
+      const edgeThreshold = 72;
+      const maxScrollSpeed = 16;
+      let scrollDelta = 0;
+
+      if (lastClientY < rect.top + edgeThreshold) {
+        scrollDelta = -Math.round(
+          ((rect.top + edgeThreshold - lastClientY) / edgeThreshold) * maxScrollSpeed
+        );
+      } else if (lastClientY > rect.bottom - edgeThreshold) {
+        scrollDelta = Math.round(
+          ((lastClientY - (rect.bottom - edgeThreshold)) / edgeThreshold) * maxScrollSpeed
+        );
+      }
+
+      if (scrollDelta === 0) {
+        currentState.scrollFrameId = null;
+        return;
+      }
+
+      scrollContainer.scrollBy({ top: scrollDelta });
+      currentState.ghost.style.top = `${lastClientY - currentState.offsetY}px`;
+      updateIngredientDropTarget(lastClientX, lastClientY);
+      currentState.scrollFrameId = window.requestAnimationFrame(scrollStep);
+    };
+
+    dragState.scrollFrameId = window.requestAnimationFrame(scrollStep);
   }
 
   // 材料カードのコピーを作り、ドラッグ中の見た目としてbody直下へ置く。
@@ -178,7 +236,11 @@ export function useRecipeForm({ reloadRecipes }: UseRecipeFormOptions) {
       currentOverId: null,
       ghost,
       ingredientId,
+      lastClientX: event.clientX,
+      lastClientY: event.clientY,
       offsetY: event.clientY - rect.top,
+      scrollContainer: findScrollableParent(card),
+      scrollFrameId: null,
     };
     setDraggingIngredientId(ingredientId);
     updateIngredientDropTarget(event.clientX, event.clientY);
@@ -204,13 +266,18 @@ export function useRecipeForm({ reloadRecipes }: UseRecipeFormOptions) {
     if (!dragState) return;
 
     event.preventDefault();
+    dragState.lastClientX = event.clientX;
+    dragState.lastClientY = event.clientY;
     dragState.ghost.style.top = `${event.clientY - dragState.offsetY}px`;
     updateIngredientDropTarget(event.clientX, event.clientY);
+    updateIngredientAutoScroll();
   }
 
   // 並び替え操作が終わったらghostと一時状態をすべて戻す。
   function resetIngredientPointerDrag() {
-    ingredientDragRef.current?.ghost.remove();
+    const dragState = ingredientDragRef.current;
+    if (dragState?.scrollFrameId != null) window.cancelAnimationFrame(dragState.scrollFrameId);
+    dragState?.ghost.remove();
     ingredientDragRef.current = null;
     setDraggingIngredientId(null);
     setDragOverIngredientId(null);
