@@ -42,6 +42,7 @@ export function useStockForm(
       location: stockForm.location,
       quantity: Number(stockForm.quantity) || 1,
       unit: stockForm.unit,
+      category: stockForm.category,
       count: stockForm.useCount ? Number(stockForm.count) || 1 : undefined,
       storedAt: stockForm.storedAt,
       expiresAt: stockForm.expiresAt || undefined,

@@ -3,7 +3,7 @@ import pageStyles from '../Preservation.module.css';
 import BottomSheet from '../../../components/BottomSheet';
 import type { PreservationMethod } from '../../../types/domain';
 import type { StorageLocation } from '../../../types/domain';
-import { locations, units } from '../types';
+import { locations, stockCategories, units } from '../types';
 import type { StockForm } from '../types';
 
 type Props = {
@@ -49,6 +49,20 @@ function StockSheet({
               </span>
             </div>
             <label className={styles.fieldStack}>
+              <span className={styles.inputLabel}>種類</span>
+              <select
+                className={styles.input}
+                value={stockForm.category}
+                onChange={(event) =>
+                  onStockFormChange({ category: event.target.value as StockForm['category'] })
+                }
+              >
+                {stockCategories.map((category) => (
+                  <option key={category}>{category}</option>
+                ))}
+              </select>
+            </label>
+            <label className={styles.fieldStack}>
               <span className={styles.inputLabel}>メモ</span>
               <textarea
                 className={`${styles.input} ${styles.textarea}`}
@@ -77,12 +91,30 @@ function StockSheet({
           // 追加モード: 全フィールド表示
           <>
             {lockedToMethod ? (
-              <div className={pageStyles.stockLockedInfo}>
-                <span className={pageStyles.stockLockedName}>{lockedToMethod.ingredientName}</span>
-                <span className={pageStyles.stockLockedMeta}>
-                  {lockedToMethod.methodName} ・ {lockedToMethod.location}
-                </span>
-              </div>
+              <>
+                <div className={pageStyles.stockLockedInfo}>
+                  <span className={pageStyles.stockLockedName}>
+                    {lockedToMethod.ingredientName}
+                  </span>
+                  <span className={pageStyles.stockLockedMeta}>
+                    {lockedToMethod.methodName} ・ {lockedToMethod.location}
+                  </span>
+                </div>
+                <label className={styles.fieldStack}>
+                  <span className={styles.inputLabel}>種類</span>
+                  <select
+                    className={styles.input}
+                    value={stockForm.category}
+                    onChange={(event) =>
+                      onStockFormChange({ category: event.target.value as StockForm['category'] })
+                    }
+                  >
+                    {stockCategories.map((category) => (
+                      <option key={category}>{category}</option>
+                    ))}
+                  </select>
+                </label>
+              </>
             ) : (
               <>
                 <label className={styles.fieldStack}>
@@ -117,6 +149,20 @@ function StockSheet({
                     value={stockForm.label}
                     onChange={(event) => onStockFormChange({ label: event.target.value })}
                   />
+                </label>
+                <label className={styles.fieldStack}>
+                  <span className={styles.inputLabel}>種類</span>
+                  <select
+                    className={styles.input}
+                    value={stockForm.category}
+                    onChange={(event) =>
+                      onStockFormChange({ category: event.target.value as StockForm['category'] })
+                    }
+                  >
+                    {stockCategories.map((category) => (
+                      <option key={category}>{category}</option>
+                    ))}
+                  </select>
                 </label>
                 <label className={styles.fieldStack}>
                   <span className={styles.inputLabel}>保存場所</span>

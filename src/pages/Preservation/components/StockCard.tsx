@@ -2,7 +2,7 @@ import styles from '../../../App.module.css';
 import pageStyles from '../Preservation.module.css';
 import type { StockItem } from '../../../types/domain';
 import { daysUntilExpiry, expiryLabel } from '../../../utils/dateUtils';
-import { expiryTone } from '../preservationUtils';
+import { expiryTone, resolveStockCategory } from '../preservationUtils';
 
 type Props = {
   item: StockItem;
@@ -17,6 +17,8 @@ function StockCard({ item, onEdit, onRemove, onDecrement, onReduceQuantity }: Pr
   const days = item.expiresAt ? daysUntilExpiry(item.expiresAt) : 999;
   const tone = expiryTone(days);
   const count = item.count;
+  const category = resolveStockCategory(item.category ?? item.memo, item.ingredientName);
+  const memoText = item.memo && item.memo !== category ? item.memo : '';
 
   function handleUsed(event: React.MouseEvent) {
     event.stopPropagation();
@@ -52,7 +54,7 @@ function StockCard({ item, onEdit, onRemove, onDecrement, onReduceQuantity }: Pr
         <div>
           <div className={styles.cardTitle}>{item.ingredientName}</div>
           <div className={styles.cardMeta}>
-            {item.label} ・ {item.location} ・ {item.quantity}
+            {item.label} ・ {item.location} ・ {category} ・ {item.quantity}
             {item.unit}
             {count !== undefined && count > 1 ? ` × ${count}個` : ''}
           </div>
@@ -69,7 +71,7 @@ function StockCard({ item, onEdit, onRemove, onDecrement, onReduceQuantity }: Pr
           {item.expiresAt ? expiryLabel(days) : '期限なし'}
         </span>
       </div>
-      {item.memo && <p className={pageStyles.detailText}>{item.memo}</p>}
+      {memoText && <p className={pageStyles.detailText}>{memoText}</p>}
     </article>
   );
 }

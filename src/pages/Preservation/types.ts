@@ -1,8 +1,17 @@
-import type { PreservationMethod, StorageLocation } from '../../types/domain';
+import type { PreservationMethod, StockCategory, StorageLocation } from '../../types/domain';
 import { INGREDIENT_UNITS } from '../../constants/ingredientOptions';
 
-export const locations: StorageLocation[] = ['冷凍', '冷蔵', '常温'];
+export const locations: StorageLocation[] = ['冷蔵', '冷凍', '常温'];
 export const units = INGREDIENT_UNITS;
+export const stockCategories: StockCategory[] = [
+  '野菜',
+  '肉',
+  '魚',
+  '卵・乳',
+  '調味料',
+  '常備菜',
+  'その他',
+];
 
 export type ActiveView = 'methods' | 'stocks';
 
@@ -71,6 +80,7 @@ export type StockForm = {
   location: StorageLocation;
   quantity: string;
   unit: string;
+  category: StockCategory;
   useCount: boolean;
   count: string;
   storedAt: string;
@@ -107,9 +117,10 @@ export const initialStockForm: StockForm = {
   methodId: '',
   ingredientName: '',
   label: '',
-  location: '冷凍',
+  location: '冷蔵',
   quantity: '',
   unit: 'g',
+  category: 'その他',
   useCount: false,
   count: '1',
   storedAt: '',

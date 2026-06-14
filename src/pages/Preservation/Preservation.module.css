@@ -54,6 +54,91 @@
 }
 
 /* ============================================
+  ストック絞り込み
+ ============================================ */
+
+/* 種類は補助的な絞り込みなので、横スクロールの軽いチップにする。 */
+.stockCategoryScroller {
+  display: flex;
+  gap: 6px;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+}
+
+.stockCategoryChip {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 6px 10px;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+}
+
+.stockCategoryChip.selected {
+  color: var(--accent);
+  background: rgb(var(--accent-rgb) / 8%);
+  border-color: rgb(var(--accent-rgb) / 35%);
+}
+
+/* 保存場所ごとに全体を見渡せるよう、ストック一覧はアコーディオンで並べる。 */
+.stockAccordionList {
+  display: grid;
+  gap: 8px;
+}
+
+.stockAccordionGroup {
+  display: grid;
+  gap: 6px;
+}
+
+.stockAccordionHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  font-family: var(--sans);
+  text-align: left;
+  cursor: pointer;
+  background: rgb(var(--accent-rgb) / 9%);
+  border: 1px solid rgb(var(--accent-rgb) / 18%);
+  border-radius: 8px;
+}
+
+.stockAccordionTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.stockAccordionMeta {
+  font-size: 12px;
+  color: var(--accent-strong);
+  opacity: 0.75;
+}
+
+.stockAccordionChevron {
+  color: var(--accent-strong);
+  transition: transform 0.15s ease;
+}
+
+.stockAccordionChevron.open {
+  transform: rotate(180deg);
+}
+
+.stockAccordionBody {
+  display: grid;
+  gap: 6px;
+}
+
+/* ============================================
   カード
  ============================================ */
 
@@ -315,6 +400,7 @@
 
 /* ストックカードはタップで編集シートを開く。 */
 .stockCardClickable {
+  margin-bottom: 0;
   cursor: pointer;
 }
 

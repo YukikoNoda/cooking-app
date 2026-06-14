@@ -1,5 +1,11 @@
-import type { PreservationMethod, StockItem, StorageLocation } from '../../types/domain';
+import type {
+  PreservationMethod,
+  StockCategory,
+  StockItem,
+  StorageLocation,
+} from '../../types/domain';
 import type { MethodEntryForm, MethodForm, MethodGroup, MethodKind, StockForm } from './types';
+import { stockCategories } from './types';
 
 // 期限の近さをCSSクラスへ変換する。
 export function expiryTone(days: number) {
@@ -35,6 +41,23 @@ export function optionalNumber(value: string) {
   return parsedValue;
 }
 
+// 既存データや保存方法から、ストック種類の初期値をゆるく推定する。
+export function resolveStockCategory(
+  value: string | undefined,
+  ingredientName = ''
+): StockCategory {
+  if (value && stockCategories.includes(value as StockCategory)) return value as StockCategory;
+
+  if (/[肉鶏豚牛]/.test(ingredientName)) return '肉';
+  if (/[魚鮭鯖鯵鰯鱈]/.test(ingredientName)) return '魚';
+  if (/[卵玉子牛乳チーズバター]/.test(ingredientName)) return '卵・乳';
+  if (/[醤油味噌塩砂糖酢油みりん酒ソース]/.test(ingredientName)) return '調味料';
+  if (/[菜葱ねぎ玉ねぎ人参にんじん芋じゃがいも小松菜白菜キャベツ]/.test(ingredientName))
+    return '野菜';
+
+  return 'その他';
+}
+
 // 保存方法からストック登録フォームの初期値を作る。
 export function stockFormFromMethod(method: PreservationMethod): StockForm {
   return {
@@ -44,6 +67,7 @@ export function stockFormFromMethod(method: PreservationMethod): StockForm {
     location: method.location,
     quantity: method.portionQuantity ? String(method.portionQuantity) : '',
     unit: method.portionUnit || 'g',
+    category: resolveStockCategory(undefined, method.ingredientName),
     useCount: false,
     count: '1',
     storedAt: '',
@@ -61,6 +85,7 @@ export function stockFormFromItem(item: StockItem): StockForm {
     location: item.location,
     quantity: String(item.quantity),
     unit: item.unit,
+    category: resolveStockCategory(item.category ?? item.memo, item.ingredientName),
     useCount: item.count !== undefined,
     count: String(item.count ?? 1),
     storedAt: item.storedAt,

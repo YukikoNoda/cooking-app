@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
+import { IconChevronDown } from '@tabler/icons-react';
 import styles from '../../App.module.css';
 import pageStyles from './Preservation.module.css';
+import type { StockCategory, StorageLocation } from '../../types/domain';
 import type { PreservationPageProps } from '../../types/pageProps';
 import MethodGroupCard from './components/MethodGroupCard';
 import MethodGroupSheet from './components/MethodGroupSheet';
@@ -8,8 +10,11 @@ import StockCard from './components/StockCard';
 import StockSheet from './components/StockSheet';
 import { useMethodGroupForm } from './hooks/useMethodGroupForm';
 import { useStockForm } from './hooks/useStockForm';
-import { groupMethodsByIngredient } from './preservationUtils';
+import { groupMethodsByIngredient, resolveStockCategory } from './preservationUtils';
+import { locations, stockCategories } from './types';
 import type { ActiveView } from './types';
+
+type StockCategoryFilter = StockCategory | 'すべて';
 
 // ============================================
 // PreservationPage: 保存方法テンプレートと実ストックを管理する
@@ -29,6 +34,12 @@ function PreservationPage({
   stockItems,
 }: PreservationPageProps) {
   const [activeView, setActiveView] = useState<ActiveView>('stocks');
+  const [openStockLocations, setOpenStockLocations] = useState<Record<StorageLocation, boolean>>({
+    冷蔵: true,
+    冷凍: true,
+    常温: true,
+  });
+  const [activeStockCategory, setActiveStockCategory] = useState<StockCategoryFilter>('すべて');
 
   const methodGroupForm = useMethodGroupForm(
     preservationMethods,
@@ -42,15 +53,40 @@ function PreservationPage({
     [preservationMethods]
   );
 
-  const sortedStocks = useMemo(
-    () =>
-      [...stockItems].sort((a, b) => {
+  // 種類フィルターを適用した上で、保存場所ごとに期限が近い順でまとめる。
+  const stocksByLocation = useMemo(() => {
+    const filteredStocks = stockItems
+      .filter((item) => {
+        if (activeStockCategory === 'すべて') return true;
+        return (
+          resolveStockCategory(item.category ?? item.memo, item.ingredientName) ===
+          activeStockCategory
+        );
+      })
+      .sort((a, b) => {
         const aTime = a.expiresAt ? new Date(a.expiresAt).getTime() : Number.MAX_SAFE_INTEGER;
         const bTime = b.expiresAt ? new Date(b.expiresAt).getTime() : Number.MAX_SAFE_INTEGER;
-        return aTime - bTime;
-      }),
-    [stockItems]
-  );
+        if (aTime !== bTime) return aTime - bTime;
+
+        const aStoredTime = a.storedAt ? new Date(a.storedAt).getTime() : Number.MAX_SAFE_INTEGER;
+        const bStoredTime = b.storedAt ? new Date(b.storedAt).getTime() : Number.MAX_SAFE_INTEGER;
+        if (aStoredTime !== bStoredTime) return aStoredTime - bStoredTime;
+
+        return a.ingredientName.localeCompare(b.ingredientName, 'ja');
+      });
+
+    return Object.fromEntries(
+      locations.map((location) => [
+        location,
+        filteredStocks.filter((item) => item.location === location),
+      ])
+    ) as Record<StorageLocation, typeof stockItems>;
+  }, [activeStockCategory, stockItems]);
+
+  // 保存場所セクションの開閉を切り替える。
+  function toggleStockLocation(location: StorageLocation) {
+    setOpenStockLocations((current) => ({ ...current, [location]: !current[location] }));
+  }
 
   return (
     <div>
@@ -113,17 +149,70 @@ function PreservationPage({
 
       {activeView === 'stocks' && (
         <section className={styles.section}>
-          <div className={styles.sectionLabel}>ストック {sortedStocks.length}件</div>
-          {sortedStocks.map((item) => (
-            <StockCard
-              key={item.id}
-              item={item}
-              onEdit={stockForm.openStockEditSheet}
-              onRemove={stockForm.removeStock}
-              onDecrement={stockForm.decrementStockCount}
-              onReduceQuantity={stockForm.reduceStockQuantity}
-            />
-          ))}
+          <div className={pageStyles.stockCategoryScroller} aria-label="食材の種類">
+            {(['すべて', ...stockCategories] as StockCategoryFilter[]).map((category) => (
+              <button
+                className={
+                  activeStockCategory === category
+                    ? `${pageStyles.stockCategoryChip} ${pageStyles.selected}`
+                    : pageStyles.stockCategoryChip
+                }
+                type="button"
+                key={category}
+                onClick={() => setActiveStockCategory(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+          <div className={pageStyles.stockAccordionList}>
+            {locations.map((location) => {
+              const locationStocks = stocksByLocation[location];
+              const isOpen = openStockLocations[location];
+
+              return (
+                <div className={pageStyles.stockAccordionGroup} key={location}>
+                  <button
+                    className={pageStyles.stockAccordionHeader}
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => toggleStockLocation(location)}
+                  >
+                    <span className={pageStyles.stockAccordionTitle}>{location}</span>
+                    <span className={pageStyles.stockAccordionMeta}>{locationStocks.length}件</span>
+                    <IconChevronDown
+                      className={
+                        isOpen
+                          ? `${pageStyles.stockAccordionChevron} ${pageStyles.open}`
+                          : pageStyles.stockAccordionChevron
+                      }
+                      size={18}
+                      stroke={2}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className={pageStyles.stockAccordionBody}>
+                      {locationStocks.map((item) => (
+                        <StockCard
+                          key={item.id}
+                          item={item}
+                          onEdit={stockForm.openStockEditSheet}
+                          onRemove={stockForm.removeStock}
+                          onDecrement={stockForm.decrementStockCount}
+                          onReduceQuantity={stockForm.reduceStockQuantity}
+                        />
+                      ))}
+                      {locationStocks.length === 0 && (
+                        <p className={styles.cardMeta}>この条件のストックはありません</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          {stockItems.length === 0 && <p className={styles.cardMeta}>ストックがまだありません</p>}
         </section>
       )}
 

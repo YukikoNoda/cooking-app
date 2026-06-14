@@ -38,6 +38,8 @@ export type Recipe = {
 
 export type StorageLocation = '冷蔵' | '冷凍' | '常温';
 
+export type StockCategory = '野菜' | '肉' | '魚' | '卵・乳' | '調味料' | '常備菜' | 'その他';
+
 export type PreservationMethod = {
   id: string;
   ingredientName: string;
@@ -61,6 +63,7 @@ export type StockItem = {
   location: StorageLocation;
   quantity: number;
   unit: string;
+  category?: StockCategory;
   count?: number;
   storedAt: string;
   expiresAt?: string;

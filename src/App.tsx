@@ -89,6 +89,7 @@ function legacyFridgeItemToStockItem(item: LegacyFridgeItem): StockItem {
     location: '冷蔵',
     quantity: item.quantity,
     unit: item.unit,
+    category: 'その他',
     storedAt: '',
     expiresAt: item.expiresAt,
     memo: item.category ? `旧冷蔵庫カテゴリ: ${item.category}` : '',
