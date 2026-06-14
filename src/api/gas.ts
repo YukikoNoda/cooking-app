@@ -225,4 +225,7 @@ export const api = {
 
   // idを指定してレシピを削除する
   deleteRecipe: (id: string) => gasWriteDirect('deleteRecipe', { id }),
+
+  // 作った日としてlast_cooked_atだけをGAS側で更新する。
+  cookRecipe: (id: string, cookedAt: string) => gasWriteDirect('cookRecipe', { cookedAt, id }),
 };

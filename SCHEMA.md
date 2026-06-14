@@ -53,8 +53,9 @@ Google Spreadsheetを使ったDBの構造と、各カラムがアプリ内の型
 | `seasoning_template`   | string  | `醤油・みりん・酒 = 1:1:1`         | `Recipe.seasoningTemplate`  | 味付け補足メモ。材料に書ききれない考え方だけを書く。空欄可。                                            |
 | `tools`                | string  | `フライパン, キッチンバサミ`       | `Recipe.tools`              | 使う道具。カンマ区切り。                                                                                |
 | `image_url`            | string  | `https://...`                      | 将来の `Recipe.imageUrl`    | 将来用の画像URL。今は空欄でよい。                                                                       |
-| `created_at`           | string  | `2026-06-04T10:00:00+09:00`        | 将来の `Recipe.createdAt`   | 作成日時。GASで自動付与してもよい。                                                                     |
-| `updated_at`           | string  | `2026-06-04T10:00:00+09:00`        | 将来の `Recipe.updatedAt`   | 更新日時。GASで自動付与してもよい。                                                                     |
+| `last_cooked_at`       | string  | `2026-06-04`                       | `Recipe.lastCookedAt`       | 最後に作った日。詳細画面で選んだ日付を登録する。                                                        |
+| `created_at`           | string  | `2026-06-04T10:00:00+09:00`        | `Recipe.createdAt`          | 作成日時。GASで自動付与する。                                                                           |
+| `updated_at`           | string  | `2026-06-04T10:00:00+09:00`        | `Recipe.updatedAt`          | 更新日時。GASで自動付与する。                                                                           |
 
 ---
 
@@ -156,8 +157,9 @@ type RecipeIngredient = {
 | `seasoning_template`      | `Recipe.seasoningTemplate`  |
 | `tools`                   | `Recipe.tools`              |
 | `image_url`               | 将来の `Recipe.imageUrl`    |
-| `created_at`              | 将来の `Recipe.createdAt`   |
-| `updated_at`              | 将来の `Recipe.updatedAt`   |
+| `last_cooked_at`          | `Recipe.lastCookedAt`       |
+| `created_at`              | `Recipe.createdAt`          |
+| `updated_at`              | `Recipe.updatedAt`          |
 
 `needs` はSpreadsheetに独立した列を持たせず、`ingredients` の `name` から作ります。買い出しリストの不足判定で使います。
 

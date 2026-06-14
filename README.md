@@ -24,7 +24,8 @@ VITE_GAS_URL=https://script.google.com/macros/s/xxxxx/exec
 VITE_GAS_TOKEN=your-token
 ```
 
-レシピはGASの `getRecipes` から取得します。読み取りはGET、追加・更新・削除はGASの `doPost` へJSON bodyで送信します。
+レシピはGASの `getRecipes` から取得します。読み取りはGET、追加・更新・削除・作った日の登録はGASの `doPost` へJSON bodyで送信します。
+レシピ一覧は `last_cooked_at`、`updated_at`、`created_at` の中で一番新しい日付を使い、最近動いた順に表示します。
 
 ## 使えるマークアップ
 
@@ -95,6 +96,8 @@ localStorageに保存しているデータは、ブラウザや端末を変え�
 | シート名  | 役割                                                                   |
 | --------- | ---------------------------------------------------------------------- |
 | `recipes` | マイレシピ一覧。料理名、材料、手順、タグ、調理負担メモなどを管理する。 |
+
+`recipes` シートには、最後に作った日時を保存する `last_cooked_at` カラムを用意します。
 
 ## PWA
 

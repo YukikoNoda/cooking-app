@@ -15,6 +15,7 @@ export type RecipeSheetRow = {
   seasoning_template?: SpreadsheetCellValue;
   tools?: SpreadsheetCellValue;
   image_url?: SpreadsheetCellValue;
+  last_cooked_at?: SpreadsheetCellValue;
   created_at?: SpreadsheetCellValue;
   updated_at?: SpreadsheetCellValue;
 };

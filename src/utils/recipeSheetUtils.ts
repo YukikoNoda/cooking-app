@@ -88,6 +88,9 @@ export function recipeSheetRowToRecipe(row: RecipeSheetRow): Recipe {
   const ingredients = parseIngredientsCell(row.ingredients);
   const title = toCellText(row.title) || '無題のレシピ';
   const seasoningTemplate = toCellText(row.seasoning_template);
+  const lastCookedAt = toCellText(row.last_cooked_at);
+  const createdAt = toCellText(row.created_at);
+  const updatedAt = toCellText(row.updated_at);
 
   return {
     id: toCellText(row.id) || title,
@@ -104,6 +107,9 @@ export function recipeSheetRowToRecipe(row: RecipeSheetRow): Recipe {
     referenceSources: splitMultilineCell(row.reference_sources),
     seasoningTemplate: seasoningTemplate || undefined,
     tools: splitCommaCell(row.tools),
+    lastCookedAt: lastCookedAt || undefined,
+    createdAt: createdAt || undefined,
+    updatedAt: updatedAt || undefined,
   };
 }
 

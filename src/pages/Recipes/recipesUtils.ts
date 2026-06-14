@@ -98,6 +98,97 @@ export function scaleRecipeIngredients(recipe: Recipe, multiplier: number): Reci
   };
 }
 
+type RecipeActivity = {
+  date: string;
+  label: '作った日' | '更新日' | '作成日';
+  timestamp: number;
+};
+
+// 並び替えに使える時刻へ変換する。空欄や不正値は一番古い扱いにする。
+function toActivityTimestamp(value: string | undefined) {
+  if (!value) return 0;
+
+  const parsedTime = Date.parse(value);
+  return Number.isFinite(parsedTime) ? parsedTime : 0;
+}
+
+// 作った日・更新日・作成日の中で一番新しい動きを返す。
+export function getRecipeLatestActivity(recipe: Recipe): RecipeActivity | null {
+  const activityCandidates: RecipeActivity[] = [
+    {
+      date: recipe.lastCookedAt ?? '',
+      label: '作った日',
+      timestamp: toActivityTimestamp(recipe.lastCookedAt),
+    },
+    {
+      date: recipe.updatedAt ?? '',
+      label: '更新日',
+      timestamp: toActivityTimestamp(recipe.updatedAt),
+    },
+    {
+      date: recipe.createdAt ?? '',
+      label: '作成日',
+      timestamp: toActivityTimestamp(recipe.createdAt),
+    },
+  ];
+  const activities = activityCandidates.filter(
+    (activity) => activity.date && activity.timestamp > 0
+  );
+
+  return activities.sort((a, b) => b.timestamp - a.timestamp)[0] ?? null;
+}
+
+// レシピ一覧は、作った日・更新日・作成日の中で最新の動きがあった順に並べる。
+export function sortRecipesByRecentActivity(recipes: Recipe[]) {
+  return [...recipes].sort((a, b) => {
+    const activityA = getRecipeLatestActivity(a);
+    const activityB = getRecipeLatestActivity(b);
+
+    return (activityB?.timestamp ?? 0) - (activityA?.timestamp ?? 0);
+  });
+}
+
+// SpreadsheetのISO日時を、カードや詳細で読める短い日付にする。
+export function formatCookedDate(value: string | undefined) {
+  if (!value) return '未登録';
+
+  const dateOnlyMatch = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (dateOnlyMatch) {
+    const [, year, month, day] = dateOnlyMatch;
+    return `${Number(year)}/${Number(month)}/${Number(day)}`;
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '未登録';
+
+  return new Intl.DateTimeFormat('ja-JP', {
+    day: 'numeric',
+    month: 'numeric',
+    year: 'numeric',
+  }).format(date);
+}
+
+// カード用に、レシピが最近上に来た理由が分かる表示文を作る。
+export function formatRecipeActivity(recipe: Recipe) {
+  const activity = getRecipeLatestActivity(recipe);
+  if (!activity) return '最近の動き : 未登録';
+
+  return `最近の動き : ${formatCookedDate(activity.date)}（${activity.label}）`;
+}
+
+// 日付入力の初期値に使えるYYYY-MM-DDへ寄せる。
+export function toCookedDateInputValue(value: string | undefined) {
+  if (!value) return new Date().toLocaleDateString('sv-SE');
+
+  const dateOnlyMatch = value.match(/^\d{4}-\d{2}-\d{2}/);
+  if (dateOnlyMatch) return dateOnlyMatch[0];
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return new Date().toLocaleDateString('sv-SE');
+
+  return date.toLocaleDateString('sv-SE');
+}
+
 // フォームの値をrecipesシートへ保存できる行に変換する。
 export function buildRecipeSheetRow(form: RecipeForm): RecipeSheetRow {
   return {

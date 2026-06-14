@@ -1,10 +1,16 @@
-import { IconClock, IconPencil, IconUser } from '@tabler/icons-react';
+import { useEffect, useState } from 'react';
+import { IconCalendarCheck, IconClock, IconPencil, IconUser } from '@tabler/icons-react';
 import styles from '../../../App.module.css';
 import BottomSheet from '../../../components/BottomSheet';
 import RecipeReferences from '../../../components/RecipeReferences';
 import StepText from '../../../components/StepText';
 import type { StockItem, Recipe, RecipeIngredient, ShoppingItem } from '../../../types/domain';
-import { formatServingNumber, RECIPE_SERVING_OPTIONS } from '../recipesUtils';
+import {
+  formatCookedDate,
+  formatServingNumber,
+  RECIPE_SERVING_OPTIONS,
+  toCookedDateInputValue,
+} from '../recipesUtils';
 import recipeStyles from '../Recipes.module.css';
 import type { RecipeServingMultiplier } from '../types';
 import RecipeStockCheck from './RecipeStockCheck';
@@ -18,8 +24,10 @@ type Props = {
   selectedServingMultiplier: RecipeServingMultiplier;
   shoppingItems: ShoppingItem[];
   shoppingStatus: string;
+  isCooking: boolean;
   onAddIngredient: (ingredient: RecipeIngredient) => void;
   onClose: () => void;
+  onCook: (recipe: Recipe, cookedAt: string) => void;
   onEdit: (recipe: Recipe) => void;
   onServingMultiplierChange: (multiplier: RecipeServingMultiplier) => void;
 };
@@ -32,11 +40,20 @@ export default function RecipeDetailSheet({
   selectedServingMultiplier,
   shoppingItems,
   shoppingStatus,
+  isCooking,
   onAddIngredient,
   onClose,
+  onCook,
   onEdit,
   onServingMultiplierChange,
 }: Props) {
+  const [cookedDate, setCookedDate] = useState(() => toCookedDateInputValue(recipe.lastCookedAt));
+
+  // 開いたレシピが変わったら、作った日の入力値もそのレシピに合わせる。
+  useEffect(() => {
+    setCookedDate(toCookedDateInputValue(recipe.lastCookedAt));
+  }, [recipe.id, recipe.lastCookedAt]);
+
   return (
     <BottomSheet ariaLabel={`${recipe.title}の詳細`} onClose={onClose}>
       <div className={recipeStyles.detailHeader}>
@@ -57,6 +74,26 @@ export default function RecipeDetailSheet({
           <IconUser size={14} stroke={2} aria-hidden="true" />
           <span>{recipe.servings}人分</span>
         </p>
+        <div className={recipeStyles.cookedActionRow}>
+          <p className={recipeStyles.cookedDateText}>
+            作った日 : {formatCookedDate(recipe.lastCookedAt)}
+          </p>
+          <input
+            className={recipeStyles.cookedDateInput}
+            type="date"
+            value={cookedDate}
+            onChange={(event) => setCookedDate(event.target.value)}
+          />
+          <button
+            className={recipeStyles.cookButton}
+            type="button"
+            disabled={isCooking || !cookedDate}
+            onClick={() => onCook(recipe, cookedDate)}
+          >
+            <IconCalendarCheck size={16} stroke={2} aria-hidden="true" />
+            {isCooking ? '登録中' : '作った日を登録'}
+          </button>
+        </div>
       </div>
       <div className={`${styles.chipRow} ${styles.sheetChips}`}>
         {[...recipe.tags, ...recipe.burdenTags].map((tag, index) => (

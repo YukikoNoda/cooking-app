@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { IconClock } from '@tabler/icons-react';
+import { api } from '../../api/gas';
 import styles from '../../App.module.css';
 import type { Recipe, RecipeIngredient } from '../../types/domain';
 import type { RecipesPageProps } from '../../types/pageProps';
@@ -11,7 +12,11 @@ import RecipeFormSheet from './components/RecipeFormSheet';
 import { useRecipeFilter } from './hooks/useRecipeFilter';
 import { useRecipeForm } from './hooks/useRecipeForm';
 import recipeStyles from './Recipes.module.css';
-import { scaleRecipeIngredients } from './recipesUtils';
+import {
+  formatRecipeActivity,
+  scaleRecipeIngredients,
+  sortRecipesByRecentActivity,
+} from './recipesUtils';
 import type { RecipeServingMultiplier } from './types';
 
 // ============================================
@@ -37,6 +42,7 @@ function RecipesPage({
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
   const [selectedServingMultiplier, setSelectedServingMultiplier] =
     useState<RecipeServingMultiplier>(1);
+  const [cookingRecipeId, setCookingRecipeId] = useState<string | null>(null);
   const [shoppingStatus, setShoppingStatus] = useState('');
 
   const recipeFilter = useRecipeFilter(recipes);
@@ -48,6 +54,12 @@ function RecipesPage({
     () =>
       selectedRecipe ? scaleRecipeIngredients(selectedRecipe, selectedServingMultiplier) : null,
     [selectedRecipe, selectedServingMultiplier]
+  );
+
+  // レシピ一覧は、作った日・更新日・作成日の中で最新の動きがあった順に並べる。
+  const sortedFilteredRecipes = useMemo(
+    () => sortRecipesByRecentActivity(recipeFilter.filteredRecipes),
+    [recipeFilter.filteredRecipes]
   );
 
   // ストックの食材と登録済みレシピの食材を合わせてサジェスト候補を作る。
@@ -77,6 +89,24 @@ function RecipesPage({
   function handleEditRecipe(recipe: Recipe) {
     setSelectedRecipe(null);
     recipeForm.openEditSheet(recipe);
+  }
+
+  // 作った日をGASへ送り、一覧の並び替えに使うlastCookedAtを更新する。
+  async function handleCookRecipe(recipe: Recipe, cookedAt: string) {
+    setCookingRecipeId(recipe.id);
+    setShoppingStatus('');
+
+    const result = await api.cookRecipe(recipe.id, cookedAt);
+    if (!result.success) {
+      setShoppingStatus(result.error || '作った日の登録に失敗しました');
+      setCookingRecipeId(null);
+      return;
+    }
+
+    setSelectedRecipe({ ...recipe, lastCookedAt: cookedAt });
+    setShoppingStatus('作った日を登録しました');
+    await reloadRecipes();
+    setCookingRecipeId(null);
   }
 
   // 表の行から選んだ不足食材だけを買い出しリストへ追加する。
@@ -109,7 +139,7 @@ function RecipesPage({
       </section>
 
       <section className={styles.section}>
-        {recipeFilter.filteredRecipes.map((recipe) => {
+        {sortedFilteredRecipes.map((recipe) => {
           const missingCount = findMissingIngredients(recipe, stockItems).length;
 
           return (
@@ -133,6 +163,7 @@ function RecipesPage({
                   {missingCount}件
                 </span>
               </span>
+              <span className={styles.cardMeta}>{formatRecipeActivity(recipe)}</span>
               <span className={styles.chipRow}>
                 {[...recipe.tags, ...recipe.burdenTags].slice(0, 5).map((tag) => (
                   <span className={styles.chip} key={tag}>
@@ -147,11 +178,9 @@ function RecipesPage({
           <p className={styles.cardMeta}>レシピを読み込み中...</p>
         )}
         {hasNoRecipes && <p className={styles.cardMeta}>レシピがまだありません</p>}
-        {!hasNoRecipes &&
-          recipeFilter.filteredRecipes.length === 0 &&
-          recipeFilter.hasActiveFilters && (
-            <p className={styles.cardMeta}>該当するレシピがありません</p>
-          )}
+        {!hasNoRecipes && sortedFilteredRecipes.length === 0 && recipeFilter.hasActiveFilters && (
+          <p className={styles.cardMeta}>該当するレシピがありません</p>
+        )}
       </section>
 
       {selectedRecipe && adjustedSelectedRecipe && (
@@ -164,8 +193,10 @@ function RecipesPage({
           shoppingStatus={shoppingStatus}
           onAddIngredient={addIngredientFromRecipeToShopping}
           onClose={() => setSelectedRecipe(null)}
+          onCook={handleCookRecipe}
           onEdit={handleEditRecipe}
           onServingMultiplierChange={setSelectedServingMultiplier}
+          isCooking={cookingRecipeId === selectedRecipe.id}
         />
       )}
 

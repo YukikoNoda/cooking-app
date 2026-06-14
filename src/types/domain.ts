@@ -31,6 +31,9 @@ export type Recipe = {
   referenceSources: string[];
   seasoningTemplate?: string;
   tools: string[];
+  lastCookedAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 export type StorageLocation = '冷蔵' | '冷凍' | '常温';
