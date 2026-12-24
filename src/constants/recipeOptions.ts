@@ -5,7 +5,7 @@ export const BURDEN_TAG_OPTIONS = [
   '冷凍食材OK',
   '作り置き向け',
   '材料3つ以内',
-  '彼と食べる',
+  '2人で食べる',
 ] as const;
 
 export const RECIPE_TAG_GROUPS = [

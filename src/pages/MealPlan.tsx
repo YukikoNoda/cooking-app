@@ -31,7 +31,7 @@ const initialPlanForm: PlanForm = {
 };
 
 const labelOptions = ['今日', '明日', '今週末', '未定'];
-const audienceOptions: MealAudience[] = ['自分', '彼と一緒', '未定'];
+const audienceOptions: MealAudience[] = ['自分', '2人で', '未定'];
 const statusOptions: MealPlanStatus[] = ['候補', '予定'];
 
 // 共有するときに、相手が見ても分かる短い献立文を作る。
@@ -212,7 +212,7 @@ function MealPlanPage({
         <div className={`${styles.noticeCard} ${styles.softNotice}`}>
           <div className={styles.noticeLabel}>未来の自分のための置き場</div>
           <p className={styles.noticeText}>
-            完璧な献立表ではなく、今日・明日・彼と食べる日の候補だけを軽く置いておきます。
+            完璧な献立表ではなく、今日・明日・2人で食べる日の候補だけを軽く置いておきます。
           </p>
         </div>
       </section>
